@@ -758,7 +758,7 @@ class LandingV3 extends React.Component<any, any> {
 <p id="hero-msg" className={`hero-msg ${v.wl.msgClsHero}`} aria-live="polite">{v.wl.msgHero}</p>
 </>) : null}
 {(v.wl.done) ? (<>
-<p className="hero-done rise" id="hero-done" tabIndex="-1"><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>You’re on the list. I will email <b>{v.wl.email}</b> once, when your access is ready.</p>
+<p className="hero-done rise" id="hero-done" tabIndex="-1"><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>You’re on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
 </>) : null}
 <p className="trust rise d3">No card needed to join. Running a venue? <a href="#venues" className="trust-link">See how gifting works <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
 <div className="win-wrap rise d4" id="sample">
@@ -895,7 +895,7 @@ class LandingV3 extends React.Component<any, any> {
 <div><dt>After the wedding</dt><dd>It stays open, read-only, and they can download everything in one click.</dd></div>
 <div><dt>Your name on it</dt><dd>Said once, quietly. No logo and no colours.</dd></div>
 </dl>
-<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask me a question</a><span className="band-cta-s">It goes to me, not a form.<br />hello@signalstudio.ie</span></div>
+<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask us a question</a><span className="band-cta-s">It goes to a person, not a form.<br />hello@signalstudio.ie</span></div>
 <div className="vp-tag" aria-hidden="true"><small>From The Orchard</small><b>Mara and Finn</b><span>Saturday 2 October · 8 days to go</span></div>
 </div>
 <figure className="phone band-phone" role="img" aria-label="A couple's phone. One quiet line at the top says the plan is from The Orchard.">
@@ -1153,7 +1153,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wl-done" role="status">
 <span className="wl-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path className="draw" d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
 <p className="wl-done-t" id="close-done" tabIndex="-1">You’re on the list.</p>
-<p className="wl-done-s">I will email <b>{v.wl.email}</b> once, when your access is ready. Running a venue? Reply to that email and we can talk.</p>
+<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready. Running a venue? Reply to that email and we can talk.</p>
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}
