@@ -3149,3 +3149,5 @@
 /* Closing and the pricing questions: the joined message's second line, and the links inside the two answers. */
 .ss .wl-done-org{margin-top:10px}
 .ss .wl-done-s a, .ss .pr-qa dd a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+/* Chat: the copy comes first in the source, so a screen reader meets the heading before the sample; on a wide screen the sample stays on the left. */
+@media (min-width:1081px){.ss .cx-split>.copy{order:1}}

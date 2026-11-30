@@ -182,6 +182,18 @@ class LandingV3 extends React.Component<any, any> {
       c.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
     };
     root.addEventListener('pointerdown', this.onPress);
+    // The chat sample plays when it is scrolled into view, which Tab alone may never do. Once a keyboard visitor
+    // is in the files section or past it, the sample is shown settled, so its Apply button is the next stop.
+    this.onKeyNav = (e) => { if (e.key === 'Tab') this.kbd = true; };
+    this.onPointerNav = () => { this.kbd = false; };
+    this.onFocusIn = (e) => {
+      if (!this.kbd || this.state.cx >= 3) return;
+      const files = root.querySelector('#files'), t = e.target;
+      if (files && t && t.nodeType === 1 && (files === t || (files.compareDocumentPosition(t) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY)))) this.settleChat();
+    };
+    document.addEventListener('keydown', this.onKeyNav, true);
+    document.addEventListener('pointerdown', this.onPointerNav, true);
+    root.addEventListener('focusin', this.onFocusIn);
     this.setupNav(root);
     try {
       const wide = window.matchMedia('(min-width: 761px)');
@@ -239,6 +251,9 @@ class LandingV3 extends React.Component<any, any> {
     if (this.mq) this.mq();
     if (this.mqWide) this.mqWide();
     if (this.root && this.onPress) this.root.removeEventListener('pointerdown', this.onPress);
+    if (this.root && this.onFocusIn) this.root.removeEventListener('focusin', this.onFocusIn);
+    if (this.onKeyNav) document.removeEventListener('keydown', this.onKeyNav, true);
+    if (this.onPointerNav) document.removeEventListener('pointerdown', this.onPointerNav, true);
     if (this.onScroll) window.removeEventListener('scroll', this.onScroll);
     if (this.onResize) window.removeEventListener('resize', this.onResize);
     if (this.root && this.onAnchor) this.root.removeEventListener('click', this.onAnchor);
@@ -524,6 +539,12 @@ class LandingV3 extends React.Component<any, any> {
     if (!stage || typeof IntersectionObserver === 'undefined') { this.playChat(); return; }
     this.chatIo = new IntersectionObserver((en) => { en.forEach((e) => { if (e.intersectionRatio >= 0.5) { this.chatIo.disconnect(); this.playChat(); } }); }, { threshold: [0.5] });
     this.chatIo.observe(stage);
+  }
+  settleChat() {
+    this.played.chat = true;
+    if (this.chatIo) this.chatIo.disconnect();
+    this.chatT.forEach(clearTimeout); this.chatT = [];
+    this.setState({ cx: 3, typed: null, sending: false, mTyping: false });
   }
   playChat() {
     this.chatT.forEach(clearTimeout); this.chatT = [];
@@ -1092,7 +1113,7 @@ class LandingV3 extends React.Component<any, any> {
 <p className="t3-prog">3 of 8 dates done</p><span className="t3-bar"><i /></span>
 <span className="t3-cal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17" /><path d="M8 3v4" /><path d="M16 3v4" /></svg>Add to my calendar</span></div>
 </div>
-<div className="t3-rail-wrap"><ol className="t3-rail"><span className="t3-line" /><span className="t3-line-done" />
+<div className="t3-rail-wrap" tabIndex={-1}><ol className="t3-rail"><span className="t3-line" /><span className="t3-line-done" />
 <li style={{'--i': '0'}}><span className="t3-flag" /><span className="t3-dot"><span className="t3-done"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></span><span className="t3-t">We said yes</span><span className="t3-d">2 Jan</span><span className="t3-m">JAN</span></li>
 <li style={{'--i': '1'}}><span className="t3-flag" /><span className="t3-dot"><span className="t3-done"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></span><span className="t3-t">The Orchard booked</span><span className="t3-d">18 Apr</span><span className="t3-m">APR</span></li>
 <li style={{'--i': '2'}}><span className="t3-flag" /><span className="t3-dot"><span className="t3-done"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></span><span className="t3-t">Invitations sent</span><span className="t3-d">8 Aug</span><span className="t3-m">AUG</span></li>
@@ -1222,6 +1243,12 @@ class LandingV3 extends React.Component<any, any> {
 </section>
 <section className="sec cx-sec" id="chat" aria-labelledby="chat-title" data-reveal="chat">
 <div className="wrap cx-split">
+<div className="copy">
+<h2 className="h2" id="chat-title">Talk where the work is.</h2>
+<p className="sub">Chat opens beside your tasks. Ask Ping for a change and it shows you the plan first. Nothing changes until you press Apply, and you can undo the change afterwards.</p>
+<p className="cx-ping"><b>Ping</b> is software built into chat, not a person. It drafts the change. You decide.</p>
+<button type="button" className={`btn btn-line cx-replay ${v.cx.replayCls}`} onClick={v.cx.replay}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>Play it again</button>
+</div>
 <div className="cx-stage" data-product="" role="group" aria-label="A working sample of Chat">
 <div className="cx-panel">
 <div className="cp-rail" aria-hidden="true">
@@ -1272,12 +1299,6 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </div>
-</div>
-<div className="copy">
-<h2 className="h2" id="chat-title">Talk where the work is.</h2>
-<p className="sub">Chat opens beside your tasks. Ask Ping for a change and it shows you the plan first. Nothing changes until you press Apply, and you can undo the change afterwards.</p>
-<p className="cx-ping"><b>Ping</b> is software built into chat, not a person. It drafts the change. You decide.</p>
-<button type="button" className={`btn btn-line cx-replay ${v.cx.replayCls}`} onClick={v.cx.replay}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>Play it again</button>
 </div>
 </div>
 </section>
