@@ -1708,7 +1708,7 @@
 .ss .an-range{font-size:13px;color:var(--ink-3)}
 .ss .an-scope{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .ss .an-q{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:500 13px var(--font-geist-sans),"Geist",sans-serif;color:var(--ink-2);cursor:pointer;transition:background var(--t-ack) var(--ease-out),color var(--t-ack) var(--ease-out),border-color var(--t-ack) var(--ease-out),transform var(--t-ack) var(--ease-out)}
-.ss .an-q small{font:400 12px var(--font-geist-mono),"Geist Mono",monospace;opacity:.7}
+.ss .an-q small{font:400 12px var(--font-geist-mono),"Geist Mono",monospace}
 .ss .an-q[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent}
 .ss .an-q:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.ss .an-q[aria-pressed="false"]:hover{background:var(--chip);color:var(--ink)}}
@@ -2264,7 +2264,7 @@
 .ss .fx-row, .ss .fx-row:not(.is-search){display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-columns:auto;gap:12px;margin:0 -6px;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0}
 .ss .fx-row.is-search{max-width:none}
 .ss .fx-row>.files_shelf_cardItem:nth-child(n/**/+6){display:none}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+6), .ss .fx-row.is-list>.files_shelf_cardItem:nth-child(n/**/+6){display:flex}
+.ss .fx-row.is-search>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+6), .ss .fx-row.is-list>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+6){display:flex}
 .ss .fsx .files_shelf_cardItem.is-out, .ss .fx-row>.files_shelf_cardItem.is-out:nth-child(n/**/+6){display:none}
 .ss .fsx .files_shelf_card, .ss .fsx .files_shelf_card:hover{cursor:default;background:none}
 .ss .fsx .files_shelf_card:hover .files_shelf_cardThumb{transform:none;box-shadow:var(--v3-shadow-1)}
@@ -2370,7 +2370,7 @@
 .ss .fsx .files_shelf_sources{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ss .fx-row, .ss .fx-row:not(.is-search){grid-template-columns:repeat(3,minmax(0,1fr))}
 .ss .fx-row>.files_shelf_cardItem:nth-child(n/**/+4){display:none}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+4), .ss .fx-row.is-list>.files_shelf_cardItem:nth-child(n/**/+4){display:flex}}
+.ss .fx-row.is-search>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+4), .ss .fx-row.is-list>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+4){display:flex}}
 @media (max-width:900px){.ss .nav-login{display:none}
 .ss .nav-links a:first-child{display:none}}
 @media (max-width:760px){.ss .h1{font-size:42px}
@@ -2406,8 +2406,7 @@
 .ss .fsx .files_shelf_sources{display:grid}
 .ss .fx-row, .ss .fx-row:not(.is-search), .ss .fx-row.is-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ss .fx-row>.files_shelf_cardItem:nth-child(n/**/+3){display:none}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+3){display:flex}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+5){display:none}
+.ss .fx-row.is-search>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+3){display:flex}
 .ss .cx-stage{height:600px;margin:0 -16px}
 .ss .cx-panel{left:12px;right:12px;bottom:72px}
 .ss .cx-launch{right:12px}
@@ -2582,7 +2581,7 @@
 .ss .fsx .files_shelf_source{transition:background var(--t-press) var(--ease-out),border-color var(--t-press) var(--ease-out),transform var(--t-press) var(--ease-out),opacity 150ms var(--ease-out)}
 .ss .fx-row, .ss .fx-row:not(.is-search){grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .ss .fx-row>.files_shelf_cardItem:nth-child(n/**/+5){display:none}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+5), .ss .fx-row.is-list>.files_shelf_cardItem:nth-child(n/**/+5){display:flex}
+.ss .fx-row.is-search>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+5), .ss .fx-row.is-list>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+5){display:flex}
 .ss .fsx .files_shelf_cardThumb{background:var(--surface)}
 .ss .fsx.is-settled .files_shelf_cardItem, .ss .fsx.is-settled .files_shelf_sourceItem{animation:lv3-fadeonly 150ms var(--ease-out) backwards;animation-delay:0ms}
 .ss .fsx.is-swap .fx-row{opacity:.4;filter:blur(2px)}
@@ -2652,7 +2651,7 @@
 .ss .fx-try{flex-wrap:wrap}
 .ss .fx-row, .ss .fx-row:not(.is-search), .ss .fx-row.is-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ss .fx-row>.files_shelf_cardItem:nth-child(n/**/+3){display:none}
-.ss .fx-row.is-search>.files_shelf_cardItem:nth-child(n/**/+3){display:flex}
+.ss .fx-row.is-search>.files_shelf_cardItem:not(.is-out):nth-child(n/**/+3){display:flex}
 .ss .cx-stage{height:560px}
 .ss .cx-panel{bottom:0}
 .ss .an-scope{flex-wrap:wrap;overflow:visible;margin:14px 0 0;padding:0;-webkit-mask-image:none;mask-image:none}
@@ -2919,10 +2918,6 @@
 .ss .files_shelf_source .files_shelf_paper, .ss .files_shelf_source .files_shelf_folderFront{transition:none}
 .ss .cp-pf, .ss .cp-plan.is-applied .cp-box, .ss .cp-typing.is-ai .cp-dots i, .ss .cp-new::after{animation:none}}
 .ss .fx-row.is-list, .ss .fx-row.is-list:not(.is-search), .ss .fx-row.is-list.is-search{grid-template-columns:minmax(0,1fr);gap:0}
-@media (min-width:761px){.ss[data-nav]>header{position:sticky;top:0;z-index:45;transition:transform 220ms var(--ease-out),background-color 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
-.ss[data-nav="shown"]>header, .ss[data-nav="hidden"]>header{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 1px 0 var(--line)}
-.ss[data-nav="hidden"]>header{transform:translateY(-100%);transition-duration:var(--t-exit);transition-timing-function:ease-in}
-.ss[data-nav] [id]{scroll-margin-top:84px}}
 .ss .nav-links{position:relative}
 .ss .nav-dot{position:absolute;left:0;bottom:2px;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:0;pointer-events:none;transition:transform var(--t-change) var(--ease-io),opacity var(--t-change) var(--ease-out)}
 .ss .nav-links a[aria-current="location"]{color:var(--ink)}
@@ -2948,7 +2943,9 @@
 .ss .sticky-cta{transition:transform var(--t-exit) ease-in}
 .ss .sticky-cta.on{transition:transform var(--t-change) var(--ease-out)}
 .ss .sticky-cta .btn{transition:background-color var(--t-change) var(--ease-out),color var(--t-change) var(--ease-out)}
-.ss[data-overband] .sticky-cta .btn{background:var(--surface);color:var(--ink)}
+/* Hand-placed: over the venue band the light theme's dark button swaps to a light fill. The dark theme's button is already light, so it is left alone. */
+.ss.light[data-overband] .sticky-cta .btn{background:var(--surface);color:var(--ink)}
+@media (prefers-color-scheme:light){.ss:not(.dark)[data-overband] .sticky-cta .btn{background:var(--surface);color:var(--ink)}}
 .ss .sticky-cta{bottom:calc(12px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.ss[data-nav]>header, .ss .nav-dot, .ss .price-c, .ss .price-g .price-c, .ss .chip::before, .ss .f4-col li a, .ss .f4-legal-links a, .ss .sticky-cta, .ss .sticky-cta.on, .ss .sticky-cta .btn{transition:none}
 .ss[data-motion] .cl-sec:not([data-in]) .price-g .price-c{visibility:visible;transform:none}
@@ -3060,3 +3057,120 @@
 /* The zoom cone starts at the box, not below the month labels. 22px is the gap from the box to the panel row; the polygon in landing-v3.tsx uses the same number. */
 .ss-trap{height:70px;margin-top:-22px}
 @media (max-width:760px){.ss-zbox{height:120px}}
+/* Landing fixes, November 2026. Hand-placed, not from the canvas port: keep this block when re-porting. */
+/* Header: a full-width bar that is always backed, so it can never sit see-through on the page. Script only adds the hairline once the page has moved, and on a phone lets the bar step aside on the way down. */
+.ss{--hdr-h:72px}
+@media (max-width:760px){.ss{--hdr-h:64px}}
+.ss>.hdr{position:sticky;top:0;z-index:45;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 1px 0 transparent;transition:transform 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+.ss[data-nav="shown"]>.hdr, .ss[data-nav="hidden"]>.hdr{box-shadow:0 1px 0 var(--line)}
+@media (max-width:760px){.ss[data-nav="hidden"]>.hdr:not(:focus-within){transform:translateY(calc(-100% - 2px));box-shadow:none;transition-duration:var(--t-exit);transition-timing-function:ease-in}}
+/* Anything a link or the keyboard lands on clears the bar, before script as well as after. */
+.ss [id]{scroll-margin-top:calc(var(--hdr-h) + 12px)}
+/* Below the width that fits the links, the button keeps to the right and a Menu holds the links. It is a native disclosure, so it opens without script. */
+@media (max-width:1080px){.ss .nav-r{margin-left:auto}}
+.ss .nav-menu{display:none;position:relative}
+@media (max-width:1080px){.ss .nav-menu{display:block}}
+.ss .nav-menu-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none;transition:background var(--t-press) var(--ease-out)}
+.ss .nav-menu-b::-webkit-details-marker{display:none}
+.ss .nav-menu-b::marker{content:""}
+.ss .nav-menu[open] .nav-menu-b{background:var(--chip)}
+@media (hover:hover) and (pointer:fine){.ss .nav-menu-b:hover{background:var(--chip)}}
+.ss .nav-menu-p{position:absolute;top:calc(100% + 8px);right:0;z-index:2;display:grid;gap:2px;min-width:224px;margin:0;padding:6px;list-style:none;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);text-align:left}
+.ss .nav-menu-p a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:500;color:var(--ink);transition:background var(--t-press) var(--ease-out)}
+.ss .nav-menu-p a[aria-current="location"]{color:var(--accent-ink);background:var(--accent-wash)}
+@media (hover:hover) and (pointer:fine){.ss .nav-menu-p a:hover{background:var(--chip)}}
+.ss .nav-menu[open] .nav-menu-p{animation:lv3-menuin var(--t-change) var(--ease-out)}
+@keyframes lv3-menuin{from{opacity:0;transform:translateY(-4px)}}
+@media (max-width:480px){.ss .nav-menu-b{padding:0}
+.ss .nav-menu-t{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+/* On the narrowest phones the header button reads "Join". Its name is still "Join the waitlist". */
+@media (max-width:400px){.ss .nav-join-x{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+/* One skip-link design on the page: this matches "Skip to content" in the site layout. */
+.ss .skip{position:fixed;top:12px;left:12px;z-index:60;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:rgb(9 9 11);color:rgb(255 255 255);font-size:14px;font-weight:500;line-height:20px;box-shadow:0 0 0 2px rgb(255 255 255),0 0 0 4px var(--accent);transform:translateY(-200%);transition:none}
+.ss .skip:focus, .ss .skip:focus-visible{top:12px;transform:none;outline:none;animation:none}
+/* Files: a card the search or the folder rules out is never drawn, whatever else asks to show it. The matches wrap in a grid at every width; on a phone they used to sit in a sideways scroller that squeezed some of them to nothing. */
+.ss .fsx .fx-row>.files_shelf_cardItem.is-out.is-out{display:none}
+.ss .fsx .fx-row.is-search{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}
+/* Hero confirmation: a tick and one sentence that wraps as text, at any width and with any address. */
+.ss .hero-done{display:flex;align-items:flex-start;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;text-align:left;line-height:1.45}
+.ss .hero-done .hd-ck{margin-top:-1px}
+.ss .hd-t{min-width:0;overflow-wrap:anywhere}
+/* Sign-up: the trap field is off the page, not display:none; a form pressed before the page is live shows it was pressed; the line for browsers without script. */
+.ss .hero-form .hp, .ss .wl-form .hp{position:absolute;left:-9999px;top:auto;flex:none;width:1px;min-width:0;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.ss form[data-wait] .wl-btn{cursor:progress;opacity:.86}
+.ss form[data-wait] .wl-spin{width:14px;opacity:1;transform:none;margin-right:0}
+.ss .wl-spin{animation-play-state:paused}
+.ss .wl-btn.is-busy .wl-spin, .ss form[data-wait] .wl-spin{animation-play-state:running}
+.ss .wl-nojs{margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.ss .wl-nojs a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+/* Board: the Done message sits in the toolbar, immediately left of the count it adds to, at every width. Idle, it is not there for anyone: no focus, no reading. */
+.ss .tdone-slot{position:relative;display:inline-flex;align-items:center;margin-left:auto}
+.ss .tdone-slot+.tfind{margin-left:8px}
+.ss .tdone-slot>.win-toast{position:absolute;top:50%;right:calc(100% + 10px);bottom:auto;left:auto;z-index:3;width:max-content;max-width:min(340px,calc(100vw - 134px));transform:translate(8px,-50%);transform-origin:right center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--t-exit) var(--ease-out),transform var(--t-exit) var(--ease-out),visibility 0s linear var(--t-exit)}
+.ss .tdone-slot>.win-toast.on{transform:translate(0,-50%);opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--t-change) var(--ease-out),transform var(--t-change) var(--ease-out),visibility 0s}
+@media (max-width:760px){.ss .tdone-slot>.win-toast{padding:2px 2px 2px 10px;gap:8px}
+.ss .wt-what{display:none}
+.ss .wt-u{min-width:44px;min-height:44px}}
+@media (prefers-reduced-motion:reduce){.ss>.hdr, .ss .nav-menu-b, .ss .nav-menu-p a{transition:none}
+.ss .nav-menu[open] .nav-menu-p{animation:none}
+.ss .tdone-slot>.win-toast, .ss .tdone-slot>.win-toast.on{transform:translate(0,-50%);transition:none}}
+/* Board: a press anywhere on a card ticks it, and each column says how many more it holds than it shows. */
+.ss .tk{cursor:pointer}
+.ss .tk.is-done{cursor:default}
+@media (hover:hover) and (pointer:fine){.ss .tk:not(.is-done):hover{border-color:var(--line-2)}}
+.ss .col-more{margin:0;padding:2px 8px 4px;font-size:12px;color:var(--ink-3)}
+/* Hero: a longer sub needs a wider measure; under the form, what happens next, the privacy notice, and a quiet row of facts. Each fact is stated in the privacy notice or the footer. */
+.ss .lede{max-width:50ch}
+.ss .trust{max-width:64ch;margin-left:auto;margin-right:auto;text-wrap:balance}
+.ss .trust-org{margin-top:6px}
+.ss .trust-priv{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.ss .trust-priv:hover{color:var(--ink);text-decoration-color:currentColor}}
+.ss .hero-facts{list-style:none;max-width:1040px;margin:20px auto 0;padding:0;font-size:12.5px;line-height:1.7;color:var(--ink-3);text-align:center;text-wrap:balance}
+.ss .hero-facts li{display:inline;white-space:nowrap}
+.ss .hero-facts li:not(:last-child)::after{content:"\a0\b7\20";white-space:normal;opacity:.7}
+@media (max-width:760px){.ss .trust-priv{display:inline-block;padding:12px 2px;margin:-12px 0}
+.ss .hero-facts{margin-top:16px;font-size:12px}}
+/* Venue band: the rows show themselves on the phone beside them for a pointer, the keyboard and a tap alike, and the two notes that sat below the crop are inside it. */
+.ss .vp-note{bottom:196px}
+.ss .band .band-hint{display:none}
+@media (min-width:761px){.ss .band-facts div{cursor:pointer;outline-offset:6px;border-radius:2px;transition:border-color var(--t-change) var(--ease-out)}
+.ss .band-facts div:focus{border-top-color:color-mix(in srgb,var(--band-ink) 60%,transparent)}
+.ss .band:has(.band-facts div:nth-child(2):focus) .vp-frost, .ss .band:has(.band-facts div:nth-child(4):focus) .vp-frost{opacity:1;visibility:visible;transition:opacity var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(2):focus) .vp-pill{visibility:visible;transform:translate(-50%,0);transition:transform var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(1):focus) .n-gift, .ss .band:has(.band-facts div:nth-child(3):focus) .n-after{visibility:visible;transform:none;transition:transform var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(4):focus) .vp-from::after{height:2px;transform:scaleX(1)}
+.ss .band .band-hint{display:block;margin-top:16px;font-size:13px;color:color-mix(in srgb,var(--band-ink) 64%,transparent)}}
+.ss .band-mail{-webkit-user-select:all;user-select:all}
+/* Timeline mocks carry the one app's mark, at the mock's scale. */
+.ss .t3-mark{font-size:15px;gap:8px}
+.ss .t3-mark .lv{width:17px;height:17px}
+.ss .pt-head .t3-mark{font-size:14px}
+@media (max-width:760px){.ss .season-s{display:block;font-size:13px}}
+/* Closing and the pricing questions: the joined message's second line, and the links inside the two answers. */
+.ss .wl-done-org{margin-top:10px}
+.ss .wl-done-s a, .ss .pr-qa dd a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+/* Chat: the copy comes first in the source, so a screen reader meets the heading before the sample; on a wide screen the sample stays on the left. */
+@media (min-width:1081px){.ss .cx-split>.copy{order:1}}
+/* Analytics filters: the chosen one stays visible in high-contrast mode. */
+@media (forced-colors:active){.ss .an-q[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+.ss .an-q[aria-pressed="false"]{border-color:CanvasText}}
+/* One focus treatment for the three text fields: an indigo edge and a soft halo, with a transparent outline that high-contrast mode draws. */
+.ss .hero-form input:not([aria-invalid="true"]):focus, .ss .wl-input:not([aria-invalid="true"]):focus, .ss .fsx .files_shelf_field:focus-within{outline:2px solid transparent;outline-offset:2px;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ss .hero-form input:focus-visible, .ss .wl-input:focus-visible{outline:2px solid transparent;outline-offset:2px}
+.ss .fsx .files_shelf_field .files_shelf_input:focus, .ss .fsx .files_shelf_field .files_shelf_input:focus-visible{outline:none;box-shadow:none}
+/* Phones: the files clear button and the privacy link under the closing form reach 44px. */
+@media (max-width:760px){.ss .fx-clear::before{inset:-8px -4px}
+.ss .wl-privacy a{padding:12px 2px;margin:-12px 0}}
+/* Mock-only controls read as part of the picture: the timeline's calendar and share buttons, the chat composer's
+   buttons and "Catch up", and the board's view names are drawn quietly, with no fill that says "press me". */
+.ss .t3-cal, .ss .pt-cal{background:transparent;color:var(--ink-2);border:1px solid var(--line);font-weight:500;box-shadow:none}
+.ss .t3-share, .ss .pt-share{border-color:var(--line);color:var(--ink-3)}
+.ss .cp-catch{border-color:var(--line);color:var(--ink-3)}
+.ss .cp-plus{color:var(--ink-3)}
+.ss .tseg{background:transparent;padding:0;gap:14px}
+.ss .tseg span{padding:5px 0;border-radius:0}
+.ss .tseg span.on{background:transparent;box-shadow:none;color:var(--ink);font-weight:600}
+/* Nine-day panel on the smallest phones: "RSVP deadline" starts at its own date, clear of "Menu tasting". */
+@media (max-width:374px){.ss-zlab.todo:not(.row2){transform:translateX(-6px)}}
+/* Phones: the chat sample's explanatory lines are at least 12px. */
+@media (max-width:760px){.ss .cp-aud, .ss .cp-priv, .ss .cp-ph span, .ss .cp-pf small{font-size:12px}}

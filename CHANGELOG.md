@@ -8,6 +8,12 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-11-30 · S·212 · tightens · The home page speaks as the company, and the defects a visitor meets are gone
+
+**The landing page now says "we" throughout, links a privacy notice beside every email field, and no longer shows the navigation over the headline, the wrong files in a search, or a broken confirmation on a phone.**
+
+Founder request on 30 November, after a review of the page for defects and for anything that read as one person's project. The waitlist confirmations, the venue question and the page's search data now speak as Signal Studio. The privacy notice and the terms are reachable again, and the notice says what joining the waitlist stores, which is now less: no browser details. Draft press pages, collateral and deck files are no longer served to the public. The header is solid whenever the page has moved and gives smaller screens a menu. The files search shows exactly what it says it found. Joining works on a slow connection, and a slow or failed request says so. The timeline's countdown and the nine-day zoom draw cleanly. A failure in the satin background or in Dot can no longer take the page down. Each audience in "In practice" has its own sample, and the sample waits for the visitor to press it. The 404 and error pages match the site. Keyboard and screen-reader visitors reach every working sample, and decorative mock controls no longer look pressable.
+
 ## 2026-10-30 · S·211 · tightens · Pricing gets its own section and cards that say what is included
 
 **The plans now sit in their own section above the waitlist: Pro and Organisations side by side, each with a large price, what it includes, and its own button, with Organisations on a solid ink card.**
