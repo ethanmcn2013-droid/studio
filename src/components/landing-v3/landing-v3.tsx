@@ -306,11 +306,12 @@ class LandingV3 extends React.Component<any, any> {
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secs.forEach((s) => io.observe(s));
     (this.ios = this.ios || []).push(io);
-    // over the dark venue band the phone's sticky button turns light
-    const band = root.querySelector('.band');
-    if (band) {
-      const bio = new IntersectionObserver((en) => { en.forEach((e) => { if (e.isIntersecting) root.setAttribute('data-overband', ''); else root.removeAttribute('data-overband'); }); }, { rootMargin: '-88% 0px 0px 0px', threshold: 0 });
-      bio.observe(band); this.ios.push(bio);
+    // over the dark venue band, and the dark Organisations card, the phone's sticky button turns light
+    const darks = Array.from(root.querySelectorAll('.band, .plan-feature'));
+    if (darks.length) {
+      const under = new Set();
+      const bio = new IntersectionObserver((en) => { en.forEach((e) => { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); }); if (under.size) root.setAttribute('data-overband', ''); else root.removeAttribute('data-overband'); }, { rootMargin: '-88% 0px 0px 0px', threshold: 0 });
+      darks.forEach((d) => bio.observe(d)); this.ios.push(bio);
     }
   }
 
