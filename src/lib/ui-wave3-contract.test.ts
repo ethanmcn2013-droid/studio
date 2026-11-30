@@ -67,9 +67,12 @@ describe("Wave 3 public interface contracts", () => {
     // "Built for the 80%" left with the floor-and-sheet closing; this is the
     // line that carries the same claim on the v3 page.
     assert.match(home.replace(/<[^>]+>/g, ""), /The person the work runs through\./);
-    // The manifest describes the product in the home page's own words
-    // (2026-10-02 follow-up); it used to pin "Three products read as one system".
-    assert.match(manifest, /Signal Studio tells you what needs you today/);
+    // The manifest, the meta description and the structured data describe
+    // the product in one sentence, held in src/lib/site-description.ts
+    // (2026-11-30); the manifest used to pin "Signal Studio tells you what
+    // needs you today", one of six different descriptions.
+    assert.match(manifest, /description: SITE_DESCRIPTION,/);
+    assert.match(layout, /description: SITE_DESCRIPTION,/);
     assert.doesNotMatch(manifest, /Three products|daily briefing/i);
     assert.doesNotMatch(manifest, /Four small tools/);
     const suite = footer.slice(footer.indexOf('heading="Suite"'));

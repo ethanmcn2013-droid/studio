@@ -5,6 +5,7 @@ import {
   createHqAccessToken,
   getHqPassword,
   HQ_ACCESS_COOKIE,
+  HQ_ACCESS_MAX_AGE,
 } from "@/lib/hq/auth";
 
 // ── Layer 0: /hq password gate ────────────────────────────────────────────
@@ -41,7 +42,36 @@ const CONFIDENTIAL_BRAND_PREFIXES = [
   "/brand/assets/deck-v2/",
   "/brand/assets/transactions/",
   "/brand/assets/merchants/",
+  // Unpublished ad concepts. Only the lender pack, the market-entry deck and
+  // an HQ room show them, and all three are behind the same cookie.
+  "/brand/assets/ads/",
 ];
+
+/**
+ * The HQ cookie is scoped to /hq (src/app/hq/access/check/route.ts), so a
+ * browser never sends it with a request for a file under /brand. Without
+ * help, an HQ room that shows gated brand material (the lender pack, the
+ * collateral and press rooms, the ad concepts) is refused its own files.
+ *
+ * So every signed-in HQ response carries a second copy of the same token,
+ * scoped to /brand, and signing out clears it. The brand gate below reads
+ * whichever copy the browser sends for the path. The copy lasts as long as a
+ * session does, counted from the last HQ request.
+ */
+const BRAND_ACCESS_PATH = "/brand";
+
+function withBrandAccess(response: NextResponse, token: string | null): NextResponse {
+  response.cookies.set({
+    name: HQ_ACCESS_COOKIE,
+    value: token ?? "",
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: BRAND_ACCESS_PATH,
+    maxAge: token ? HQ_ACCESS_MAX_AGE : 0,
+  });
+  return response;
+}
 
 function isConfidentialBrandPath(pathname: string): boolean {
   return (
@@ -77,14 +107,17 @@ async function hqGate(request: NextRequest): Promise<NextResponse | null> {
   if (!pathname.startsWith("/hq")) return null;
 
   if (PUBLIC_HQ_PATHS.some((path) => pathname.startsWith(path))) {
-    return NextResponse.next();
+    // Signing out ends the /brand copy of the session with the session.
+    return pathname.startsWith("/hq/logout")
+      ? withBrandAccess(NextResponse.next(), null)
+      : NextResponse.next();
   }
 
   const password = getHqPassword();
   const accessCookie = request.cookies.get(HQ_ACCESS_COOKIE)?.value;
 
   if (password && accessCookie === (await createHqAccessToken(password))) {
-    return NextResponse.next();
+    return withBrandAccess(NextResponse.next(), accessCookie);
   }
 
   const accessUrl = request.nextUrl.clone();
@@ -225,6 +258,7 @@ export const config = {
     "/brand/assets/deck-v2/:path*",
     "/brand/assets/transactions/:path*",
     "/brand/assets/merchants/:path*",
+    "/brand/assets/ads/:path*",
     "/brand/assets/business-plan-ds2.css",
     "/brand/assets/deck-presenter.js",
     "/brand/assets/ethan-headshot.jpg",
