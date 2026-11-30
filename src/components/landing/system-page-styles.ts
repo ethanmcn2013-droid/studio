@@ -13,9 +13,13 @@
  * Nothing here depends on the landing page's stylesheet: that palette only
  * exists inside .ss. The handful of landing colours these pages use are
  * restated below, dark first and light where the device asks for it.
+ *
+ * The palette is set on the body as well as the page, and the design system's
+ * tokens are pointed at it there, so the root layout's header and the footer
+ * take the same floor and the same theme as the page between them.
  */
 export const SYSTEM_PAGE_CSS = `
-.sx {
+.sx, body:has(.sx) {
   /* landing-v3.css, .ss.dark: --bg, --surface, --ink, --ink-2, --ink-3,
      --line-2, --accent, --btn, --btn-fg, --btn-hover, --dot; the mark's indigo. */
   --sx-bg: rgb(11, 11, 14);
@@ -24,6 +28,7 @@ export const SYSTEM_PAGE_CSS = `
   --sx-ink-2: rgb(179, 179, 189);
   --sx-ink-3: rgb(143, 143, 154);
   --sx-line: rgb(52, 52, 61);
+  --sx-rule: rgba(255, 255, 255, 0.08);
   --sx-accent: rgb(142, 134, 255);
   --sx-mark: rgb(139, 135, 248);
   --sx-btn: rgb(241, 241, 244);
@@ -32,14 +37,28 @@ export const SYSTEM_PAGE_CSS = `
   --sx-line-hover: rgb(30, 30, 37);
   --sx-dot: rgb(36, 36, 44);
   --sx-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The design system's tokens, as the header and footer read them, on this floor. */
+body:has(.sx) {
+  --paper: var(--sx-bg);
+  --bg: var(--sx-bg);
+  --ink: var(--sx-ink);
+  --ink-soft: var(--sx-ink-2);
+  --ink-faint: var(--sx-ink-3);
+  --accent: var(--sx-accent);
+  --hairline: var(--sx-line);
+  --hairline-soft: var(--sx-rule);
+  --border-soft: var(--sx-rule);
+  color: var(--sx-ink);
+}
 
+.sx {
   position: relative;
   isolation: isolate;
   flex: 1 0 auto;
   display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100vh;
-  min-height: 100dvh;
+  align-items: center;
+  padding: clamp(56px, 10vh, 120px) 0 clamp(72px, 14vh, 160px);
   overflow: hidden;
   background: var(--sx-bg);
   color: var(--sx-ink);
@@ -50,7 +69,7 @@ export const SYSTEM_PAGE_CSS = `
 }
 
 @media (prefers-color-scheme: light) {
-  .sx {
+  .sx, body:has(.sx) {
     /* landing-v3.css, .ss: the same tokens in the light theme. */
     --sx-bg: rgb(250, 250, 247);
     --sx-surface: rgb(255, 255, 255);
@@ -58,6 +77,7 @@ export const SYSTEM_PAGE_CSS = `
     --sx-ink-2: rgb(74, 74, 82);
     --sx-ink-3: rgb(106, 106, 114);
     --sx-line: rgb(215, 214, 208);
+    --sx-rule: rgba(17, 17, 17, 0.08);
     --sx-accent: rgb(79, 70, 229);
     --sx-mark: rgb(104, 96, 255);
     --sx-btn: rgb(17, 17, 20);
@@ -68,14 +88,11 @@ export const SYSTEM_PAGE_CSS = `
   }
 }
 
-/* The root layout paints every document white and light, and puts the retired
-   marketing header above each page that is not the landing page. On these two
-   pages the document takes the page's own floor, so the scrollbar, the
-   overscroll area and the browser's own controls match, and that header steps
-   aside: every link in it only leads back to the home page. */
+/* The root layout paints every document white and light. On these two pages
+   the document takes the page's own floor, so the scrollbar, the overscroll
+   area and the browser's own controls match. */
 html:has(.sx) { background: rgb(11, 11, 14); color-scheme: dark; }
 html:has(.sx) body { background: transparent; }
-body:has(.sx) > .site-nav { display: none; }
 @media (prefers-color-scheme: light) {
   html:has(.sx) { background: rgb(250, 250, 247); color-scheme: light; }
 }
@@ -83,9 +100,9 @@ body:has(.sx) > .site-nav { display: none; }
 .sx *, .sx *::before, .sx *::after { box-sizing: border-box; }
 .sx :where(h1, p) { margin: 0; }
 .sx :where(a) { color: inherit; text-decoration: none; }
-.sx :focus-visible { outline: 2px solid var(--sx-accent); outline-offset: 3px; }
+.sx :focus-visible, .sx-foot :focus-visible { outline: 2px solid var(--sx-accent); outline-offset: 3px; }
 /* The skip link lands here; the page itself needs no ring. */
-.sx-main:focus { outline: none; }
+.sx:focus { outline: none; }
 
 /* The landing hero's dotted field, clear where the words sit. */
 .sx-dots {
@@ -96,17 +113,14 @@ body:has(.sx) > .site-nav { display: none; }
   mask-image: radial-gradient(ellipse 52% 46% at 50% 46%, transparent 38%, black 86%);
 }
 
-.sx-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.sx-wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 
-/* The header is the landing page's: the ring-and-dot mark and the name, at the same height. */
-.sx-top .sx-wrap { display: flex; align-items: center; height: 72px; }
+/* Only where the layout shows no header (the home page): the ring-and-dot mark and the name. */
 .sx-mark {
-  display: inline-flex; align-items: center; gap: 9px; min-height: 44px; border-radius: 6px;
-  font-size: 18px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 28px; border-radius: 6px;
+  font-size: 16px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap;
 }
-.sx-mark svg { width: 20px; height: 20px; flex: none; color: var(--sx-mark); }
-
-.sx-main { display: grid; align-items: center; padding: 32px 0 clamp(88px, 18vh, 220px); }
+.sx-mark svg { flex: none; color: var(--sx-mark); }
 .sx-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .sx-title {
   font-size: clamp(40px, 5.6vw, 76px); font-weight: 600; line-height: 1; letter-spacing: -0.04em;
@@ -142,10 +156,20 @@ body:has(.sx) > .site-nav { display: none; }
   font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; overflow-wrap: anywhere;
 }
 
+/* The error screen's footer: the landing-only footer's layout, in plain CSS. */
+.sx-foot { border-top: 1px solid var(--sx-rule); font-size: 14px; line-height: 1.5; color: var(--sx-ink-2);
+  padding: 20px 0 max(32px, env(safe-area-inset-bottom)); }
+.sx-foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
+.sx-foot a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 6px; color: inherit; text-decoration: none; }
+.sx-foot a:hover { color: var(--sx-ink); }
+.sx-foot p { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid var(--sx-rule); font-size: 13px; line-height: 20px; color: var(--sx-ink-3); }
+.sx-foot p span { white-space: nowrap; }
+
 @media (max-width: 760px) {
-  .sx-top .sx-wrap { height: 64px; }
-  .sx-main { padding-top: 24px; }
   .sx-lede { margin-top: 16px; }
+}
+@media (max-width: 359px) {
+  .sx-wrap { padding: 0 16px; }
 }
 @media (max-width: 480px) {
   .sx-actions { flex-direction: column; align-self: stretch; gap: 10px; }
