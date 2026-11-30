@@ -3049,3 +3049,14 @@
 .ss[data-motion] .pr-sec:not([data-in]) .plan{visibility:visible;transform:none}}
 .ss .pr-title span{font:inherit;letter-spacing:inherit}
 .ss .plan-tag{letter-spacing:0}
+/* Timeline graphics fixes. Hand-placed, not from the canvas port: keep this block when re-porting. */
+/* The countdown digit: clip the roll just above and below the numeral so the outgoing digit cannot slide over the couple's name, and stop clipping the numeral's right edge. */
+.ss .t3-count .tl-n, .ss .pt-count .tl-n{padding:.05em 0 .04em;margin:-.05em 0 -.04em;overflow:visible clip}
+/* The year plot: the nine-day box holds its dots with room to spare, the wedding day reads the same in the box as in the panel, and January sits flush with the column. */
+.ss-crunch{box-sizing:content-box;padding:0 5px;margin-left:-5px}
+.ss-dot.final{background:var(--ink)}
+.ss-m:nth-child(1 of .ss-m){transform:none}
+.ss-m:nth-child(1 of .ss-m)::after{left:0}
+/* The zoom cone starts at the box, not below the month labels. 22px is the gap from the box to the panel row; the polygon in landing-v3.tsx uses the same number. */
+.ss-trap{height:70px;margin-top:-22px}
+@media (max-width:760px){.ss-zbox{height:120px}}
