@@ -110,11 +110,50 @@ test("HQ and confidential brand assets still require their password cookie", asy
   const previous = process.env.SIGNAL_HQ_PASSWORD;
   process.env.SIGNAL_HQ_PASSWORD = "isolated-test-password";
   try {
-    for (const path of ["/hq", "/brand/business-loan-pack-2026.html", "/brand/pitch-deck-2026.html", "/brand/press/press-release-preview.png", "/brand/collateral/venue/demo-script-preview.png", "/brand/assets/transactions/transactions.js", "/brand/assets/ethan-headshot.jpg"]) {
+    // Every gated tree is also named in the matcher: the last matcher skips
+    // static files, so a prefix the gate knows but the matcher does not would
+    // never reach the gate.
+    const matchers = (await import("../proxy")).config.matcher;
+    for (const tree of ["press", "collateral", "assets/deck-v2", "assets/transactions", "assets/merchants", "assets/ads"]) {
+      assert.ok(matchers.includes(`/brand/${tree}/:path*`), tree);
+    }
+    for (const path of ["/hq", "/brand/business-loan-pack-2026.html", "/brand/pitch-deck-2026.html", "/brand/press/press-release-preview.png", "/brand/collateral/venue/demo-script-preview.png", "/brand/assets/transactions/transactions.js", "/brand/assets/ads/w/ad-001.webp", "/brand/assets/ads/f/ad-001.webp", "/brand/assets/ethan-headshot.jpg"]) {
       assert.equal(new URL(getRedirectUrl(await proxy(new NextRequest(origin + path)))!).pathname, "/hq/access", path);
       const token = await createHqAccessToken();
       assert.equal((await proxy(new NextRequest(origin + path, { headers: { cookie: `${HQ_ACCESS_COOKIE}=${token}` } }))).headers.get("x-middleware-next"), "1");
     }
+  } finally {
+    if (previous === undefined) delete process.env.SIGNAL_HQ_PASSWORD; else process.env.SIGNAL_HQ_PASSWORD = previous;
+  }
+});
+
+test("a signed-in HQ page hands the browser a /brand copy of the session, and signing out ends it", async () => {
+  // The HQ cookie is scoped to /hq, so the browser sends nothing with a
+  // request under /brand unless the proxy issues a copy scoped there.
+  const previous = process.env.SIGNAL_HQ_PASSWORD;
+  process.env.SIGNAL_HQ_PASSWORD = "isolated-test-password";
+  try {
+    const token = await createHqAccessToken();
+    const signedIn = await proxy(new NextRequest(`${origin}/hq/poster`, { headers: { cookie: `${HQ_ACCESS_COOKIE}=${token}` } }));
+    assert.equal(signedIn.headers.get("x-middleware-next"), "1");
+    const copy = signedIn.cookies.get(HQ_ACCESS_COOKIE);
+    assert.equal(copy?.value, token);
+    assert.equal(copy?.path, "/brand");
+    assert.equal(copy?.httpOnly, true);
+    assert.equal(copy?.sameSite, "strict");
+    assert.ok((copy?.maxAge ?? 0) > 0);
+
+    // Nobody else is handed one.
+    for (const [path, cookie] of [["/hq/poster", ""], ["/hq/poster", `${HQ_ACCESS_COOKIE}=wrong`], ["/hq/access", ""], ["/", ""], ["/brand/press/press-release-preview.png", ""]]) {
+      const response = await proxy(new NextRequest(origin + path, cookie ? { headers: { cookie } } : undefined));
+      assert.equal(response.cookies.get(HQ_ACCESS_COOKIE), undefined, `${path} ${cookie}`);
+    }
+
+    const signedOut = await proxy(new NextRequest(`${origin}/hq/logout`, { method: "POST", headers: { cookie: `${HQ_ACCESS_COOKIE}=${token}` } }));
+    assert.equal(signedOut.headers.get("x-middleware-next"), "1");
+    assert.equal(signedOut.cookies.get(HQ_ACCESS_COOKIE)?.value, "");
+    assert.equal(signedOut.cookies.get(HQ_ACCESS_COOKIE)?.path, "/brand");
+    assert.equal(signedOut.cookies.get(HQ_ACCESS_COOKIE)?.maxAge, 0);
   } finally {
     if (previous === undefined) delete process.env.SIGNAL_HQ_PASSWORD; else process.env.SIGNAL_HQ_PASSWORD = previous;
   }
