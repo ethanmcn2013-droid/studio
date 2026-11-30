@@ -41,6 +41,12 @@
   visibility: hidden;
 }
 
+/* Until the film has drawn, and again if it ever stops with an error, the
+   first frame is the whole picture: nothing left on the canvas shows over it. */
+.footer-dot:not([data-painted="true"]) canvas {
+  visibility: hidden;
+}
+
 .footer-dot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
