@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@libsql/client";
 import { readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
+import { LANDING_ONLY_PAGES, LANDING_ONLY_SECTIONS } from "../src/lib/landing-only";
 
 test("landing-only routing, desktop/mobile navigation and real waitlist persistence", async ({ page, request }) => {
   test.setTimeout(120_000);
@@ -11,16 +12,39 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
   page.on("pageerror", error => errors.push(error.message));
   try {
     await db.executeMultiple(await readFile("drizzle/0000_init.sql", "utf8"));
-    for (const path of ["/about", "/pricing", "/privacy", "/terms", "/waitlist", "/principles", "/press", "/notes", "/tasks", "/timeline", "/brand", "/launcher", "/venues/demo", "/brand/loader.html", "/brand/arbitrary.html", "/arbitrary.html", "/s/test", "/the-wedding", "/app", "/sign-in"]) {
+    for (const path of ["/about", "/principles", "/press", "/notes", "/tasks", "/timeline", "/brand", "/launcher", "/venues/demo", "/brand/loader.html", "/brand/arbitrary.html", "/arbitrary.html", "/s/test", "/the-wedding", "/app", "/sign-in", "/privacy/old", "/terms/2025"]) {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(302);
       expect(response.headers().location, path).toBe("/");
     }
-    for (const [path, destination] of [["/about/", "/"], ["/pricing/?utm_source=test", "/?utm_source=test"], ["/brand/loader.html/", "/"], ["/unknown/", "/"]]) {
+    for (const [path, destination] of [["/about/", "/"], ["/press/?utm_source=test", "/?utm_source=test"], ["/brand/loader.html/", "/"], ["/unknown/", "/"]]) {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(302);
       expect(response.headers().location, path).toBe(destination);
     }
+    // An old address with a section on the page lands on that section, and a
+    // tracking query stays in front of the anchor.
+    for (const section of LANDING_ONLY_SECTIONS) {
+      for (const [path, destination] of [[`/${section}`, `/#${section}`], [`/${section}/`, `/#${section}`], [`/${section}?utm_source=test`, `/?utm_source=test#${section}`]]) {
+        const response = await request.get(path, { maxRedirects: 0 });
+        expect(response.status(), path).toBe(302);
+        expect(response.headers().location, path).toBe(destination);
+      }
+    }
+    // The privacy notice and the terms are real pages while the boundary is up.
+    for (const path of LANDING_ONLY_PAGES) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      const slash = await request.get(`${path}/`, { maxRedirects: 0 });
+      expect(slash.status(), `${path}/`).toBe(308);
+      expect(slash.headers().location, `${path}/`).toBe(path);
+    }
+    // A probe for a file that is not there is told so, not handed the home page.
+    const probe = await request.get("/.well-known/security.txt", { maxRedirects: 0 });
+    expect(probe.status()).toBe(404);
+    expect(probe.headers().location).toBeUndefined();
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname)).toEqual(["/", ...LANDING_ONLY_PAGES]);
     const wwwSlash = await request.get("/about/", { headers: { host: "www.signalstudio.ie" }, maxRedirects: 0 });
     expect(wwwSlash.status()).toBe(302);
     expect(wwwSlash.headers().location).toBe("/");
@@ -42,8 +66,9 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       await expect(page.locator(".ss[data-ready]")).toBeAttached({ timeout: 30_000 });
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
       await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+      // The only pages the landing page may link to are the two it serves.
       const secondary = await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => link.getAttribute("href")).filter(href => href !== "/" && !href?.startsWith("/#")));
-      expect(secondary).toEqual([]);
+      expect(secondary.filter(href => !(LANDING_ONLY_PAGES as readonly (string | null)[]).includes(href))).toEqual([]);
       await expect(page.locator(".hero-form")).toBeVisible();
       // Let the real entrance animation finish; do not disable motion for evidence.
       await page.locator(".hero .rise").evaluateAll(async elements => {
