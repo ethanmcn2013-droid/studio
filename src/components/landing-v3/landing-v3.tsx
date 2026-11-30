@@ -12,7 +12,7 @@ import { WhoItsFor, InPractice } from "./landing-sections";
 // Hand-placed, not from the canvas port: Dot, the mascot, keeps its place in the footer.
 import { FooterDot } from "../landing/footer-dot";
 
-const USE_CASE = { Venue: "venues", "Building crew": "trades", School: "other", Studio: "small-business", "Something else": "other" };
+const USE_CASE = { Venue: "venues", "Building crew": "trades", School: "schools", Studio: "small-business", "Something else": "other" };
 
 const CARDS = [{"id": "c0", "col": 0, "title": "Agree the winter price list"}, {"id": "c1", "col": 0, "title": "Order the heating manifold"}, {"id": "c2", "col": 0, "title": "Reprint the faded welcome sign"}, {"id": "c3", "col": 0, "title": "Hire extra glassware for the launch evening"}, {"id": "c4", "col": 1, "title": "Order tonic and the good olives"}, {"id": "c5", "col": 1, "title": "Menu tasting at The Orchard"}, {"id": "c6", "col": 1, "title": "Build the Saturday run-sheet"}, {"id": "c7", "col": 2, "title": "Approve the seating plan"}, {"id": "c8", "col": 2, "title": "Chase florist deposit"}, {"id": "c9", "col": 2, "title": "Confirm the band’s arrival time with The Lindens"}, {"id": "c10", "col": 3, "title": "Sign off the winter menu"}, {"id": "c11", "col": 3, "title": "Approve the brochure copy"}, {"id": "c12", "col": 3, "title": "Lay out the long table for twenty"}];
 const FILES = [{"id": "f0", "src": "signal", "hay": "seating plan v4.pdf approve the seating plan aoife walsh uploaded"}, {"id": "f1", "src": "signal", "hay": "tasting menu, draft 2.pdf menu tasting at the orchard dara quinn uploaded"}, {"id": "f3", "src": "signal", "hay": "barn floor plan.png lay out the long table for twenty tomás ryan uploaded"}, {"id": "f2", "src": "drive", "hay": "guest list confirm final numbers orla byrne google drive"}, {"id": "f4", "src": "links", "hay": "fernandfurrow.ie chase florist deposit orla byrne fernandfurrow.ie"}, {"id": "f5", "src": "signal", "hay": "run-sheet v2.docx build the saturday run-sheet aoife walsh uploaded"}, {"id": "f6", "src": "drive", "hay": "event costings send the final invoice orla byrne google drive"}, {"id": "f7", "src": "signal", "hay": "table names.xlsx print table names orla byrne uploaded"}, {"id": "f8", "src": "drive", "hay": "ceremony running order brief the ceremony team aoife walsh google drive"}, {"id": "f9", "src": "links", "hay": "thelindens.ie confirm the band's arrival time dara quinn thelindens.ie"}, {"id": "f10", "src": "signal", "hay": "florist quote.pdf chase florist deposit orla byrne uploaded"}, {"id": "f11", "src": "drive", "hay": "supplier contacts send final numbers to suppliers aoife walsh google drive"}];
@@ -299,9 +299,10 @@ class LandingV3 extends React.Component<any, any> {
     this.onResize = () => { if (this.navSec) place(this.navSec); update(); };
     window.addEventListener('resize', this.onResize);
     if (typeof IntersectionObserver === 'undefined') return;
-    const secs = links.map((a) => root.querySelector(a.getAttribute('href'))).concat([root.querySelector('.cl-grid')]).filter(Boolean);
+    // the waitlist has no link in the nav: while it is being read nothing is lit, rather than the section before it
+    const secs = links.map((a) => root.querySelector(a.getAttribute('href'))).concat([root.querySelector('#waitlist')]).filter(Boolean);
     const io = new IntersectionObserver((en) => {
-      en.forEach((e) => { if (e.isIntersecting) { this.navSec = e.target.id || null; place(this.navSec); } });
+      en.forEach((e) => { if (e.isIntersecting) { const id = e.target.id === 'waitlist' ? null : e.target.id; this.navSec = id; place(id); } });
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secs.forEach((s) => io.observe(s));
     (this.ios = this.ios || []).push(io);
@@ -774,8 +775,9 @@ class LandingV3 extends React.Component<any, any> {
       }
       if (slow) return;
       const m = res && res.message;
+      // the server names one thing the visitor can fix, the address; anything else is a fault on our side, said in one wording
       if (m === 'Enter a real email address.') this.wlFail(from, 'That email looks incomplete. Check it and try again.', 'invalid');
-      else this.wlFail(from, m && !/^That did not save/.test(m) ? m : WL_FAULT, 'fault');
+      else this.wlFail(from, WL_FAULT, 'fault');
     }, () => {
       clearTimeout(timer);
       if (seq !== this.wlSeq || slow) return;
@@ -1278,14 +1280,55 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </section>
-<section className="sec cl-sec field" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
+<section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
-<div className="cl-grid">
-<div className="cl-head">
+<header className="pr-head">
+<h2 className="h2 pr-title" id="price-title">Pick the plan <span>that fits</span></h2>
+<p className="sub">Planned pricing at launch. Joining the waitlist is free.</p>
+</header>
+<div className="plans">
+<article className={`plan ${v.hiPro}`} aria-labelledby="plan-pro">
+<div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
+<p className="plan-price"><b>€12</b><span>/month</span></p>
+<p className="plan-desc">For work that keeps moving across projects.</p>
+<p className="plan-inc">Includes:</p>
+<ul className="plan-list">
+<li>Two weeks free, then €12 a month</li>
+<li>Board, timeline, analytics, files and chat</li>
+<li>Plain English, nothing to set up</li>
+<li>Or €120 a year, two months free</li>
+</ul>
+<a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
+</article>
+<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org">
+<div className="plan-top"><h3 className="plan-name" id="plan-org">Organisations</h3><span className="plan-tag">Venues and schools</span></div>
+<p className="plan-price"><b>€125</b><span>/month</span></p>
+<p className="plan-desc">Gift an account to every couple you book, or every teacher on your staff.</p>
+<p className="plan-inc">Includes:</p>
+<ul className="plan-list">
+<li>80 accounts to gift, included</li>
+<li>Add more yourself, at a lower price each</li>
+<li>Couples and teachers never pay</li>
+<li>You see that they opened it, not what is in it</li>
+</ul>
+<a href="mailto:hello@signalstudio.ie?subject=Organisations" className="btn plan-btn">Ask about Organisations</a>
+</article>
+</div>
+<div className="pr-qa" aria-labelledby="qa-title">
+<h3 className="pr-qa-h" id="qa-title">What venues and schools ask</h3>
+<dl>
+<div><dt>Where is our data kept?</dt><dd>Your workspace data is stored mainly in Frankfurt, in the EU. Sign-in and error reports are handled by providers in the United States, and hosting runs there and in edge regions. Ping runs only when you ask it, through a model provider in the United States, and nothing you write is used to train a model. The <a href="/privacy">privacy notice</a> lists every provider.</dd></div>
+<div><dt>What if we need more than 80 accounts?</dt><dd>Add them yourself, whenever you need them, at a lower price each. They are ready straight away. No quote, no call.</dd></div>
+<div><dt>Can we take our records with us?</dt><dd>Yes. Ask at any time and we send you a copy of everything we hold.</dd></div>
+</dl>
+</div>
+</div>
+</section>
+<section className="sec cl-sec field" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
+<div className="wrap cl-grid cl-solo">
+<div className="cl-form">
 <h2 className="h2" id="wl-title">Join the waitlist.</h2>
 <p className="sub">Signal Studio opens in small batches. We email you once, when your access is ready.</p>
-</div>
-<div className="cl-form">
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <label htmlFor="wl-email" className="field-l">Email address</label>
@@ -1315,28 +1358,6 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </>) : null}
 </div>
-</div>
-<section className="price" id="pricing" aria-labelledby="price-title">
-<div className="price-top">
-<div className="price-head">
-<h2 className="h2" id="price-title">Planned pricing</h2>
-<p className="sub">Prices are planned and may change before launch. We confirm yours before you pay anything.</p>
-<p className="price-venue">Couples and teachers never pay. Their account is a gift from their venue or school.</p>
-</div>
-<div className="price-g">
-<div className={`price-c ${v.hiPro}`}><b className="price-name">Pro <span className="price-trial">Two weeks free</span></b><span className="price-v">€12 <small>a month</small></span><p>For work that keeps moving across projects.</p><p className="price-n">Two weeks free, then €12 a month or €120 a year.</p></div>
-<div className={`price-c ${v.hiOrg}`}><b>Organisations</b><span className="price-v">€125 <small>a month</small></span><p>Gift an account to every couple you book, or every teacher on your staff.</p><p className="price-n">80 accounts included. Add more yourself, at a lower price each.</p></div>
-</div>
-</div>
-<div className="price-qa" role="group" aria-labelledby="qa-title">
-<h3 className="price-qa-h" id="qa-title">What venues and schools ask</h3>
-<dl>
-<div><dt>Where is our data kept?</dt><dd>Your workspace data is stored mainly in Frankfurt, in the EU. Sign-in and error reports are handled by providers in the United States, and hosting runs there and in edge regions. Ping runs only when you ask it, through a model provider in the United States, and nothing you write is used to train a model. The <a href="/privacy">privacy notice</a> lists every provider.</dd></div>
-<div><dt>What if we need more than 80 accounts?</dt><dd>Add them yourself, whenever you need them, at a lower price each. They are ready straight away. No quote, no call.</dd></div>
-<div><dt>Can we take our records with us?</dt><dd>Yes. Ask at any time and we send you a copy of everything we hold.</dd></div>
-</dl>
-</div>
-</section>
 </div>
 </section>
 </main>
