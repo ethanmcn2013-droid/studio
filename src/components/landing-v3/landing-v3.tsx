@@ -36,6 +36,15 @@ const SCOPES = [
 const DRAFT = '@Ping move the table names to Thursday and remind Dara about the tonic.';
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_IO = 'cubic-bezier(0.77, 0, 0.175, 1)';
+// Hand-placed, not from the canvas port: the waitlist's messages and timings.
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const WL_FAULT = 'We could not add you just now. Try again in a moment, or write to hello@signalstudio.ie.';
+const WL_OFFLINE = 'You appear to be offline. Check your connection, then try again.';
+const WL_SLOW = 'That is taking longer than it should. Check your connection and try again, or write to hello@signalstudio.ie.';
+const WL_WAIT = 12000;
+// How long Undo stays after a tick, and how long it lingers once the pointer or focus leaves it.
+const UNDO_FOR = 9000;
+const UNDO_LINGER = 3000;
 
 class LandingV3 extends React.Component<any, any> {
   constructor(props) {
@@ -46,7 +55,7 @@ class LandingV3 extends React.Component<any, any> {
       q: '', src: null, view: 'cards',
       tlN: 8,
       cx: 0, sending: false, applied: false, reply: false, ring: false,
-      email: '', wl: 'idle', wlMsg: '', wlFrom: 'close',
+      email: '', wl: 'idle', wlKind: null, wlMsg: '', wlFrom: 'close',
       sticky: false, vp: false
     };
     this.timers = [];
@@ -92,6 +101,7 @@ class LandingV3 extends React.Component<any, any> {
   }
 
   componentDidMount() {
+    this.adoptEarlyInput();
     try {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       const q = new URLSearchParams(window.location.search).get('theme');
@@ -119,10 +129,9 @@ class LandingV3 extends React.Component<any, any> {
       const target = id && root.querySelector('#' + CSS.escape(id));
       if (!target) return;
       e.preventDefault();
-      const wide = window.innerWidth > 760;
-      const dest = id === 'pricing' && wide ? (target.closest('section') || target) : target;
-      const margin = parseFloat(getComputedStyle(dest).scrollMarginTop) || 0;
-      const y = Math.max(0, dest.getBoundingClientRect().top + window.scrollY - margin);
+      const menu = a.closest('.nav-menu');
+      if (menu) menu.open = false;
+      const y = this.landingY(target);
       const far = Math.abs(y - window.scrollY) > window.innerHeight * 1.5;
       if (this.reduced()) window.scrollTo({ top: y, behavior: 'instant' });
       else {
@@ -130,11 +139,39 @@ class LandingV3 extends React.Component<any, any> {
         window.scrollTo({ top: y, behavior: 'smooth' });
       }
       if (history.pushState) history.pushState(null, '', '#' + id);
-      const focusable = target.matches('a,button,input,[tabindex]') ? target : null;
-      if (!focusable) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
+      // Focus goes where the visitor will act or read next: the email field for the waitlist,
+      // the home link for the top of the page, otherwise the section's own heading.
+      const lab = target.getAttribute('aria-labelledby');
+      const to = (id === 'waitlist' && (root.querySelector('#wl-email') || root.querySelector('#close-done')))
+        || (id === 'top' && root.querySelector(':scope > header .mark'))
+        || (lab && root.querySelector('#' + CSS.escape(lab.split(' ')[0])))
+        || target;
+      if (!to.matches('a,button,input,[tabindex]')) to.setAttribute('tabindex', '-1');
+      to.focus({ preventScroll: true });
     };
     root.addEventListener('click', this.onAnchor);
+    // A link straight to a section lands the same way a click does. Only when the browser has just
+    // put the section at the top: a restored scroll position is left alone.
+    try {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const at = hash && root.querySelector('#' + CSS.escape(hash));
+      if (at) {
+        const off = at.getBoundingClientRect().top - (parseFloat(getComputedStyle(at).scrollMarginTop) || 0);
+        if (Math.abs(off) < 8) window.scrollTo({ top: this.landingY(at), behavior: 'instant' });
+      }
+    } catch (e) {}
+    // The small-screen menu is a native disclosure. Script only adds the ways out: Escape, and a press elsewhere.
+    const menu = root.querySelector('.nav-menu');
+    if (menu) {
+      this.onMenuKey = (e) => {
+        if (e.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        const s = menu.querySelector('summary'); if (s) s.focus();
+      };
+      this.onMenuOut = (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; };
+      document.addEventListener('keydown', this.onMenuKey);
+      document.addEventListener('pointerdown', this.onMenuOut);
+    }
     // chips fill from where you pressed them
     this.onPress = (e) => {
       const c = e.target.closest && e.target.closest('.chip');
@@ -178,36 +215,72 @@ class LandingV3 extends React.Component<any, any> {
     }
   }
 
+  // The boot script in landing-page.tsx holds a sign-up made before this component was live.
+  // Take the address that was typed, then send the form that was pressed.
+  adoptEarlyInput() {
+    let boot = null;
+    try { boot = window.__ssBoot || null; } catch (e) {}
+    const root = this.root;
+    const typed = ((boot && boot.email) || ['#hero-email', '#wl-email'].map((sel) => { const el = root && root.querySelector(sel); return el ? el.value : ''; }).find(Boolean) || '').trim();
+    const from = boot && (boot.from === 'hero' || boot.from === 'close') ? boot.from : null;
+    if (boot) { boot.ready = true; boot.from = ''; }
+    if (root) root.querySelectorAll('form[data-wait]').forEach((f) => f.removeAttribute('data-wait'));
+    if (!typed && !from) return;
+    this.setState({ email: typed }, () => { if (from) this.submitFrom(from); });
+  }
+
   componentWillUnmount() {
     if (this.mq) this.mq();
     if (this.root && this.onPress) this.root.removeEventListener('pointerdown', this.onPress);
     if (this.onScroll) window.removeEventListener('scroll', this.onScroll);
     if (this.onResize) window.removeEventListener('resize', this.onResize);
     if (this.root && this.onAnchor) this.root.removeEventListener('click', this.onAnchor);
+    if (this.onMenuKey) document.removeEventListener('keydown', this.onMenuKey);
+    if (this.onMenuOut) document.removeEventListener('pointerdown', this.onMenuOut);
     this.timers.forEach(clearTimeout);
     [this.io, this.boardIo, this.stickyIo, this.chatIo].concat(this.ios || []).forEach((o) => { if (o) o.disconnect(); });
+  }
+
+  // Where an in-page link lands: the section's content just under the header, not its top padding.
+  landingY(target) {
+    const root = this.root || document;
+    const header = root.querySelector(':scope > header');
+    const clear = (header ? header.offsetHeight : 0) + 24;
+    const cs = getComputedStyle(target);
+    const top = target.getBoundingClientRect().top + window.scrollY;
+    const y = Math.max(top - (parseFloat(cs.scrollMarginTop) || 0), top + (parseFloat(cs.paddingTop) || 0) - clear);
+    return Math.max(0, Math.round(y));
   }
 
   setupNav(root) {
     const header = root.querySelector(':scope > header'), hero = root.querySelector('.hero');
     if (!header || !hero) return;
+    const menu = header.querySelector('.nav-menu');
     let lastY = window.scrollY, raf = 0;
+    // The header is always there and always backed. "top" only drops its hairline. On a phone it
+    // steps aside on the way down and returns on the way up; wider screens keep it pinned.
     const update = () => {
       raf = 0;
-      const y = window.scrollY, past = y > hero.offsetTop + hero.offsetHeight - 80;
-      const state = !past ? 'top' : (y < lastY - 4 ? 'shown' : (y > lastY + 4 ? 'hidden' : root.getAttribute('data-nav')));
-      if (state && root.getAttribute('data-nav') !== state) root.setAttribute('data-nav', state);
+      const y = window.scrollY, was = root.getAttribute('data-nav');
+      let state = 'shown';
+      if (y <= 8) state = 'top';
+      else if (window.innerWidth <= 760 && !(menu && menu.open) && y > 96) {
+        state = y > lastY + 4 ? 'hidden' : (y < lastY - 4 ? 'shown' : (was === 'hidden' ? 'hidden' : 'shown'));
+      }
+      if (was !== state) root.setAttribute('data-nav', state);
       if (state === 'top' && this.navSec) { this.navSec = null; this.placeNav && this.placeNav(null); }
       lastY = y;
     };
     this.onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     window.addEventListener('scroll', this.onScroll, { passive: true });
-    root.setAttribute('data-nav', 'top');
+    // once now, so a link straight to a section, or a reload part-way down, starts in the right state
+    update();
     // the section you are reading lights its link; one dot slides between them
     const links = Array.prototype.slice.call(root.querySelectorAll('.nav-links a[href^="#"]'));
+    const all = links.concat(Array.prototype.slice.call(root.querySelectorAll('.nav-menu a[href^="#"]')));
     const dot = root.querySelector('.nav-dot');
     const place = (id) => {
-      links.forEach((a) => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      all.forEach((a) => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
       const a = links.find((l) => l.getAttribute('href') === '#' + id);
       if (!dot) return;
       if (!a) { dot.style.opacity = '0'; return; }
@@ -216,12 +289,12 @@ class LandingV3 extends React.Component<any, any> {
       dot.style.transform = `translateX(${(r.left - box.left + r.width / 2 - 3).toFixed(1)}px)`;
     };
     this.placeNav = place;
-    this.onResize = () => { if (this.navSec) place(this.navSec); };
+    this.onResize = () => { if (this.navSec) place(this.navSec); update(); };
     window.addEventListener('resize', this.onResize);
     if (typeof IntersectionObserver === 'undefined') return;
-    const secs = links.map((a) => root.querySelector(a.getAttribute('href') === '#pricing' ? '#waitlist' : a.getAttribute('href'))).filter(Boolean);
+    const secs = links.map((a) => root.querySelector(a.getAttribute('href'))).filter(Boolean);
     const io = new IntersectionObserver((en) => {
-      en.forEach((e) => { if (e.isIntersecting) { const id = e.target.id === 'waitlist' ? 'pricing' : e.target.id; this.navSec = id; place(id); } });
+      en.forEach((e) => { if (e.isIntersecting) { this.navSec = e.target.id; place(e.target.id); } });
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secs.forEach((s) => io.observe(s));
     (this.ios = this.ios || []).push(io);
@@ -495,6 +568,7 @@ class LandingV3 extends React.Component<any, any> {
     clearTimeout(this.toastT); clearTimeout(this.bumpT);
     const toast = (this.state.toast || []).concat(id);
     this.setState({ done: this.state.done.concat(id), toast: toast, say: card.title + ' marked done. Undo is in the message at the top of the board.', cue: null, kb: kb });
+    this.undoUntil = Date.now() + UNDO_FOR;
     // the circle fills and the title is struck; a dot carries the work to the "done" count,
     // which counts it on landing; only then does the card fold away
     const chip = this.$('.tdone');
@@ -505,7 +579,7 @@ class LandingV3 extends React.Component<any, any> {
       this.anim(chip, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 240, fill: 'none' });
       clearTimeout(this.bumpT); this.bumpT = this.later(() => this.setState({ bump: false }), 360);
     }, kb ? 440 : 600);
-    this.toastT = this.later(() => this.setState({ toast: [] }), 5200);
+    this.toastT = this.later(() => this.setState({ toast: [] }), UNDO_FOR);
   }
   undo() {
     const ids = this.state.toast || [];
@@ -536,8 +610,9 @@ class LandingV3 extends React.Component<any, any> {
   renderBoard() {
     const { done, gone, toast, bump, say, cue, rover } = this.state;
     const bd = { bump: bump ? 'bump' : '', say: say, undo: () => this.undo(), key: (e) => this.boardKey(e),
+      // Undo never leaves while the pointer or focus is on it, and never sooner than it promised
       hold: () => clearTimeout(this.toastT),
-      release: () => { clearTimeout(this.toastT); if ((this.state.toast || []).length) this.toastT = this.later(() => this.setState({ toast: [] }), 3000); } };
+      release: () => { clearTimeout(this.toastT); if ((this.state.toast || []).length) this.toastT = this.later(() => this.setState({ toast: [] }), Math.max(UNDO_LINGER, (this.undoUntil || 0) - Date.now())); } };
     const n = COL_BASE.slice();
     const vis = this.visibleCards();
     const roverId = vis.some((c) => c.id === rover) ? rover : (vis[0] || {}).id;
@@ -545,15 +620,18 @@ class LandingV3 extends React.Component<any, any> {
       const isDone = done.indexOf(c.id) !== -1, isGone = gone.indexOf(c.id) !== -1;
       if (isGone) n[c.col] -= 1;
       bd[c.id] = { p: isDone ? 'true' : 'false', c: (isDone ? 'is-done' : '') + (cue === c.id ? ' cue' : '') + (isDone && this.state.kb ? ' kb' : ''), w: isGone ? 'is-gone' : '',
-        ti: c.id === roverId ? '0' : '-1', t: (e) => (isDone ? null : this.tick(c.id, e)) };
+        ti: c.id === roverId ? 0 : -1, t: (e) => (isDone ? null : this.tick(c.id, e)),
+        // a press anywhere on the card ticks it; the circle is still the button, so it is not counted twice
+        tc: (e) => { if (isDone || (e.target.closest && e.target.closest('.tk-ck'))) return; this.tick(c.id, e); } };
     });
-    n.forEach((v, i) => { bd['n' + i] = String(v); });
+    n.forEach((v, i) => { bd['n' + i] = String(v); bd['m' + i] = '+' + (v - vis.filter((c) => c.col === i).length) + ' more'; });
     bd.doneLabel = (58 + gone.length) + ' done';
     const ts = toast || [];
     const tc = ts.length === 1 ? CARDS.find((c) => c.id === ts[0]) : null;
-    bd.toastText = ts.length > 1 ? ts.length + ' done' : tc ? 'Done: ' + tc.title : '';
+    bd.toastLead = ts.length > 1 ? ts.length + ' done' : tc ? 'Done' : '';
+    bd.toastRest = tc ? ': ' + tc.title : '';
     bd.toastCls = ts.length ? 'on' : '';
-    bd.undoTab = ts.length ? '0' : '-1';
+    bd.undoTab = ts.length ? 0 : -1;
     return bd;
   }
 
@@ -642,55 +720,79 @@ class LandingV3 extends React.Component<any, any> {
   }
 
   // ---------- waitlist: one state, two forms ----------
+  // Every failure lands the same way: the message is the field's description, and focus goes to the field.
+  wlFail(from, msg, kind) {
+    this.setState({ wl: 'error', wlKind: kind, wlFrom: from, wlMsg: msg });
+    this.later(() => {
+      const el = this.$(from === 'hero' ? '#hero-email' : '#wl-email');
+      if (!el) return;
+      el.focus();
+      // tell them again on every failed try, not only the first
+      if (kind === 'invalid' && !this.reduced() && el.animate) el.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 240, easing: EASE_OUT });
+    }, 20);
+  }
   submitFrom(from, e) {
     if (e && e.preventDefault) e.preventDefault();
     if (this.state.wl === 'busy') return;
     const v = (this.state.email || '').trim();
-    const input = from === 'hero' ? '#hero-email' : '#wl-email';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
-      this.setState({ wl: 'error', wlFrom: from, wlMsg: v ? 'That email looks incomplete. Check it and try again.' : 'Enter your email address to join.' });
-      this.later(() => {
-        const el = this.$(input);
-        if (!el) return;
-        el.focus();
-        // tell them again on every failed try, not only the first
-        if (!this.reduced() && el.animate) el.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
-      }, 20);
-      return;
-    }
-    this.setState({ wl: 'busy', wlMsg: '', wlFrom: from });
+    if (!EMAIL_OK.test(v)) { this.wlFail(from, v ? 'That email looks incomplete. Check it and try again.' : 'Enter your email address to join.', 'invalid'); return; }
+    this.setState({ wl: 'busy', wlKind: null, wlMsg: 'Adding you to the list.', wlFrom: from });
     const run = this.state.run;
+    // the trap field: people never see it, so a value means a script filled it. A browser that
+    // autofilled it by itself is not a script, so that value is not sent.
+    const trap = this.$((from === 'hero' ? '.hero-form' : '.wl-form') + ' input[name=company]');
+    let auto = false;
+    try { auto = !!trap && (trap.matches(':autofill') || trap.matches(':-webkit-autofill')); } catch (err) {}
     const fd = new FormData();
     fd.set('email', v); fd.set('source', from === 'hero' ? 'home_hero' : 'home_close'); fd.set('campaign', 'pre_access_waitlist');
     fd.set('audience', run ? run.toLowerCase() : ''); fd.set('useCase', USE_CASE[run] || ''); fd.set('artifact', from === 'hero' ? 'hero_form' : 'close_form');
-    fd.set('touch', 'site'); fd.set('path', '/'); fd.set('company', (this.$('input[name=company]') || {}).value || '');
-    joinWaitlistAction(initialWaitlistFormState, fd).then((res) => {
-      if (res.status === 'success') {
-        this.setState({ wl: 'done', email: v });
-        this.later(() => { const el = this.$(from === 'hero' ? '#hero-done' : '#close-done'); if (el) el.focus(); }, 40);
-      } else {
-        this.setState({ wl: 'error', wlMsg: res.message || 'That did not save. Try again in a moment.' });
-        this.later(() => { const el = this.$(input); if (el) el.focus(); }, 20);
+    fd.set('touch', 'site'); fd.set('path', '/'); fd.set('company', trap && !auto ? trap.value || '' : '');
+    const seq = (this.wlSeq = (this.wlSeq || 0) + 1);
+    let slow = false;
+    const done = () => {
+      this.setState({ wl: 'done', wlKind: null, wlMsg: '', email: v });
+      this.later(() => { const el = this.$(from === 'hero' ? '#hero-done' : '#close-done'); if (el) el.focus(); }, 40);
+    };
+    // a request that never answers is a failure the visitor can act on, not a spinner
+    const timer = this.later(() => { if (seq !== this.wlSeq || this.state.wl !== 'busy') return; slow = true; this.wlFail(from, WL_SLOW, 'fault'); }, WL_WAIT);
+    let call;
+    try { call = joinWaitlistAction(initialWaitlistFormState, fd); } catch (err) { call = Promise.reject(err); }
+    call.then((res) => {
+      clearTimeout(timer);
+      if (seq !== this.wlSeq) return;
+      if (res && res.status === 'success') {
+        // an answer that arrives after the wait still counts, unless they have moved on
+        if (!slow || (this.state.wl === 'error' && (this.state.email || '').trim() === v)) done();
+        return;
       }
+      if (slow) return;
+      const m = res && res.message;
+      if (m === 'Enter a real email address.') this.wlFail(from, 'That email looks incomplete. Check it and try again.', 'invalid');
+      else this.wlFail(from, m && !/^That did not save/.test(m) ? m : WL_FAULT, 'fault');
     }, () => {
-      this.setState({ wl: 'error', wlMsg: 'That did not save. Check your connection and try again.' });
+      clearTimeout(timer);
+      if (seq !== this.wlSeq || slow) return;
+      let offline = false;
+      try { offline = navigator.onLine === false; } catch (err) {}
+      this.wlFail(from, offline ? WL_OFFLINE : WL_FAULT, 'fault');
     });
   }
   renderWaitlist() {
-    const { email, wl, wlMsg, wlFrom } = this.state;
-    const busy = wl === 'busy', err = wl === 'error';
+    const { email, wl, wlMsg, wlFrom, wlKind } = this.state;
+    const busy = wl === 'busy', err = wl === 'error', bad = err && wlKind === 'invalid';
     const mine = (f) => wlFrom === f;
     return {
       email: email, showForm: wl !== 'done', done: wl === 'done', busy: busy ? 'true' : 'false',
-      invalid: err && mine('close') ? 'true' : 'false', invalidHero: err && mine('hero') ? 'true' : 'false',
+      // only a wrong address marks the field invalid; a fault on our side or the line is not the field's error
+      invalid: bad && mine('close') ? 'true' : 'false', invalidHero: bad && mine('hero') ? 'true' : 'false',
       btnLabel: busy && mine('close') ? 'Joining' : 'Join the waitlist', btnCls: busy && mine('close') ? 'is-busy' : '',
       btnLabelHero: busy && mine('hero') ? 'Joining' : 'Join the waitlist', btnClsHero: busy && mine('hero') ? 'is-busy' : '',
       msg: mine('close') ? wlMsg : '', msgCls: err && mine('close') ? 'is-error' : '',
       msgHero: mine('hero') ? wlMsg : '', msgClsHero: err && mine('hero') ? 'is-error' : '',
-      onEmail: (e) => this.setState({ email: e && e.target ? e.target.value : '', wl: err ? 'idle' : wl, wlMsg: err ? '' : wlMsg }),
+      onEmail: (e) => this.setState({ email: e && e.target ? e.target.value : '', wl: err ? 'idle' : wl, wlKind: err ? null : wlKind, wlMsg: err ? '' : wlMsg }),
       submit: (e) => this.submitFrom('close', e),
       submitHero: (e) => this.submitFrom('hero', e),
-      reset: () => { this.setState({ wl: 'idle', email: '', wlMsg: '', wlFrom: 'close' }); this.later(() => { const el = this.$('#wl-email'); if (el) el.focus(); }, 40); }
+      reset: () => { this.setState({ wl: 'idle', wlKind: null, email: '', wlMsg: '', wlFrom: 'close' }); this.later(() => { const el = this.$('#wl-email'); if (el) el.focus(); }, 40); }
     };
   }
 
@@ -735,7 +837,8 @@ class LandingV3 extends React.Component<any, any> {
     return (
 <div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}}>
 <a href="#waitlist" className="skip">Skip to the waitlist</a>
-<header className="wrap">
+<header className="hdr">
+<div className="wrap">
 <nav className="nav" aria-label="Main">
 <a href="#top" className="mark" aria-label="Signal Studio home"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</a>
 <div className="nav-links">
@@ -748,9 +851,21 @@ class LandingV3 extends React.Component<any, any> {
 <span className="nav-dot" aria-hidden="true" />
 </div>
 <div className="nav-r">
-<a href="#waitlist" className="btn btn-line btn-sm">Join the waitlist</a>
+<a href="#waitlist" className="btn btn-line btn-sm nav-join"><span>Join<span className="nav-join-x"> the waitlist</span></span></a>
+<details className="nav-menu">
+<summary className="nav-menu-b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg><span className="nav-menu-t">Menu</span></summary>
+<ul className="nav-menu-p">
+<li><a href="#venues">For venues</a></li>
+<li><a href="#timeline">Timeline</a></li>
+<li><a href="#analytics">Analytics</a></li>
+<li><a href="#files">Files</a></li>
+<li><a href="#chat">Chat</a></li>
+<li><a href="#pricing">Pricing</a></li>
+</ul>
+</details>
 </div>
 </nav>
+</div>
 </header>
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
@@ -760,15 +875,17 @@ class LandingV3 extends React.Component<any, any> {
 <h1 className="h1 hl" id="hero-title"><span className="w"><span style={{'--k': '0'}}>Project</span></span> <span className="w"><span style={{'--k': '1'}}>management</span></span> <span className="w"><span style={{'--k': '2'}}>for</span></span> <span className="w"><span style={{'--k': '3'}}>the</span></span> <span className="w"><span style={{'--k': '4'}}>80%</span></span> <span className="w"><span className="hl-not" style={{'--k': '5'}}>not</span></span> <span className="w"><span style={{'--k': '6'}}>in</span></span> <span className="w"><span style={{'--k': '7'}}>tech<em>.</em></span></span></h1>
 <p className="lede rise d2">Tasks, dates, files and chat in one place, for the people who run venues, crews, schools and studios.</p>
 {(v.wl.showForm) ? (<>
-<form className="hero-form rise d3" noValidate={true} onSubmit={v.wl.submitHero}>
-<label htmlFor="hero-email" className="hero-l">Your email</label>
-<input id="hero-email" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalidHero} aria-describedby="hero-msg" />
+<form className="hero-form rise d3" method="post" noValidate={true} onSubmit={v.wl.submitHero} aria-busy={v.wl.busy}>
+<label htmlFor="hero-email" className="hero-l">Email address</label>
+<input id="hero-email" name="email" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalidHero} aria-describedby="hero-msg" />
+<input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" defaultValue="" />
 <button type="submit" className={`btn btn-solid wl-btn ${v.wl.btnClsHero}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabelHero}</span></button>
 </form>
 <p id="hero-msg" className={`hero-msg ${v.wl.msgClsHero}`} aria-live="polite">{v.wl.msgHero}</p>
+<noscript><p className="wl-nojs">Joining needs JavaScript. Or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will add you.</p></noscript>
 </>) : null}
 {(v.wl.done) ? (<>
-<p className="hero-done rise" id="hero-done" tabIndex="-1"><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>You’re on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
+<p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</span></p>
 </>) : null}
 <p className="trust rise d3">No card needed to join. Running a venue? <a href="#venues" className="trust-link">See how gifting works <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
 <div className="win-wrap rise d4" id="sample">
@@ -793,98 +910,101 @@ class LandingV3 extends React.Component<any, any> {
 <div className="tbar">
 <span className="tseg" aria-hidden="true"><span className="on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="13" rx="1.5" /></svg>Board</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>List</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Calendar</span></span>
 <span className="tgroup" aria-hidden="true">Group by <b>Stage</b><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-<span className={`tdone ${v.bd.bump}`}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="var(--good)" /><path d="m8 12 3 3 5-6" stroke="var(--lv3-c-ffffff)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="done-n">{v.bd.doneLabel}</span></span><span className="tfind" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>Find a task</span>
+<span className="tdone-slot"><span className={`win-toast ${v.bd.toastCls}`} onMouseEnter={v.bd.hold} onMouseLeave={v.bd.release} onFocus={v.bd.hold} onBlur={v.bd.release}><span className="wt-ck" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="wt-t">{v.bd.toastLead}<span className="wt-what">{v.bd.toastRest}</span></span><button type="button" className="wt-u" onClick={v.bd.undo} tabIndex={v.bd.undoTab}>Undo</button></span><span className={`tdone ${v.bd.bump}`}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="var(--good)" /><path d="m8 12 3 3 5-6" stroke="var(--lv3-c-ffffff)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="done-n">{v.bd.doneLabel}</span></span></span><span className="tfind" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>Find a task</span>
 </div>
 <div className="board" onKeyDown={v.bd.key}>
 <div className="col">
 <div className="col-h"><div className="col-t"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /></svg><b>To do</b><span className="n">{v.bd.n0}</span></div>
 </div>
 <div className={`tkw ${v.bd.c0.w}`} data-card="c0"><div className="tkw-in">
-<div className={`tk ${v.bd.c0.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c0.ti} aria-pressed={v.bd.c0.p} onClick={v.bd.c0.t} aria-label="Mark done: Agree the winter price list"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Agree the winter price list</span>
+<div className={`tk ${v.bd.c0.c}`} onClick={v.bd.c0.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c0.ti} aria-pressed={v.bd.c0.p} onClick={v.bd.c0.t} aria-label="Mark done: Agree the winter price list"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Agree the winter price list</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>7 days late</span><span className="av" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}}>OB</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c1.w}`} data-card="c1"><div className="tkw-in">
-<div className={`tk ${v.bd.c1.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c1.ti} aria-pressed={v.bd.c1.p} onClick={v.bd.c1.t} aria-label="Mark done: Order the heating manifold"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Order the heating manifold</span>
+<div className={`tk ${v.bd.c1.c}`} onClick={v.bd.c1.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c1.ti} aria-pressed={v.bd.c1.p} onClick={v.bd.c1.t} aria-label="Mark done: Order the heating manifold"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Order the heating manifold</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>4 days late</span><span className="av" style={{background: 'var(--tone-blue-bg)', color: 'var(--tone-blue-fg)'}}>TR</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-2563eb)'}} />Barn roof</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c2.w}`} data-card="c2"><div className="tkw-in">
-<div className={`tk ${v.bd.c2.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c2.ti} aria-pressed={v.bd.c2.p} onClick={v.bd.c2.t} aria-label="Mark done: Reprint the faded welcome sign"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Reprint the faded welcome sign</span>
+<div className={`tk ${v.bd.c2.c}`} onClick={v.bd.c2.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c2.ti} aria-pressed={v.bd.c2.p} onClick={v.bd.c2.t} aria-label="Mark done: Reprint the faded welcome sign"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Reprint the faded welcome sign</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>3 days late</span><span className="av" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c3.w}`} data-card="c3"><div className="tkw-in">
-<div className={`tk ${v.bd.c3.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c3.ti} aria-pressed={v.bd.c3.p} onClick={v.bd.c3.t} aria-label="Mark done: Hire extra glassware for the launch evening"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Hire extra glassware for the launch evening</span>
+<div className={`tk ${v.bd.c3.c}`} onClick={v.bd.c3.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c3.ti} aria-pressed={v.bd.c3.p} onClick={v.bd.c3.t} aria-label="Mark done: Hire extra glassware for the launch evening"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Hire extra glassware for the launch evening</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
 </div></div>
+<p className="col-more">{v.bd.m0}</p>
 </div>
 <div className="col">
 <div className="col-h"><div className="col-t"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" /></svg><b>In progress</b><span className="n">{v.bd.n1}</span></div>
 </div>
 <div className={`tkw ${v.bd.c4.w}`} data-card="c4"><div className="tkw-in">
-<div className={`tk ${v.bd.c4.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c4.ti} aria-pressed={v.bd.c4.p} onClick={v.bd.c4.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Order tonic and the good olives</span>
+<div className={`tk ${v.bd.c4.c}`} onClick={v.bd.c4.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c4.ti} aria-pressed={v.bd.c4.p} onClick={v.bd.c4.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Order tonic and the good olives</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c5.w}`} data-card="c5"><div className="tkw-in">
-<div className={`tk ${v.bd.c5.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c5.ti} aria-pressed={v.bd.c5.p} onClick={v.bd.c5.t} aria-label="Mark done: Menu tasting at The Orchard"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Menu tasting at The Orchard</span>
+<div className={`tk ${v.bd.c5.c}`} onClick={v.bd.c5.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c5.ti} aria-pressed={v.bd.c5.p} onClick={v.bd.c5.t} aria-label="Mark done: Menu tasting at The Orchard"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Menu tasting at The Orchard</span>
 <span className="att"><span className="att-i"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Tasting menu, draft 2</span><span className="att-k">PDF</span></span>
 <div className="tk-row"><span className="dc today"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Today</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div>
 <div className="prog"><span className="dots5"><i className="on" /><i className="on" /><i /><i /><i /></span>2/5<span className="avs"><span className="av" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span><span className="av" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span><span className="av more">+2</span></span></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c6.w}`} data-card="c6"><div className="tkw-in">
-<div className={`tk ${v.bd.c6.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c6.ti} aria-pressed={v.bd.c6.p} onClick={v.bd.c6.t} aria-label="Mark done: Build the Saturday run-sheet"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Build the Saturday run-sheet</span>
+<div className={`tk ${v.bd.c6.c}`} onClick={v.bd.c6.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c6.ti} aria-pressed={v.bd.c6.p} onClick={v.bd.c6.t} aria-label="Mark done: Build the Saturday run-sheet"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Build the Saturday run-sheet</span>
 <span className="att"><span className="att-i"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Run-sheet v2</span><span className="att-k">DOC</span></span>
 <div className="tk-row"><span className="dc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Tue</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div>
 <div className="prog"><span className="dots5"><i className="on" /><i className="on" /><i className="on" /><i /><i /></span>3/8<span className="avs"><span className="av" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></span></div></div>
 </div></div>
+<p className="col-more">{v.bd.m1}</p>
 </div>
 <div className="col">
 <div className="col-h"><div className="col-t"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><b>Waiting</b><span className="n">{v.bd.n2}</span></div>
 </div>
 <div className={`tkw ${v.bd.c7.w}`} data-card="c7"><div className="tkw-in">
-<div className={`tk ${v.bd.c7.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c7.ti} aria-pressed={v.bd.c7.p} onClick={v.bd.c7.t} aria-label="Mark done: Approve the seating plan"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Approve the seating plan</span>
+<div className={`tk ${v.bd.c7.c}`} onClick={v.bd.c7.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c7.ti} aria-pressed={v.bd.c7.p} onClick={v.bd.c7.t} aria-label="Mark done: Approve the seating plan"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Approve the seating plan</span>
 <span className="att"><span className="att-i"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Seating plan v4</span><span className="att-k">PDF</span></span>
 <span className="wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>Mara</b></span>
 <div className="tk-row"><span className="dc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Tomorrow</span><span className="av" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c8.w}`} data-card="c8"><div className="tkw-in">
-<div className={`tk ${v.bd.c8.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c8.ti} aria-pressed={v.bd.c8.p} onClick={v.bd.c8.t} aria-label="Mark done: Chase florist deposit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Chase florist deposit</span>
+<div className={`tk ${v.bd.c8.c}`} onClick={v.bd.c8.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c8.ti} aria-pressed={v.bd.c8.p} onClick={v.bd.c8.t} aria-label="Mark done: Chase florist deposit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Chase florist deposit</span>
 <span className="wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>Fern and Furrow</b><span className="dc amber">7 days</span></span>
 <div className="tk-row"><span className="dc">Mon</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="av" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c9.w}`} data-card="c9"><div className="tkw-in">
-<div className={`tk ${v.bd.c9.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c9.ti} aria-pressed={v.bd.c9.p} onClick={v.bd.c9.t} aria-label="Mark done: Confirm the band's arrival time with The Lindens"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Confirm the band’s arrival time with The Lindens</span>
+<div className={`tk ${v.bd.c9.c}`} onClick={v.bd.c9.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c9.ti} aria-pressed={v.bd.c9.p} onClick={v.bd.c9.t} aria-label="Mark done: Confirm the band's arrival time with The Lindens"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Confirm the band’s arrival time with The Lindens</span>
 <span className="wait"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>The Lindens</b></span>
 <div className="tk-row"><span className="dc">Tue</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="av" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div></div></div>
 </div></div>
+<p className="col-more">{v.bd.m2}</p>
 </div>
 <div className="col">
 <div className="col-h"><div className="col-t"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" strokeWidth="2"><circle cx="12" cy="12" r="9" stroke="var(--accent)" /><path d="M12 3a9 9 0 0 1 9 9h-9z" fill="var(--accent)" /></svg><b>To check</b><span className="n">{v.bd.n3}</span></div>
 </div>
 <div className={`tkw ${v.bd.c10.w}`} data-card="c10"><div className="tkw-in">
-<div className={`tk ${v.bd.c10.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c10.ti} aria-pressed={v.bd.c10.p} onClick={v.bd.c10.t} aria-label="Mark done: Sign off the winter menu"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Sign off the winter menu</span>
+<div className={`tk ${v.bd.c10.c}`} onClick={v.bd.c10.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c10.ti} aria-pressed={v.bd.c10.p} onClick={v.bd.c10.t} aria-label="Mark done: Sign off the winter menu"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Sign off the winter menu</span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>7 days late</span><span className="av" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c11.w}`} data-card="c11"><div className="tkw-in">
-<div className={`tk ${v.bd.c11.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c11.ti} aria-pressed={v.bd.c11.p} onClick={v.bd.c11.t} aria-label="Mark done: Approve the brochure copy"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Approve the brochure copy</span>
+<div className={`tk ${v.bd.c11.c}`} onClick={v.bd.c11.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c11.ti} aria-pressed={v.bd.c11.p} onClick={v.bd.c11.t} aria-label="Mark done: Approve the brochure copy"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Approve the brochure copy</span>
 <span className="att"><span className="att-i"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Winter brochure v2</span><span className="att-k">PDF</span></span>
 <div className="tk-row"><span className="dc late"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>1 day late</span><span className="av" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}}>OB</span></div>
 <div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
 </div></div>
 <div className={`tkw ${v.bd.c12.w}`} data-card="c12"><div className="tkw-in">
-<div className={`tk ${v.bd.c12.c}`}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c12.ti} aria-pressed={v.bd.c12.p} onClick={v.bd.c12.t} aria-label="Mark done: Lay out the long table for twenty"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Lay out the long table for twenty</span>
+<div className={`tk ${v.bd.c12.c}`} onClick={v.bd.c12.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c12.ti} aria-pressed={v.bd.c12.p} onClick={v.bd.c12.t} aria-label="Mark done: Lay out the long table for twenty"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t">Lay out the long table for twenty</span>
 <div className="tk-row"><span className="dc">Mon</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="avs"><span className="av" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span><span className="av" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></span></div></div></div>
 </div></div>
+<p className="col-more">{v.bd.m3}</p>
 </div>
 </div>
 </div>
 </div>
-<div className={`win-toast ${v.bd.toastCls}`} onMouseEnter={v.bd.hold} onMouseLeave={v.bd.release} onFocus={v.bd.hold} onBlur={v.bd.release}><span className="wt-ck" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="wt-t">{v.bd.toastText}</span><button type="button" className="wt-u" onClick={v.bd.undo} tabIndex={v.bd.undoTab}>Undo</button></div>
 <p className="sr" role="status">{v.bd.say}</p>
 </div>
 <p className="win-cap rise d4">A working sample. Tick any card. Nothing here is saved or sent.</p>
@@ -1143,10 +1263,12 @@ class LandingV3 extends React.Component<any, any> {
 <h2 className="h2" id="wl-title">Be first in.</h2>
 <p className="sub">One email, when your access is ready. Nothing else.</p>
 {(v.wl.showForm) ? (<>
-<form className="wl-form" noValidate={true} onSubmit={v.wl.submit}>
+<form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <label htmlFor="wl-email" className="field-l">Email address</label>
-<input id="wl-email" className="wl-input" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalid} aria-describedby="wl-msg" />
+<input id="wl-email" name="email" className="wl-input" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalid} aria-describedby="wl-msg" />
+<input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" defaultValue="" />
 <p id="wl-msg" className={`field-msg ${v.wl.msgCls}`} aria-live="polite">{v.wl.msg}</p>
+<noscript><p className="wl-nojs">Joining needs JavaScript. Or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will add you.</p></noscript>
 <fieldset className="runs">
 <legend id="runs-q">What do you run? <span>Optional. It helps us invite you at the right time.</span></legend>
 <div className="chips" role="radiogroup" aria-labelledby="runs-q">
