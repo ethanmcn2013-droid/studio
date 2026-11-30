@@ -187,8 +187,15 @@ class LandingV3 extends React.Component<any, any> {
     this.onKeyNav = (e) => { if (e.key === 'Tab') this.kbd = true; };
     this.onPointerNav = () => { this.kbd = false; };
     this.onFocusIn = (e) => {
-      if (!this.kbd || this.state.cx >= 3) return;
-      const files = root.querySelector('#files'), t = e.target;
+      if (!this.kbd) return;
+      const t = e.target;
+      // a section waiting to be scrolled into view holds hidden controls Tab would skip: reveal the next one ahead of the keyboard
+      if (this.fireReveal && t && t.nodeType === 1) {
+        const next = Array.from(root.querySelectorAll('[data-reveal]:not([data-in])')).find((s) => s.contains(t) || (t.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING));
+        if (next) this.fireReveal(next);
+      }
+      if (this.state.cx >= 3) return;
+      const files = root.querySelector('#files');
       if (files && t && t.nodeType === 1 && (files === t || (files.compareDocumentPosition(t) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY)))) this.settleChat();
     };
     document.addEventListener('keydown', this.onKeyNav, true);
@@ -207,6 +214,7 @@ class LandingV3 extends React.Component<any, any> {
       el.setAttribute('data-in', '');
       this.onReveal(el.getAttribute('data-reveal'));
     };
+    this.fireReveal = fire;
     if (typeof IntersectionObserver === 'undefined') { els.forEach(fire); this.setState({ tlN: 8 }); return; }
     this.io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { fire(e.target); this.io.unobserve(e.target); } });
