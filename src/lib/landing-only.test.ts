@@ -63,13 +63,21 @@ test("HQ and confidential brand assets still require their password cookie", asy
   const previous = process.env.SIGNAL_HQ_PASSWORD;
   process.env.SIGNAL_HQ_PASSWORD = "isolated-test-password";
   try {
-    for (const path of ["/hq", "/brand/business-loan-pack-2026.html"]) {
-      assert.equal(new URL(getRedirectUrl(await proxy(new NextRequest(origin + path)))!).pathname, "/hq/access");
+    for (const path of ["/hq", "/brand/business-loan-pack-2026.html", "/brand/pitch-deck-2026.html", "/brand/press/press-release-preview.png", "/brand/collateral/venue/demo-script-preview.png", "/brand/assets/transactions/transactions.js", "/brand/assets/ethan-headshot.jpg"]) {
+      assert.equal(new URL(getRedirectUrl(await proxy(new NextRequest(origin + path)))!).pathname, "/hq/access", path);
       const token = await createHqAccessToken();
       assert.equal((await proxy(new NextRequest(origin + path, { headers: { cookie: `${HQ_ACCESS_COOKIE}=${token}` } }))).headers.get("x-middleware-next"), "1");
     }
   } finally {
     if (previous === undefined) delete process.env.SIGNAL_HQ_PASSWORD; else process.env.SIGNAL_HQ_PASSWORD = previous;
+  }
+});
+
+test("the public brand kit is not caught by the confidential brand gate", async () => {
+  for (const path of ["/brand/kit/png/app-icon/indigo-512.png", "/brand/logos/signal-studio.svg", "/brand/assets/fonts/geist.woff2", "/brand/guidelines/applications/studio-home.webp"]) {
+    const response = await proxy(new NextRequest(origin + path));
+    assert.equal(getRedirectUrl(response), null, path);
+    assert.equal(response.headers.get("x-middleware-next"), "1", path);
   }
 });
 
