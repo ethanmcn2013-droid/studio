@@ -6544,7 +6544,7 @@
       "lastReviewedAt": null,
       "approvedBaselineReference": null,
       "intentionalExceptions": [],
-      "materialityHash": "6e6ccf7f691e638a"
+      "materialityHash": "08aca65b814d1614"
     },
     {
       "id": "studio.state.root-not-found",
@@ -6586,7 +6586,7 @@
       "lastReviewedAt": null,
       "approvedBaselineReference": null,
       "intentionalExceptions": [],
-      "materialityHash": "c7c50aebb2f9be7b"
+      "materialityHash": "49473faeaa2141ff"
     },
     {
       "id": "studio.surface.atlas-filter",
