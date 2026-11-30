@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SiteNav } from "@/components/layout/site-nav";
+import { SiteHeader } from "@/components/legal/site-header";
 import { DevBanner } from "@/components/dev-banner";
 import { SITE_URL } from "@/lib/site-url";
 import { SITE_DESCRIPTION } from "@/lib/site-description";
@@ -226,8 +226,9 @@ export default function RootLayout({
   // The layout reads nothing from the request (round 3, 2026-10-02), so a
   // page that reads nothing either can be prerendered. It used to read the
   // proxy's `x-signal-authed` header here to drop the marketing SiteNav for
-  // the suite launcher; SiteNav now steps aside by address instead, on `/`
-  // and on the launcher's internal route.
+  // the suite launcher; the shared header now steps aside by address
+  // instead (SiteHeader for `/` and HQ, SiteNav for the launcher's internal
+  // route), and its code is only fetched on a page that shows it.
   return (
     <html
       lang="en-IE"
@@ -275,7 +276,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SiteNav />
+        <SiteHeader />
         {children}
         <DevBanner />
       </body>

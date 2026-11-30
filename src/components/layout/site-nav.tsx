@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Wordmark } from "@/components/brand/wordmark";
-import { LandingOnlyHeader } from "@/components/legal/landing-only-header";
-import { LANDING_ONLY } from "@/lib/landing-only";
 
 const NAV_LINKS = [
   { href: "/pricing",  label: "Pricing"  },
@@ -71,13 +69,6 @@ export function SiteNav() {
     pathname === "/__design-lab/brand-guidelines"
   ) {
     return null;
-  }
-
-  // While the launch boundary is up, Pricing, About and Waitlist only
-  // redirect home. The pages that still render this bar (the privacy notice,
-  // the terms, a page that is not found) get the short header instead.
-  if (LANDING_ONLY) {
-    return <LandingOnlyHeader />;
   }
 
   return (
