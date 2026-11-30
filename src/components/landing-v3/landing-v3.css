@@ -3064,3 +3064,51 @@
 .ss .tk.is-done{cursor:default}
 @media (hover:hover) and (pointer:fine){.ss .tk:not(.is-done):hover{border-color:var(--line-2)}}
 .ss .col-more{margin:0;padding:2px 8px 4px;font-size:12px;color:var(--ink-3)}
+/* Hero: a longer sub needs a wider measure; under the form, what happens next, the privacy notice, and a quiet row of facts. Each fact is stated in the privacy notice or the footer. */
+.ss .lede{max-width:50ch}
+.ss .trust{max-width:64ch;margin-left:auto;margin-right:auto;text-wrap:balance}
+.ss .trust-org{margin-top:6px}
+.ss .trust-priv{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.ss .trust-priv:hover{color:var(--ink);text-decoration-color:currentColor}}
+.ss .hero-facts{list-style:none;max-width:1040px;margin:20px auto 0;padding:0;font-size:12.5px;line-height:1.7;color:var(--ink-3);text-align:center;text-wrap:balance}
+.ss .hero-facts li{display:inline;white-space:nowrap}
+.ss .hero-facts li:not(:last-child)::after{content:"\a0\b7\20";white-space:normal;opacity:.7}
+@media (max-width:760px){.ss .trust-priv{display:inline-block;padding:12px 2px;margin:-12px 0}
+.ss .hero-facts{margin-top:16px;font-size:12px}}
+/* Venue band: the rows show themselves on the phone beside them for a pointer, the keyboard and a tap alike, and the two notes that sat below the crop are inside it. */
+.ss .vp-note{bottom:196px}
+.ss .band .band-hint{display:none}
+@media (min-width:761px){.ss .band-facts div{cursor:pointer;outline-offset:6px;border-radius:2px;transition:border-color var(--t-change) var(--ease-out)}
+.ss .band-facts div:focus{border-top-color:color-mix(in srgb,var(--band-ink) 60%,transparent)}
+.ss .band:has(.band-facts div:nth-child(2):focus) .vp-frost, .ss .band:has(.band-facts div:nth-child(4):focus) .vp-frost{opacity:1;visibility:visible;transition:opacity var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(2):focus) .vp-pill{visibility:visible;transform:translate(-50%,0);transition:transform var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(1):focus) .n-gift, .ss .band:has(.band-facts div:nth-child(3):focus) .n-after{visibility:visible;transform:none;transition:transform var(--t-change) var(--ease-out),visibility 0s}
+.ss .band:has(.band-facts div:nth-child(4):focus) .vp-from::after{height:2px;transform:scaleX(1)}
+.ss .band .band-hint{display:block;margin-top:16px;font-size:13px;color:color-mix(in srgb,var(--band-ink) 64%,transparent)}}
+.ss .band-mail{-webkit-user-select:all;user-select:all}
+/* Timeline mocks carry the one app's mark, at the mock's scale. */
+.ss .t3-mark{font-size:15px;gap:8px}
+.ss .t3-mark .lv{width:17px;height:17px}
+.ss .pt-head .t3-mark{font-size:14px}
+@media (max-width:760px){.ss .season-s{display:block;font-size:13px}}
+/* Closing: the invitation on one row, then pricing and the questions as a block of their own, with a heading the nav can land on. */
+.ss .cl-head .sub{margin-top:16px}
+.ss .cl-form .wl-form{margin-top:10px}
+.ss .cl-form .wl-done{margin-top:6px}
+.ss .wl-done-org{margin-top:10px}
+.ss .wl-done-s a, .ss .price-qa dd a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.ss .cl-sec .price{width:100%;max-width:none;margin:96px 0 0;padding:72px 0 0;border:0;border-top:1px solid var(--line)}
+.ss .price-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+.ss .price-head .sub{margin-top:16px}
+.ss .price-head .price-venue{margin-top:20px}
+.ss .cl-sec .price .price-g{margin-top:0}
+.ss .price-v{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
+.ss .price-v small{margin-left:0}
+.ss .cl-sec .price-qa{margin-top:56px;padding-top:28px}
+.ss .cl-sec .price-qa dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px}
+@media (max-width:1080px){.ss .cl-sec .price{margin-top:72px;padding-top:56px}
+.ss .price-top{grid-template-columns:minmax(0,1fr);gap:28px}
+.ss .cl-sec .price-qa{margin-top:40px}
+.ss .cl-sec .price-qa dl{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media (max-width:760px){.ss .cl-sec .price{margin-top:56px;padding-top:44px}
+.ss .cl-form .wl-form{margin-top:0}}

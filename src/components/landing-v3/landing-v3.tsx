@@ -33,7 +33,7 @@ const SCOPES = [
     onTime: 84, late: 1, lateSub: 'on the monthly business rhythm', listTitle: 'Running the business', foot: 'Add a date to a project to see its pace.',
     order: ['rhythm', 'personal'] }
 ];
-const DRAFT = '@Ping move the table names to Thursday and remind Dara about the tonic.';
+const DRAFT = '@Ping move the table names to Thursday, remind Dara about the tonic and tell Aoife when both are done.';
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_IO = 'cubic-bezier(0.77, 0, 0.175, 1)';
 // Hand-placed, not from the canvas port: the waitlist's messages and timings.
@@ -56,7 +56,7 @@ class LandingV3 extends React.Component<any, any> {
       tlN: 8,
       cx: 0, sending: false, applied: false, reply: false, ring: false,
       email: '', wl: 'idle', wlKind: null, wlMsg: '', wlFrom: 'close',
-      sticky: false, vp: false
+      sticky: false, vp: false, vpWide: false
     };
     this.timers = [];
     this.root = null;
@@ -126,7 +126,8 @@ class LandingV3 extends React.Component<any, any> {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a || !root.contains(a) || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const id = a.getAttribute('href').slice(1);
-      const target = id && root.querySelector('#' + CSS.escape(id));
+      // "#top" is the page root itself, which a search inside the root cannot find
+      const target = id && (root.id === id ? root : root.querySelector('#' + CSS.escape(id)));
       if (!target) return;
       e.preventDefault();
       const menu = a.closest('.nav-menu');
@@ -182,6 +183,11 @@ class LandingV3 extends React.Component<any, any> {
     };
     root.addEventListener('pointerdown', this.onPress);
     this.setupNav(root);
+    try {
+      const wide = window.matchMedia('(min-width: 761px)');
+      const set = () => this.setState({ vpWide: wide.matches });
+      set(); wide.addEventListener('change', set); this.mqWide = () => wide.removeEventListener('change', set);
+    } catch (e) {}
     if (this.reduced()) this.setState({ tlN: 8 });
     const els = root.querySelectorAll('[data-reveal]');
     const fire = (el) => {
@@ -231,6 +237,7 @@ class LandingV3 extends React.Component<any, any> {
 
   componentWillUnmount() {
     if (this.mq) this.mq();
+    if (this.mqWide) this.mqWide();
     if (this.root && this.onPress) this.root.removeEventListener('pointerdown', this.onPress);
     if (this.onScroll) window.removeEventListener('scroll', this.onScroll);
     if (this.onResize) window.removeEventListener('resize', this.onResize);
@@ -292,9 +299,9 @@ class LandingV3 extends React.Component<any, any> {
     this.onResize = () => { if (this.navSec) place(this.navSec); update(); };
     window.addEventListener('resize', this.onResize);
     if (typeof IntersectionObserver === 'undefined') return;
-    const secs = links.map((a) => root.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const secs = links.map((a) => root.querySelector(a.getAttribute('href'))).concat([root.querySelector('.cl-grid')]).filter(Boolean);
     const io = new IntersectionObserver((en) => {
-      en.forEach((e) => { if (e.isIntersecting) { this.navSec = e.target.id; place(e.target.id); } });
+      en.forEach((e) => { if (e.isIntersecting) { this.navSec = e.target.id || null; place(this.navSec); } });
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secs.forEach((s) => io.observe(s));
     (this.ios = this.ios || []).push(io);
@@ -711,7 +718,7 @@ class LandingV3 extends React.Component<any, any> {
       replayCls: cx >= 3 ? 'is-ready' : '',
       applied: applied ? 'true' : 'false',
       canUndo: applied,
-      footNote: applied ? 'Dara has been reminded' : 'Undo any step',
+      footNote: applied ? 'Dara has been reminded' : 'Nothing changes until you apply',
       badge: '2',
       apply: () => this.apply(),
       undo: () => { this.chatT.forEach(clearTimeout); this.chatT = []; this.setState({ applied: false, reply: false, mTyping: false }); },
@@ -810,6 +817,11 @@ class LandingV3 extends React.Component<any, any> {
       cx: this.renderChat(),
       wl: this.renderWaitlist(),
       vpCls: this.state.vp ? 'on' : '',
+      // the band's rows show themselves on the phone beside them. Where that phone is drawn they take focus, so the keyboard and a tap reach what a pointer does
+      vpTab: this.state.vpWide ? 0 : undefined,
+      vpPick: (e) => { if (this.state.vpWide && e.currentTarget.focus) e.currentTarget.focus({ preventScroll: true }); },
+      // a row pressed with a mouse lets go when the mouse leaves, so two rows never show at once. A tap keeps its row until the next tap.
+      vpLeave: (e) => { const el = e.currentTarget; try { if (e.pointerType === 'mouse' && document.activeElement === el && !el.matches(':focus-visible')) el.blur(); } catch (err) {} },
       // the answer to "What do you run?" points at the plan that fits
       hiOrg: run === 'Venue' || run === 'School' ? 'is-hi' : '',
       hiPro: run && run !== 'Venue' && run !== 'School' ? 'is-hi' : '',
@@ -873,7 +885,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="dots-fade" aria-hidden="true" />
 <div className="wrap hero-in">
 <h1 className="h1 hl" id="hero-title"><span className="w"><span style={{'--k': '0'}}>Project</span></span> <span className="w"><span style={{'--k': '1'}}>management</span></span> <span className="w"><span style={{'--k': '2'}}>for</span></span> <span className="w"><span style={{'--k': '3'}}>the</span></span> <span className="w"><span style={{'--k': '4'}}>80%</span></span> <span className="w"><span className="hl-not" style={{'--k': '5'}}>not</span></span> <span className="w"><span style={{'--k': '6'}}>in</span></span> <span className="w"><span style={{'--k': '7'}}>tech<em>.</em></span></span></h1>
-<p className="lede rise d2">Tasks, dates, files and chat in one place, for the people who run venues, crews, schools and studios.</p>
+<p className="lede rise d2">Signal Studio keeps the tasks, dates, files and chat for every job in one place, in plain English. Made for venues, crews, schools and studios. Nothing to set up.</p>
 {(v.wl.showForm) ? (<>
 <form className="hero-form rise d3" method="post" noValidate={true} onSubmit={v.wl.submitHero} aria-busy={v.wl.busy}>
 <label htmlFor="hero-email" className="hero-l">Email address</label>
@@ -887,7 +899,15 @@ class LandingV3 extends React.Component<any, any> {
 {(v.wl.done) ? (<>
 <p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</span></p>
 </>) : null}
-<p className="trust rise d3">No card needed to join. Running a venue? <a href="#venues" className="trust-link">See how gifting works <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
+<p className="trust rise d3">Access opens in small batches. We email you once, when yours is ready. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
+<p className="trust trust-org rise d3">Run a venue or a school? <a href="#venues" className="trust-link">See how it works for organisations <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
+<ul className="hero-facts rise d3" aria-label="About Signal Studio">
+<li>Signal Studio Limited</li>
+<li>Registered in Ireland</li>
+<li>Workspace data stored mainly in the EU</li>
+<li>No advertising trackers</li>
+<li>Your work is never used to train a model</li>
+</ul>
 <div className="win-wrap rise d4" id="sample">
 <div className="win" role="group" aria-label="A working sample of the task board for The Orchard" data-reveal="board">
 <aside className="side" aria-hidden="true">
@@ -1017,15 +1037,16 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wrap">
 <div className="band">
 <div className="band-copy">
-<h2 className="h2" id="venue-title">Gift every couple their own plan.</h2>
-<p>Every couple who books their wedding with you gets a private place to plan it. There is nothing for your team to run.</p>
+<h2 className="h2" id="venue-title">Give every couple a private place to plan their wedding.</h2>
+<p>You invite each couple when they book. They get their own plan, with your venue’s name at the top. Your team has nothing else to run.</p>
 <dl className="band-facts">
-<div><dt>What it costs</dt><dd>€125 a month for you, with up to 80 couples included. Nothing for them.</dd></div>
-<div><dt>What you see</dt><dd>That they opened it. Not what is in it.</dd></div>
-<div><dt>After the wedding</dt><dd>It stays open, read-only, and they can download everything in one click.</dd></div>
-<div><dt>Your name on it</dt><dd>Said once, quietly. No logo and no colours.</dd></div>
+<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>What it costs</dt><dd>€125 a month for you, with up to 80 couples included. Free for them.</dd></div>
+<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>What you see</dt><dd>That a couple opened their plan. Never what is in it.</dd></div>
+<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>After the wedding</dt><dd>It stays open, read-only, and they can download everything in one click.</dd></div>
+<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>Your name on it</dt><dd>Your venue’s name appears once, at the top. No logo or colours to supply.</dd></div>
 </dl>
-<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask us a question</a><span className="band-cta-s">It goes to a person, not a form.<br />hello@signalstudio.ie</span></div>
+<p className="band-hint" aria-hidden="true">Choose a row to see it on the couple’s phone.</p>
+<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask us a question</a><span className="band-cta-s">A person at Signal Studio replies.<br /><span className="band-mail">hello@signalstudio.ie</span></span></div>
 <div className="vp-tag" aria-hidden="true"><small>From The Orchard</small><b>Mara and Finn</b><span>Saturday 2 October · 8 days to go</span></div>
 </div>
 <figure className="phone band-phone" role="img" aria-label="A couple's phone. One quiet line at the top says the plan is from The Orchard.">
@@ -1043,7 +1064,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="vp-frost" />
 <span className="vp-pill">Opened · Tuesday</span>
 <span className="vp-note n-gift">A gift from The Orchard</span>
-<span className="vp-note n-after">Read-only since 2 October · Download everything</span>
+<span className="vp-note n-after">After the wedding: read-only, with everything to download</span>
 </div>
 </figure>
 </div>
@@ -1053,14 +1074,14 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wrap">
 <div className="sec-head">
 <h2 className="h2" id="tl-title">The dates, for everyone who needs them.</h2>
-<p className="sub">Set the dates once. Signal Studio turns them into a private, invite-only page the couple, their family and your suppliers can follow. When a date moves, everyone on the page gets one short email.</p>
+<p className="sub">Set the dates once. Signal Studio turns them into one page you share by link with the couple, their family and your suppliers. Each person sees their own jobs.</p>
 </div>
 <div className="tl-stage" data-product="">
 <figure className="lap" role="img" aria-label="Mara and Finn's shared wedding timeline on a laptop: 8 days until the wedding on Saturday 2 October 2027, 3 of 8 dates done, the menu tasting is today.">
 <div aria-hidden="true">
 <div className="lap-bar"><span className="lap-dots"><i /><i /><i /></span><span className="lap-url"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>signalstudio.ie/t/k7Qm2v</span></div>
 <div className="t3">
-<div className="t3-head"><span className="t3-word">timeline<i>.</i></span><span className="t3-share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2" /></svg>Share this timeline</span></div>
+<div className="t3-head"><span className="mark t3-mark"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</span><span className="t3-share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2" /></svg>Share this timeline</span></div>
 <div className="t3-top">
 <div><p className="t3-eye">A shared wedding timeline</p><h3 className="t3-name">Mara &amp; Finn</h3>
 <p className="t3-count"><b className="tl-n"><span className="rl-i" data-prev="9">8</span></b><span>days until<br />the wedding day</span></p></div>
@@ -1084,7 +1105,7 @@ class LandingV3 extends React.Component<any, any> {
 <figure className="phone tl-phone" role="img" aria-label="The same page on a guest's phone, showing only their own job: reply by Monday 27 September.">
 <div className="phone-in" aria-hidden="true">
 <div className="phone-notch" />
-<div className="pt-head"><span className="t3-word">timeline<i>.</i></span><span className="pt-share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2" /></svg></span></div>
+<div className="pt-head"><span className="mark t3-mark"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</span><span className="pt-share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2" /></svg></span></div>
 <p className="t3-eye">A shared wedding timeline</p>
 <p className="pt-name">Mara &amp; Finn</p>
 <p className="pt-count"><b className="tl-n"><span className="rl-i" data-prev="9">8</span></b><span>days until<br />the wedding day</span></p>
@@ -1100,7 +1121,7 @@ class LandingV3 extends React.Component<any, any> {
 </figure>
 </div>
 <figure className="season" aria-labelledby="season-cap" data-reveal="season">
-<figcaption className="season-head"><p className="season-t" id="season-cap">Five of the eight dates land in the last nine days.</p><p className="season-s">Mara and Finn’s year at true scale. That is why their page counts down, and shows each person only what is theirs to do.</p></figcaption>
+<figcaption className="season-head"><p className="season-t" id="season-cap">Five of the eight dates land in the last nine days.</p><p className="season-s">That is why the page counts down, and shows each person only their own jobs.</p></figcaption>
 <div className="season-plot" aria-hidden="true"><div className="ss-early"><span className="ss-lab" style={{left: '0.36%'}}><b>We said yes</b>2 Jan</span><span className="ss-lab" style={{left: '38.08%'}}><b>The Orchard booked</b>18 Apr</span><span className="ss-lab" style={{left: '77.94%'}}><b>Invitations sent</b>8 Aug</span></div><div className="ss-axis"><span className="ss-line" /><span className="ss-fill" style={{width: '94.66%'}} /><span className="ss-crunch" style={{left: '94.16%', width: '3.85%'}} /><span className="ss-m" style={{left: '0.0%'}}>Jan</span><span className="ss-m" style={{left: '11.03%'}}>Feb</span><span className="ss-m" style={{left: '21.0%'}}>Mar</span><span className="ss-m" style={{left: '32.03%'}}>Apr</span><span className="ss-m" style={{left: '42.7%'}}>May</span><span className="ss-m" style={{left: '53.74%'}}>Jun</span><span className="ss-m" style={{left: '64.41%'}}>Jul</span><span className="ss-m" style={{left: '75.44%'}}>Aug</span><span className="ss-m" style={{left: '86.48%'}}>Sep</span><span className="ss-m" style={{left: '97.15%'}}>Oct</span><span className="ss-dot done" style={{left: '0.36%', '--i': '0'}} title="We said yes, 2 Jan" /><span className="ss-dot done" style={{left: '38.08%', '--i': '1'}} title="The Orchard booked, 18 Apr" /><span className="ss-dot done" style={{left: '77.94%', '--i': '2'}} title="Invitations sent, 8 Aug" /><span className="ss-dot today" style={{left: '94.66%', '--i': '3'}} title="Menu tasting, 24 Sep" /><span className="ss-dot todo" style={{left: '95.02%', '--i': '4'}} title="Final dress fitting, 25 Sep" /><span className="ss-dot todo" style={{left: '95.73%', '--i': '5'}} title="RSVP deadline, 27 Sep" /><span className="ss-dot todo" style={{left: '96.8%', '--i': '6'}} title="Venue walkthrough, 30 Sep" /><span className="ss-dot final" style={{left: '97.51%', '--i': '7'}} title="Wedding day, 2 Oct" /></div></div>
 <div className="ss-zoom" aria-hidden="true"><div className="ss-trap" style={{clipPath: 'polygon(calc(94.16% - 5px) 0, calc(98.01% + 5px) 0, calc(98.01% + 5px) 22px, 100% 100%, max(0%, calc(100% - 640px)) 100%, calc(94.16% - 5px) 22px)'}} /><div className="ss-zbox"><span className="ss-zline" /><span className="ss-zday" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>24</span><span className="ss-zday" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>25</span><span className="ss-zday" style={{left: 'calc(24px + 0.2500 * (100% - 48px))'}}>26</span><span className="ss-zday" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>27</span><span className="ss-zday" style={{left: 'calc(24px + 0.5000 * (100% - 48px))'}}>28</span><span className="ss-zday" style={{left: 'calc(24px + 0.6250 * (100% - 48px))'}}>29</span><span className="ss-zday" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>30</span><span className="ss-zday" style={{left: 'calc(24px + 0.8750 * (100% - 48px))'}}>1</span><span className="ss-zday" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>2</span><span className="ss-ztick today" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}} /><span className="ss-ztick final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}} /><span className="ss-zlab today first" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>Menu tasting</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>Final dress fitting</span><span className="ss-zlab todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>RSVP deadline</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>Venue walkthrough</span><span className="ss-zlab final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>Wedding day</span><span className="ss-zcap">24 Sep to 2 Oct</span></div></div>
 <ul className="sr"><li>We said yes: 2 January 2027</li><li>The Orchard booked: 18 April 2027</li><li>Invitations sent: 8 August 2027</li><li>Menu tasting: 24 September 2027</li><li>Final dress fitting: 25 September 2027</li><li>RSVP deadline: 27 September 2027</li><li>Venue walkthrough: 30 September 2027</li><li>Wedding day: 2 October 2027</li></ul>
@@ -1113,8 +1134,8 @@ class LandingV3 extends React.Component<any, any> {
 <h2 className="h2" id="an-title">Will you make the date?</h2>
 <p className="sub">Signal Studio compares the work done with the time gone, for every project with a date. You get the answer first, then the detail.</p>
 <figure className="an-rule" aria-labelledby="an-rule-c">
-<div className="an-rule-bar" aria-hidden="true"><i className="done" /><span className="gap" /><b className="tick" /><span className="lab l-done">Work done 50%</span><span className="lab l-time">Time gone 65%</span><span className="lab l-gap">15 points short</span></div>
-<figcaption id="an-rule-c"><b>Behind</b> means the work is 10 or more points short of the time gone. <b>Close</b> means it is less than 10 short.</figcaption>
+<div className="an-rule-bar" aria-hidden="true"><i className="done" /><span className="gap" /><b className="tick" /><span className="lab l-done">Work done 50%</span><span className="lab l-time">Time gone 65%</span><span className="lab l-gap">15% behind</span></div>
+<figcaption id="an-rule-c"><b>Behind</b> means the work done trails the time gone by 10% or more. <b>Close</b> means it trails by less than 10%.</figcaption>
 </figure>
 </div>
 <div className={`frame an-card ${v.an.cardCls}`} data-product="" role="group" aria-label="A working sample of the Analytics report">
@@ -1125,7 +1146,7 @@ class LandingV3 extends React.Component<any, any> {
 </React.Fragment>))}
 </div>
 <p className="an-ans" aria-live="polite"><b>{v.an.lead}</b> {v.an.rest}</p>
-<p className="an-stat"><span><b>{v.an.onTime}%</b> on time</span><span><b className="bad">{v.an.late}</b> late now, {v.an.lateSub}</span></p>
+<p className="an-stat"><span><b>{v.an.onTime}%</b> of tasks done on time</span><span><b className="bad">{v.an.late}</b> late now, {v.an.lateSub}</span></p>
 <div className="an-list-h"><b>{v.an.listTitle}</b><span>slowest first</span></div>
 <ul className="an-rows">
 <li className={`an-row ${v.an.p.winter.cls}`} style={{order: v.an.p.winter.o}} data-row="winter"><div className="an-row-in">
@@ -1184,10 +1205,10 @@ class LandingV3 extends React.Component<any, any> {
 <section className="sec fl-sec" id="files" aria-labelledby="files-title" data-reveal="files">
 <div className="wrap fl-head">
 <div>
-<h2 className="h2" id="files-title">Every file, where it lives.</h2>
+<h2 className="h2" id="files-title">Every file, next to the job it belongs to.</h2>
 </div>
 <div className="fl-side">
-<p className="sub">Uploads, Google Drive and links on one shelf. Find any file by its name, its task or the person who added it.</p>
+<p className="sub">Uploads, Google Drive and links in one place. Find any file by its name, its task or the person who added it.</p>
 </div>
 </div>
 <div className="fl-bleed">
@@ -1211,14 +1232,14 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 <div className="cx-conv">
 <div className="cp-vh"><span className="cp-pair" aria-hidden="true"><span style={{background: 'var(--tone-rose-bg)', color: 'var(--tone-rose-fg)'}}>M</span><span style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}}>F</span></span><span className="cp-who"><b>Mara &amp; Finn’s wedding</b><small>Project · 5 people</small></span><span className="cp-catch" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--accent)" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="var(--accent)" /></svg>Catch up</span></div>
-<div className="cx-stream" aria-live="polite" data-stream="">
+<div className="cx-stream" data-stream="">
 <div className="cp-day">Yesterday</div>
 <div className="cp-msg cp-old"><span className="cp-av" style={{background: 'var(--tone-blue-bg)', color: 'var(--tone-blue-fg)'}} aria-hidden="true">TR</span><div><p className="cp-hd"><b>Tomás</b><time>16:40</time></p><p className="cp-body">Florist confirmed for Friday. The quote is on the task.</p></div></div>
 <div className="cp-msg cp-old"><span className="cp-av" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}} aria-hidden="true">NK</span><div><p className="cp-hd"><b>Niamh</b><time>17:05</time></p><p className="cp-body">Thanks. I added the final numbers to the seating plan.</p></div></div>
 <div className="cp-day">Today</div>
 {(v.cx.s1) ? (<>
 <div className="cp-new cx-in" aria-hidden="true">New</div>
-<div className="cp-msg cx-in"><span className="cp-av" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}} aria-hidden="true">OB</span><div><p className="cp-hd"><b>Orla</b><time>09:14</time></p><p className="cp-body"><span className="cp-mention">@Ping</span> move the table names to Thursday and remind Dara about the tonic.</p></div></div>
+<div className="cp-msg cx-in"><span className="cp-av" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}} aria-hidden="true">OB</span><div><p className="cp-hd"><b>Orla</b><time>09:14</time></p><p className="cp-body"><span className="cp-mention">@Ping</span> move the table names to Thursday, remind Dara about the tonic and tell Aoife when both are done.</p></div></div>
 </>) : null}
 {(v.cx.typing) ? (<>
 <div className="cp-typing cx-in is-ai"><span className="cp-dots" aria-hidden="true"><i /><i /><i /></span>Ping is drafting a plan</div>
@@ -1251,17 +1272,20 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 <div className="copy">
 <h2 className="h2" id="chat-title">Talk where the work is.</h2>
-<p className="sub">Chat opens beside your tasks. Ask Ping for a change and it shows you a plan first. Nothing moves until you press Apply, and every step can be undone.</p>
-<p className="cx-ping"><b>Ping</b> is built into chat. It is not a person. It drafts the change. You decide.</p>
+<p className="sub">Chat opens beside your tasks. Ask Ping for a change and it shows you the plan first. Nothing changes until you press Apply, and you can undo the change afterwards.</p>
+<p className="cx-ping"><b>Ping</b> is software built into chat, not a person. It drafts the change. You decide.</p>
 <button type="button" className={`btn btn-line cx-replay ${v.cx.replayCls}`} onClick={v.cx.replay}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>Play it again</button>
 </div>
 </div>
 </section>
 <section className="sec cl-sec field" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
-<div className="wrap cl-grid">
+<div className="wrap">
+<div className="cl-grid">
+<div className="cl-head">
+<h2 className="h2" id="wl-title">Join the waitlist.</h2>
+<p className="sub">Signal Studio opens in small batches. We email you once, when your access is ready.</p>
+</div>
 <div className="cl-form">
-<h2 className="h2" id="wl-title">Be first in.</h2>
-<p className="sub">One email, when your access is ready. Nothing else.</p>
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <label htmlFor="wl-email" className="field-l">Email address</label>
@@ -1278,36 +1302,41 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </fieldset>
 <button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
-<p className="wl-privacy">Your email is used only to tell you when your access is ready. {this.props.landingOnly ? null : (<a href="/privacy">Privacy notice</a>)}</p>
+<p className="wl-privacy">We use your email to tell you when your access is ready, and your answer above to invite you at the right time. <a href="/privacy">Privacy notice</a></p>
 </form>
 </>) : null}
 {(v.wl.done) ? (<>
 <div className="wl-done" role="status">
 <span className="wl-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path className="draw" d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
-<p className="wl-done-t" id="close-done" tabIndex="-1">You’re on the list.</p>
-<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready. Running a venue? Reply to that email and we can talk.</p>
+<p className="wl-done-t" id="close-done" tabIndex={-1}>You are on the list.</p>
+<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
+<p className="wl-done-s wl-done-org">Run a venue or a school? Write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will reply.</p>
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}
 </div>
-<div className="cl-side">
-<div className="price" id="pricing" aria-labelledby="price-title">
-<h3 className="price-h" id="price-title">Planned pricing at launch</h3>
-<div className="price-g">
-<div className={`price-c ${v.hiPro}`}><b className="price-name">Pro <span className="price-trial">Two weeks free</span></b><span className="price-v">€12<small>a month</small></span><p>For work that keeps moving across projects.</p><p className="price-n">Try it free for two weeks, then €12 a month. Or €120 a year.</p></div>
-<div className={`price-c ${v.hiOrg}`}><b>Organisations</b><span className="price-v">€125<small>a month</small></span><p>Gift an account to every couple you book, or every teacher on your staff.</p><p className="price-n">80 accounts included. Add more yourself, at a lower price each.</p></div>
 </div>
-</div>
+<section className="price" id="pricing" aria-labelledby="price-title">
+<div className="price-top">
+<div className="price-head">
+<h2 className="h2" id="price-title">Planned pricing</h2>
+<p className="sub">Prices are planned and may change before launch. We confirm yours before you pay anything.</p>
 <p className="price-venue">Couples and teachers never pay. Their account is a gift from their venue or school.</p>
-<div className="price-qa" aria-labelledby="qa-title">
+</div>
+<div className="price-g">
+<div className={`price-c ${v.hiPro}`}><b className="price-name">Pro <span className="price-trial">Two weeks free</span></b><span className="price-v">€12 <small>a month</small></span><p>For work that keeps moving across projects.</p><p className="price-n">Two weeks free, then €12 a month or €120 a year.</p></div>
+<div className={`price-c ${v.hiOrg}`}><b>Organisations</b><span className="price-v">€125 <small>a month</small></span><p>Gift an account to every couple you book, or every teacher on your staff.</p><p className="price-n">80 accounts included. Add more yourself, at a lower price each.</p></div>
+</div>
+</div>
+<div className="price-qa" role="group" aria-labelledby="qa-title">
 <h3 className="price-qa-h" id="qa-title">What venues and schools ask</h3>
 <dl>
-<div><dt>Where is our data kept?</dt><dd>In the EU, mainly in Frankfurt. Sign-in is handled by our account provider in the United States.</dd></div>
+<div><dt>Where is our data kept?</dt><dd>Your workspace data is stored mainly in Frankfurt, in the EU. Sign-in and error reports are handled by providers in the United States, and hosting runs there and in edge regions. Ping runs only when you ask it, through a model provider in the United States, and nothing you write is used to train a model. The <a href="/privacy">privacy notice</a> lists every provider.</dd></div>
 <div><dt>What if we need more than 80 accounts?</dt><dd>Add them yourself, whenever you need them, at a lower price each. They are ready straight away. No quote, no call.</dd></div>
 <div><dt>Can we take our records with us?</dt><dd>Yes. Ask at any time and we send you a copy of everything we hold.</dd></div>
 </dl>
 </div>
-</div>
+</section>
 </div>
 </section>
 </main>
@@ -1322,13 +1351,12 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 <nav className="f4-cols" aria-label="Footer">
 <div className="f4-col"><h2 className="f4-h">Product</h2><ul><li><a href="#timeline">Timeline</a></li><li><a href="#analytics">Analytics</a></li><li><a href="#files">Files</a></li><li><a href="#chat">Chat</a></li></ul></div>
-<div className="f4-col"><h2 className="f4-h">Signal Studio</h2><ul><li><a href="#venues">For venues</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#waitlist">Join the waitlist</a></li></ul></div>
-<div className="f4-col"><h2 className="f4-h">Contact</h2><ul><li><a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a></li><li><span>Limerick, Ireland</span></li></ul></div>
+<div className="f4-col"><h2 className="f4-h">Company</h2><ul><li><a href="#venues">For venues</a></li><li><a href="#pricing">Pricing</a></li><li><a href="mailto:hello@signalstudio.ie" aria-label="Contact: hello@signalstudio.ie">hello@signalstudio.ie</a></li><li><span>Limerick, Ireland</span></li></ul></div>
+<div className="f4-col"><h2 className="f4-h">Legal</h2><ul><li><a href="/privacy">Privacy notice</a></li><li><a href="/terms">Terms</a></li></ul></div>
 </nav>
 </div>
 <div className="f4-base">
-<p className="f4-legal">© 2026 Signal Studio Limited. Registered in Ireland, <span className="nw">CRO 823488</span>.</p>
-<p className="f4-legal-links">{this.props.landingOnly ? null : (<a href="/privacy">Privacy</a>)}{this.props.landingOnly ? null : (<a href="/terms">Terms</a>)}</p>
+<p className="f4-legal">© Signal Studio Limited. Registered in Ireland, <span className="nw">CRO 823488</span>.</p>
 </div>
 </div>
 </footer>
