@@ -3161,3 +3161,12 @@
 /* Phones: the files clear button and the privacy link under the closing form reach 44px. */
 @media (max-width:760px){.ss .fx-clear::before{inset:-8px -4px}
 .ss .wl-privacy a{padding:12px 2px;margin:-12px 0}}
+/* Mock-only controls read as part of the picture: the timeline's calendar and share buttons, the chat composer's
+   buttons and "Catch up", and the board's view names are drawn quietly, with no fill that says "press me". */
+.ss .t3-cal, .ss .pt-cal{background:transparent;color:var(--ink-2);border:1px solid var(--line);font-weight:500;box-shadow:none}
+.ss .t3-share, .ss .pt-share{border-color:var(--line);color:var(--ink-3)}
+.ss .cp-catch{border-color:var(--line);color:var(--ink-3)}
+.ss .cp-plus{color:var(--ink-3)}
+.ss .tseg{background:transparent;padding:0;gap:14px}
+.ss .tseg span{padding:5px 0;border-radius:0}
+.ss .tseg span.on{background:transparent;box-shadow:none;color:var(--ink);font-weight:600}
