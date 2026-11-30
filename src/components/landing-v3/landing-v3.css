@@ -3170,3 +3170,7 @@
 .ss .tseg{background:transparent;padding:0;gap:14px}
 .ss .tseg span{padding:5px 0;border-radius:0}
 .ss .tseg span.on{background:transparent;box-shadow:none;color:var(--ink);font-weight:600}
+/* Nine-day panel on the smallest phones: "RSVP deadline" starts at its own date, clear of "Menu tasting". */
+@media (max-width:374px){.ss-zlab.todo:not(.row2){transform:translateX(-6px)}}
+/* Phones: the chat sample's explanatory lines are at least 12px. */
+@media (max-width:760px){.ss .cp-aud, .ss .cp-priv, .ss .cp-ph span, .ss .cp-pf small{font-size:12px}}
