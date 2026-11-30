@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { ReadingProgress } from "@/components/reading-progress";
+import { LANDING_ONLY } from "@/lib/landing-only";
 import { DocContents } from "./doc-contents";
+import { LandingOnlyFooter } from "./landing-only-footer";
 
 /**
  * Shared scaffold for the trust stack, /privacy, /terms, /security,
@@ -20,6 +22,45 @@ export interface LegalSection {
   body: readonly string[];
 }
 
+/**
+ * The addresses a section may name in its text. Each is written out in the
+ * copy, so it reads the same in print, and is a link where it can be one.
+ */
+const TEXT_LINKS: ReadonlyArray<readonly [text: string, href: string]> = [
+  ["hello@signalstudio.ie", "mailto:hello@signalstudio.ie"],
+  ["signalstudio.ie/#pricing", "/#pricing"],
+  // The terms point at the privacy notice by name.
+  ["privacy policy", "/privacy"],
+];
+
+const TEXT_LINK_CLASS =
+  "text-ink underline decoration-[color:var(--ink-faint)] decoration-1 underline-offset-[3px] transition-colors hover:decoration-[color:var(--accent)]";
+
+/** A paragraph of plain text, with the addresses above turned into links. */
+function withLinks(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let rest = text;
+  while (rest) {
+    let next: { at: number; text: string; href: string } | null = null;
+    for (const [linkText, href] of TEXT_LINKS) {
+      const at = rest.indexOf(linkText);
+      if (at !== -1 && (next === null || at < next.at)) next = { at, text: linkText, href };
+    }
+    if (!next) {
+      parts.push(rest);
+      break;
+    }
+    if (next.at > 0) parts.push(rest.slice(0, next.at));
+    parts.push(
+      <a key={parts.length} href={next.href} className={TEXT_LINK_CLASS}>
+        {next.text}
+      </a>,
+    );
+    rest = rest.slice(next.at + next.text.length);
+  }
+  return parts;
+}
+
 /** Stable, readable anchors: "Your rights" → "your-rights". */
 function slugify(heading: string): string {
   return heading
@@ -35,7 +76,10 @@ export function LegalDocument({
   updated,
   sections,
   footnote,
+  path,
 }: {
+  /** The page's own address, so the footer can mark it as the current page. */
+  path?: "/privacy" | "/terms";
   eyebrow: string;
   title: ReactNode;
   intro: ReactNode;
@@ -98,7 +142,7 @@ export function LegalDocument({
                     </a>
                     <div className="space-y-4 pl-[34px] text-[15px] leading-[1.7] text-ink-soft">
                       {s.body.map((p, j) => (
-                        <p key={j}>{p}</p>
+                        <p key={j}>{withLinks(p)}</p>
                       ))}
                     </div>
                   </section>
@@ -114,7 +158,9 @@ export function LegalDocument({
           </div>
         </div>
       </main>
-      <SiteFooter />
+      {/* While the launch boundary is up the estate footer's links only
+          redirect home, so the document closes with the short footer. */}
+      {LANDING_ONLY ? <LandingOnlyFooter current={path} /> : <SiteFooter />}
     </>
   );
 }

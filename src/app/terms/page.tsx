@@ -55,7 +55,7 @@ const SECTIONS = [
   {
     heading: "Paid plans",
     body: [
-      "Some Signal Studio products have a paid plan. Pricing lives at signalstudio.ie/pricing and is the only source of truth, anything else is illustrative.",
+      "Some Signal Studio products have a paid plan. Pricing is shown at signalstudio.ie/#pricing. Until launch, the prices shown there are planned prices.",
       "Payments are processed by Stripe. We never see your card details. Subscriptions renew automatically until you cancel. Cancelling stops the next renewal but does not refund the current period.",
       "We may change pricing for new subscribers at any time. Existing subscribers will keep their current price for at least the remainder of the term they paid for, and we will give thirty days' notice before increasing it.",
     ],
@@ -70,7 +70,7 @@ const SECTIONS = [
   {
     heading: "Service availability",
     body: [
-      "Signal Studio is built and operated as a small team. We aim for high availability but we don't publish an uptime SLA. If a product is down for more than a few hours, we will post on the changelog at signalstudio.ie/dispatch.",
+      "We aim for high availability but we don't publish an uptime SLA. If a product is down and you need help, write to hello@signalstudio.ie.",
       "We may take a product offline briefly for upgrades. We try to do this outside Irish business hours.",
     ],
   },
@@ -98,7 +98,7 @@ const SECTIONS = [
   {
     heading: "Changes to these terms",
     body: [
-      "If we change these terms, we will say so on the changelog at signalstudio.ie/dispatch and date the change here. Continued use of the service after the date means you accept the change.",
+      "If we change these terms, we will date the change here. Continued use of the service after the date means you accept the change.",
     ],
   },
   {
@@ -127,7 +127,8 @@ export default function TermsPage() {
           to.
         </>
       }
-      updated="2026-10-30"
+      updated="2026-11-30"
+      path="/terms"
       sections={SECTIONS}
     />
   );

@@ -6317,7 +6317,7 @@
       "lastReviewedAt": "2026-08-12",
       "approvedBaselineReference": null,
       "intentionalExceptions": [],
-      "materialityHash": "ba507108450ad180"
+      "materialityHash": "1589ac57c2b1f68a"
     },
     {
       "id": "studio.page.redeem-by-code",
@@ -6451,7 +6451,7 @@
       "lastReviewedAt": "2026-08-12",
       "approvedBaselineReference": null,
       "intentionalExceptions": [],
-      "materialityHash": "eaeedb8715f80b7f"
+      "materialityHash": "a4b0d206a97825f1"
     },
     {
       "id": "studio.page.waitlist",
