@@ -1,6 +1,7 @@
 import { LANDING_ONLY } from "@/lib/landing-only";
 import type { MetadataRoute } from "next";
 import { SIGNAL_TILE } from "@/lib/brand/suite-mark";
+import { SITE_DESCRIPTION } from "@/lib/site-description";
 
 /**
  * PWA manifest · Signal Studio umbrella.
@@ -33,8 +34,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/signal-studio",
     name: "Signal Studio",
     short_name: "Signal Studio",
-    description:
-      "Project management for the 80% not in tech. Signal Studio tells you what needs you today, in words you would use yourself.",
+    // The same sentence as the page's meta description.
+    description: SITE_DESCRIPTION,
     start_url: "/",
     scope: "/",
     display: "standalone",

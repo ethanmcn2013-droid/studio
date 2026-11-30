@@ -10,6 +10,7 @@ import { createHqAccessToken, HQ_ACCESS_COOKIE } from "./hq/auth";
 import sitemap from "../app/sitemap";
 import manifest from "../app/manifest";
 import { COMPANY_META } from "./hq/company";
+import { SITE_DESCRIPTION } from "./site-description";
 
 const origin = "https://signalstudio.ie";
 async function route(path: string, host = "signalstudio.ie") {
@@ -139,6 +140,7 @@ test("sitemap advertises only the pages a visitor can open", async () => {
 
 test("installed landing page advertises no secondary-page shortcuts", () => {
   assert.deepEqual(manifest().shortcuts, []);
+  assert.equal(manifest().description, SITE_DESCRIPTION);
 });
 
 test("the short footer states the company particulars as the company record holds them", () => {

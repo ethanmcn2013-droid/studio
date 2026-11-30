@@ -66,6 +66,15 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       await expect(page.locator(".ss[data-ready]")).toBeAttached({ timeout: 30_000 });
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
       await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+      // The document behind the page takes the page's own floor and colour
+      // scheme, so the overscroll area and the scrollbar are not a white edge.
+      const canvas = await page.evaluate(() => ({
+        html: getComputedStyle(document.documentElement).backgroundColor,
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        floor: getComputedStyle(document.querySelector(".ss")!).backgroundColor,
+      }));
+      expect(canvas.html).toBe(canvas.floor);
+      expect(canvas.scheme).toBe("dark");
       // The only pages the landing page may link to are the two it serves.
       const secondary = await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => link.getAttribute("href")).filter(href => href !== "/" && !href?.startsWith("/#")));
       expect(secondary.filter(href => !(LANDING_ONLY_PAGES as readonly (string | null)[]).includes(href))).toEqual([]);
@@ -84,6 +93,22 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       }
     }
+    // What a search engine reads is what the page shows: one description,
+    // Pro and the venue offer at their sections, and no plan the page lacks.
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description).toContain("Join the waitlist.");
+    expect(await page.locator('meta[property="og:description"]').getAttribute("content")).toBe(description);
+    expect((await (await request.get("/manifest.webmanifest")).json()).description).toBe(description);
+    const structured = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as Array<Record<string, unknown>>;
+    const organization = structured.find(item => item["@type"] === "Organization")!;
+    expect(organization).not.toHaveProperty("foundingDate");
+    expect(organization).not.toHaveProperty("founder");
+    const application = structured.find(item => item["@type"] === "SoftwareApplication")!;
+    expect(application.description).toBe(description);
+    const offers = application.offers as Array<{ name: string; url: string; price?: string }>;
+    expect(offers.map(offer => [offer.name, new URL(offer.url).pathname + new URL(offer.url).hash, offer.price])).toEqual([["Pro", "/#pricing", "12"], ["Venue Edition", "/#venues", undefined]]);
+    for (const offer of offers) await expect(page.locator(new URL(offer.url).hash)).toBeAttached();
+    await expect(page.locator('link[rel="preconnect"], link[rel="dns-prefetch"]')).toHaveCount(0);
     await page.locator("footer").scrollIntoViewIfNeeded();
     await page.locator("footer").evaluate(async element => {
       await document.fonts.ready;
