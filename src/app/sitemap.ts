@@ -1,4 +1,4 @@
-import { LANDING_ONLY } from "@/lib/landing-only";
+import { LANDING_ONLY, LANDING_ONLY_PAGES } from "@/lib/landing-only";
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -31,7 +31,7 @@ const routes: Array<{
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 }> = [
   // The argument.
-  { path: "", lastModified: "2026-10-02", priority: 1.0, changeFrequency: "monthly" },
+  { path: "", lastModified: "2026-11-30", priority: 1.0, changeFrequency: "monthly" },
   { path: "/waitlist", lastModified: "2026-10-02", priority: 0.95, changeFrequency: "monthly" },
   { path: "/pricing", lastModified: "2026-10-02", priority: 0.9, changeFrequency: "monthly" },
   // Contact is an anchored section on /about (D5), so the subject-prefilled
@@ -41,12 +41,19 @@ const routes: Array<{
   // Background — must exist and be findable, not compete for attention.
   { path: "/principles", lastModified: "2026-09-11", priority: 0.7, changeFrequency: "monthly" },
   { path: "/press", lastModified: "2026-09-08", priority: 0.6, changeFrequency: "monthly" },
-  { path: "/privacy", lastModified: "2026-09-08", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/terms", lastModified: "2026-09-08", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/privacy", lastModified: "2026-11-30", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/terms", lastModified: "2026-11-30", priority: 0.3, changeFrequency: "yearly" },
 ];
 
+/**
+ * While the launch boundary is up the estate is the landing page and the two
+ * pages it links to from its forms and its footer, the privacy notice and the
+ * terms. Every other path above redirects, so rule 1 keeps it out.
+ */
+const servedWhileLandingOnly = new Set<string>(["", ...LANDING_ONLY_PAGES]);
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.filter((route) => !LANDING_ONLY || route.path === "").map((route) => ({
+  return routes.filter((route) => !LANDING_ONLY || servedWhileLandingOnly.has(route.path)).map((route) => ({
     url: `${SITE_URL}${route.path}`,
     lastModified: route.lastModified,
     changeFrequency: route.changeFrequency,
