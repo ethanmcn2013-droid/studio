@@ -1708,7 +1708,7 @@
 .ss .an-range{font-size:13px;color:var(--ink-3)}
 .ss .an-scope{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .ss .an-q{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:500 13px var(--font-geist-sans),"Geist",sans-serif;color:var(--ink-2);cursor:pointer;transition:background var(--t-ack) var(--ease-out),color var(--t-ack) var(--ease-out),border-color var(--t-ack) var(--ease-out),transform var(--t-ack) var(--ease-out)}
-.ss .an-q small{font:400 12px var(--font-geist-mono),"Geist Mono",monospace;opacity:.7}
+.ss .an-q small{font:400 12px var(--font-geist-mono),"Geist Mono",monospace}
 .ss .an-q[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent}
 .ss .an-q:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.ss .an-q[aria-pressed="false"]:hover{background:var(--chip);color:var(--ink)}}
@@ -3151,3 +3151,13 @@
 .ss .wl-done-s a, .ss .pr-qa dd a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 /* Chat: the copy comes first in the source, so a screen reader meets the heading before the sample; on a wide screen the sample stays on the left. */
 @media (min-width:1081px){.ss .cx-split>.copy{order:1}}
+/* Analytics filters: the chosen one stays visible in high-contrast mode. */
+@media (forced-colors:active){.ss .an-q[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+.ss .an-q[aria-pressed="false"]{border-color:CanvasText}}
+/* One focus treatment for the three text fields: an indigo edge and a soft halo, with a transparent outline that high-contrast mode draws. */
+.ss .hero-form input:not([aria-invalid="true"]):focus, .ss .wl-input:not([aria-invalid="true"]):focus, .ss .fsx .files_shelf_field:focus-within{outline:2px solid transparent;outline-offset:2px;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ss .hero-form input:focus-visible, .ss .wl-input:focus-visible{outline:2px solid transparent;outline-offset:2px}
+.ss .fsx .files_shelf_field .files_shelf_input:focus, .ss .fsx .files_shelf_field .files_shelf_input:focus-visible{outline:none;box-shadow:none}
+/* Phones: the files clear button and the privacy link under the closing form reach 44px. */
+@media (max-width:760px){.ss .fx-clear::before{inset:-8px -4px}
+.ss .wl-privacy a{padding:12px 2px;margin:-12px 0}}
