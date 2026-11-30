@@ -13,15 +13,48 @@ import {
 
 const PUBLIC_HQ_PATHS = ["/hq/access", "/hq/logout"];
 
+const LOAN_PACK_PATH = "/brand/business-loan-pack-2026.html";
+
 const CONFIDENTIAL_BRAND_PATHS = new Set([
-  "/brand/business-loan-pack-2026.html",
+  LOAN_PACK_PATH,
+  // The two decks are redirected home while the site is landing-only, and
+  // stay private when the wider estate returns.
+  "/brand/pitch-deck-2026.html",
+  "/brand/market-entry-deck-2026.html",
+  "/brand/assets/business-plan-ds2.css",
+  "/brand/assets/deck-presenter.js",
+  // Personal photographs.
+  "/brand/assets/ethan-headshot.jpg",
+  "/brand/assets/ethan-founder-color-20260715.jpg",
 ]);
+
+/**
+ * Working material that sits beside the public brand kit: press drafts,
+ * sales and identity collateral, deck parts and a sample-data mock. HQ reads
+ * these with its cookie; nobody else is served them. Images, scripts and
+ * stylesheets are static files the landing-only redirect lets through, so
+ * each tree needs its own entry in `config.matcher` below.
+ */
+const CONFIDENTIAL_BRAND_PREFIXES = [
+  "/brand/press/",
+  "/brand/collateral/",
+  "/brand/assets/deck-v2/",
+  "/brand/assets/transactions/",
+  "/brand/assets/merchants/",
+];
+
+function isConfidentialBrandPath(pathname: string): boolean {
+  return (
+    CONFIDENTIAL_BRAND_PATHS.has(pathname) ||
+    CONFIDENTIAL_BRAND_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  );
+}
 
 async function confidentialBrandGate(
   request: NextRequest,
 ): Promise<NextResponse | null> {
   const { pathname } = request.nextUrl;
-  if (!CONFIDENTIAL_BRAND_PATHS.has(pathname)) return null;
+  if (!isConfidentialBrandPath(pathname)) return null;
 
   const password = getHqPassword();
   const accessCookie = request.cookies.get(HQ_ACCESS_COOKIE)?.value;
@@ -32,7 +65,10 @@ async function confidentialBrandGate(
 
   const accessUrl = request.nextUrl.clone();
   accessUrl.pathname = "/hq/access";
-  accessUrl.searchParams.set("from", "/hq/loan-pack");
+  accessUrl.searchParams.set(
+    "from",
+    pathname === LOAN_PACK_PATH ? "/hq/loan-pack" : "/hq",
+  );
   return NextResponse.redirect(accessUrl);
 }
 
@@ -161,7 +197,8 @@ function suiteRedirect(request: NextRequest): NextResponse | null {
 // ── Composed proxy ────────────────────────────────────────────────────────
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  // 0. Confidential static brand assets (lender pack, HQ password required)
+  // 0. Confidential static brand assets (lender pack, decks, press drafts
+  //    and collateral; HQ password required)
   const brandResult = await confidentialBrandGate(request);
   if (brandResult) return brandResult;
 
@@ -179,6 +216,19 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 export const config = {
   matcher: [
     "/brand/business-loan-pack-2026.html",
+    // Confidential brand material. The last matcher skips static files, so
+    // these trees and files are named here to reach the brand gate.
+    "/brand/pitch-deck-2026.html",
+    "/brand/market-entry-deck-2026.html",
+    "/brand/press/:path*",
+    "/brand/collateral/:path*",
+    "/brand/assets/deck-v2/:path*",
+    "/brand/assets/transactions/:path*",
+    "/brand/assets/merchants/:path*",
+    "/brand/assets/business-plan-ds2.css",
+    "/brand/assets/deck-presenter.js",
+    "/brand/assets/ethan-headshot.jpg",
+    "/brand/assets/ethan-founder-color-20260715.jpg",
     // /hq subtree (existing HQ gate)
     "/hq/:path*",
     // Marketing routes (M) that trigger the suite redirect

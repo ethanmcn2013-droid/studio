@@ -363,7 +363,10 @@ class LandingV3 extends React.Component<any, any> {
     if (!fig || fig.hasAttribute('data-play')) return;
     fig.setAttribute('data-play', '');
     if (this.reduced()) return;
-    const D = 1000;
+    // the year only draws where the plot is shown; on a phone the nine-day panel opens straight away
+    const plot = fig.querySelector('.season-plot');
+    const drawn = !!plot && getComputedStyle(plot).display !== 'none';
+    const D = drawn ? 1000 : 0;
     const fill = fig.querySelector('.ss-fill');
     const end = fill ? parseFloat(fill.style.width) || 100 : 100;
     this.anim(fill, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: D, easing: 'linear' });
@@ -372,26 +375,33 @@ class LandingV3 extends React.Component<any, any> {
       const base = getComputedStyle(dot).transform; const b = base === 'none' ? '' : base + ' ';
       this.anim(dot, [{ transform: b + 'scale(.6)', opacity: 0 }, { transform: b + 'scale(1.12)', opacity: 1, offset: 0.6 }, { transform: base === 'none' ? 'none' : base }], { duration: 260, delay: at(dot) });
     });
-    fig.querySelectorAll('.ss-lab').forEach((lab) => {
-      this.anim(lab, [{ visibility: 'hidden', transform: 'translateY(4px)' }, { visibility: 'visible', transform: 'none' }], { duration: 220, delay: at(lab) });
-    });
+    // labels rise 4px into place on top of their own transform, so a centred or offset label does not jump sideways when it lands
+    const rise = (el, duration, delay) => {
+      const base = getComputedStyle(el).transform; const b = base === 'none' ? '' : base + ' ';
+      this.anim(el, [{ visibility: 'hidden', transform: b + 'translateY(4px)' }, { visibility: 'visible', transform: base === 'none' ? 'none' : base }], { duration: duration, delay: delay });
+    };
+    fig.querySelectorAll('.ss-lab').forEach((lab) => rise(lab, 220, at(lab)));
     const crunch = fig.querySelector('.ss-crunch');
     this.anim(crunch, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: D + 60 });
-    this.anim(crunch, [{ boxShadow: '0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent)' }, { boxShadow: '0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent)' }], { duration: 640, delay: D + 260, fill: 'none' });
+    // the box's outline is an inset shadow, so the pulse carries it; otherwise the outline vanishes while the ring plays
+    this.anim(crunch, [{ boxShadow: 'inset 0 0 0 1.5px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent)' }, { boxShadow: 'inset 0 0 0 1.5px var(--accent), 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent)' }], { duration: 640, delay: D + 260, fill: 'none' });
     // the box opens into the nine-day panel
     const zoom = fig.querySelector('.ss-zoom'), zbox = fig.querySelector('.ss-zbox'), trap = fig.querySelector('.ss-trap');
-    const Z = D + 520;
+    const Z = drawn ? D + 520 : 0;
+    let opens = false;
     if (zoom) this.anim(zoom, [{ visibility: 'hidden' }, { visibility: 'visible' }], { duration: 1, delay: Z });
     if (zbox && crunch && getComputedStyle(zbox).display !== 'none') {
       const r1 = crunch.getBoundingClientRect(), r2 = zbox.getBoundingClientRect();
       if (r2.width && r2.height && getComputedStyle(trap || zbox).display !== 'none' && trap) {
         const tx = r1.left - r2.left, ty = r1.top - r2.top, sx = Math.max(0.02, r1.width / r2.width), sy = Math.max(0.05, r1.height / r2.height);
         this.anim(zbox, [{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 560, delay: Z, easing: EASE_IO });
-        const m = (trap.style.clipPath || '').match(/polygon\(\s*([^,]+),\s*([^,]+),/);
-        if (m) this.anim(trap, [{ clipPath: `polygon(${m[1]}, ${m[2]}, ${m[2]}, ${m[1]})` }, { clipPath: trap.style.clipPath }], { duration: 560, delay: Z, easing: EASE_IO });
+        opens = true;
+        // the cone grows out of the neck under the box: six points, the lower four start folded onto the neck
+        const m = (trap.style.clipPath || '').match(/polygon\(\s*([^,]+),\s*([^,]+),\s*([^,]+),[\s\S]*,\s*([^,]+)\)\s*$/);
+        if (m) this.anim(trap, [{ clipPath: `polygon(${m[1]}, ${m[2]}, ${m[3]}, ${m[3]}, ${m[4]}, ${m[4]})` }, { clipPath: trap.style.clipPath }], { duration: 560, delay: Z, easing: EASE_IO });
       }
-      const inner = Z + 560;
-      zbox.querySelectorAll('.ss-zday, .ss-zlab, .ss-zcap').forEach((t) => this.anim(t, [{ visibility: 'hidden', transform: 'translateY(4px)' }, { visibility: 'visible', transform: 'none' }], { duration: 200, delay: inner + 80 }));
+      const inner = Z + (opens ? 560 : 0);
+      zbox.querySelectorAll('.ss-zday, .ss-zlab, .ss-zcap').forEach((t) => rise(t, 200, inner + 80));
       const mid = zbox.clientWidth / 2;
       zbox.querySelectorAll('.ss-ztick').forEach((tk, i) => {
         const x = tk.offsetLeft;
@@ -758,7 +768,7 @@ class LandingV3 extends React.Component<any, any> {
 <p id="hero-msg" className={`hero-msg ${v.wl.msgClsHero}`} aria-live="polite">{v.wl.msgHero}</p>
 </>) : null}
 {(v.wl.done) ? (<>
-<p className="hero-done rise" id="hero-done" tabIndex="-1"><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>You’re on the list. I will email <b>{v.wl.email}</b> once, when your access is ready.</p>
+<p className="hero-done rise" id="hero-done" tabIndex="-1"><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>You’re on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
 </>) : null}
 <p className="trust rise d3">No card needed to join. Running a venue? <a href="#venues" className="trust-link">See how gifting works <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
 <div className="win-wrap rise d4" id="sample">
@@ -895,7 +905,7 @@ class LandingV3 extends React.Component<any, any> {
 <div><dt>After the wedding</dt><dd>It stays open, read-only, and they can download everything in one click.</dd></div>
 <div><dt>Your name on it</dt><dd>Said once, quietly. No logo and no colours.</dd></div>
 </dl>
-<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask me a question</a><span className="band-cta-s">It goes to me, not a form.<br />hello@signalstudio.ie</span></div>
+<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask us a question</a><span className="band-cta-s">It goes to a person, not a form.<br />hello@signalstudio.ie</span></div>
 <div className="vp-tag" aria-hidden="true"><small>From The Orchard</small><b>Mara and Finn</b><span>Saturday 2 October · 8 days to go</span></div>
 </div>
 <figure className="phone band-phone" role="img" aria-label="A couple's phone. One quiet line at the top says the plan is from The Orchard.">
@@ -972,7 +982,7 @@ class LandingV3 extends React.Component<any, any> {
 <figure className="season" aria-labelledby="season-cap" data-reveal="season">
 <figcaption className="season-head"><p className="season-t" id="season-cap">Five of the eight dates land in the last nine days.</p><p className="season-s">Mara and Finn’s year at true scale. That is why their page counts down, and shows each person only what is theirs to do.</p></figcaption>
 <div className="season-plot" aria-hidden="true"><div className="ss-early"><span className="ss-lab" style={{left: '0.36%'}}><b>We said yes</b>2 Jan</span><span className="ss-lab" style={{left: '38.08%'}}><b>The Orchard booked</b>18 Apr</span><span className="ss-lab" style={{left: '77.94%'}}><b>Invitations sent</b>8 Aug</span></div><div className="ss-axis"><span className="ss-line" /><span className="ss-fill" style={{width: '94.66%'}} /><span className="ss-crunch" style={{left: '94.16%', width: '3.85%'}} /><span className="ss-m" style={{left: '0.0%'}}>Jan</span><span className="ss-m" style={{left: '11.03%'}}>Feb</span><span className="ss-m" style={{left: '21.0%'}}>Mar</span><span className="ss-m" style={{left: '32.03%'}}>Apr</span><span className="ss-m" style={{left: '42.7%'}}>May</span><span className="ss-m" style={{left: '53.74%'}}>Jun</span><span className="ss-m" style={{left: '64.41%'}}>Jul</span><span className="ss-m" style={{left: '75.44%'}}>Aug</span><span className="ss-m" style={{left: '86.48%'}}>Sep</span><span className="ss-m" style={{left: '97.15%'}}>Oct</span><span className="ss-dot done" style={{left: '0.36%', '--i': '0'}} title="We said yes, 2 Jan" /><span className="ss-dot done" style={{left: '38.08%', '--i': '1'}} title="The Orchard booked, 18 Apr" /><span className="ss-dot done" style={{left: '77.94%', '--i': '2'}} title="Invitations sent, 8 Aug" /><span className="ss-dot today" style={{left: '94.66%', '--i': '3'}} title="Menu tasting, 24 Sep" /><span className="ss-dot todo" style={{left: '95.02%', '--i': '4'}} title="Final dress fitting, 25 Sep" /><span className="ss-dot todo" style={{left: '95.73%', '--i': '5'}} title="RSVP deadline, 27 Sep" /><span className="ss-dot todo" style={{left: '96.8%', '--i': '6'}} title="Venue walkthrough, 30 Sep" /><span className="ss-dot final" style={{left: '97.51%', '--i': '7'}} title="Wedding day, 2 Oct" /></div></div>
-<div className="ss-zoom" aria-hidden="true"><div className="ss-trap" style={{clipPath: 'polygon(94.16% 0, 98.01% 0, 100% 100%, max(0%, calc(100% - 640px)) 100%)'}} /><div className="ss-zbox"><span className="ss-zline" /><span className="ss-zday" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>24</span><span className="ss-zday" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>25</span><span className="ss-zday" style={{left: 'calc(24px + 0.2500 * (100% - 48px))'}}>26</span><span className="ss-zday" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>27</span><span className="ss-zday" style={{left: 'calc(24px + 0.5000 * (100% - 48px))'}}>28</span><span className="ss-zday" style={{left: 'calc(24px + 0.6250 * (100% - 48px))'}}>29</span><span className="ss-zday" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>30</span><span className="ss-zday" style={{left: 'calc(24px + 0.8750 * (100% - 48px))'}}>1</span><span className="ss-zday" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>2</span><span className="ss-ztick today" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}} /><span className="ss-ztick final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}} /><span className="ss-zlab today first" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>Menu tasting</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>Final dress fitting</span><span className="ss-zlab todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>RSVP deadline</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>Venue walkthrough</span><span className="ss-zlab final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>Wedding day</span><span className="ss-zcap">24 Sep to 2 Oct</span></div></div>
+<div className="ss-zoom" aria-hidden="true"><div className="ss-trap" style={{clipPath: 'polygon(calc(94.16% - 5px) 0, calc(98.01% + 5px) 0, calc(98.01% + 5px) 22px, 100% 100%, max(0%, calc(100% - 640px)) 100%, calc(94.16% - 5px) 22px)'}} /><div className="ss-zbox"><span className="ss-zline" /><span className="ss-zday" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>24</span><span className="ss-zday" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>25</span><span className="ss-zday" style={{left: 'calc(24px + 0.2500 * (100% - 48px))'}}>26</span><span className="ss-zday" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>27</span><span className="ss-zday" style={{left: 'calc(24px + 0.5000 * (100% - 48px))'}}>28</span><span className="ss-zday" style={{left: 'calc(24px + 0.6250 * (100% - 48px))'}}>29</span><span className="ss-zday" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>30</span><span className="ss-zday" style={{left: 'calc(24px + 0.8750 * (100% - 48px))'}}>1</span><span className="ss-zday" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>2</span><span className="ss-ztick today" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}} /><span className="ss-ztick todo" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}} /><span className="ss-ztick final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}} /><span className="ss-zlab today first" style={{left: 'calc(24px + 0.0000 * (100% - 48px))'}}>Menu tasting</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.1250 * (100% - 48px))'}}>Final dress fitting</span><span className="ss-zlab todo" style={{left: 'calc(24px + 0.3750 * (100% - 48px))'}}>RSVP deadline</span><span className="ss-zlab todo row2" style={{left: 'calc(24px + 0.7500 * (100% - 48px))'}}>Venue walkthrough</span><span className="ss-zlab final" style={{left: 'calc(24px + 1.0000 * (100% - 48px))'}}>Wedding day</span><span className="ss-zcap">24 Sep to 2 Oct</span></div></div>
 <ul className="sr"><li>We said yes: 2 January 2027</li><li>The Orchard booked: 18 April 2027</li><li>Invitations sent: 8 August 2027</li><li>Menu tasting: 24 September 2027</li><li>Final dress fitting: 25 September 2027</li><li>RSVP deadline: 27 September 2027</li><li>Venue walkthrough: 30 September 2027</li><li>Wedding day: 2 October 2027</li></ul>
 </figure>
 </div>
@@ -1153,7 +1163,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wl-done" role="status">
 <span className="wl-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path className="draw" d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
 <p className="wl-done-t" id="close-done" tabIndex="-1">You’re on the list.</p>
-<p className="wl-done-s">I will email <b>{v.wl.email}</b> once, when your access is ready. Running a venue? Reply to that email and we can talk.</p>
+<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready. Running a venue? Reply to that email and we can talk.</p>
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}

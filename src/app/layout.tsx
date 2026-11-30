@@ -107,10 +107,6 @@ const structuredData = [
       height: 512,
     },
     image: `${SITE_URL}${SHARE_CARD.url}`,
-    founder: {
-      "@type": "Person",
-      name: "Ethan McNamara",
-    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Limerick",
