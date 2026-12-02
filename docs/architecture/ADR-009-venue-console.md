@@ -1,6 +1,6 @@
 # ADR-009: Venue console. Organisations, members and plans live in the App, and an authorised venue member may issue
 
-**Status:** proposed, awaiting founder approval. Nothing here is built against a database until Ethan approves it.
+**Status:** accepted. The founder approved Option 1 on 2 December 2026 ("Approve option 1"). The approval covers founder question 1 only. Questions 2 to 9 below are still open, section 5's protocol change is not approved, and nothing here authorises production: the release gate stands.
 **Date:** 2026-12-02
 **Amends:** ADR-007 (Venue Portal Phase A) on one point only: who may issue and withdraw. ADR-007's privacy boundary, suppression rules and "sponsorship is not content authority" stand unchanged. ADR-008 stands.
 **Decisions this rests on:** `venue-portal-phase-a`, `january-venue-fulfilment`, D-020, D-022, and the draft `venue-console-2026-12-02`, which is not yet confirmed.
@@ -47,7 +47,7 @@ It preserves the Phase A sentence exactly, and HQ's code registry stays the sing
 
 Clerk Organizations were set aside deliberately and reviving them is its own decision. They would also be a new paid service, move role truth outside the transaction that guards issuing, and leave review mode with nothing to render from. A console in Studio would sit away from where couples sign in and where plan states are known; the Account Brief there is a founder prototype over fixtures.
 
-## Decision (proposed)
+## Decision
 
 **Option 1.**
 
@@ -144,7 +144,7 @@ No venue console route may be reachable in production until: tenant-isolation, p
 
 ## Founder questions this ADR depends on
 
-1. Approve Option 1?
+1. Approve Option 1? **Answered 2 December 2026: approved.**
 2. Does Ethan approve each venue before it can issue, or does provisioning in HQ carry that?
 3. What may a venue do while `payment_due`, and after `cancelled`? Can unredeemed plans still be started after a venue cancels?
 4. Is the 548-day manifest term opened to 548 or more so the venue-entered wedding date protects the couple (section 5)?

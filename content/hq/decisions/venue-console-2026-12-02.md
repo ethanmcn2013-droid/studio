@@ -51,7 +51,10 @@ started the plan, when a couple was last active, or anything per couple after
 that first day. A couple's shared timeline appears only if the couple chooses
 to share it, and they can undo that.
 
-The architecture is proposed in ADR-009 and is its own founder gate.
+The architecture is in ADR-009. The founder approved its Option 1 on
+2 December 2026: venues, their staff and their plans live in the App, and the
+console issues in process. That approval does not confirm this record's
+amendment of Phase A, which stays a separate confirmation.
 
 ## What this does not decide
 
