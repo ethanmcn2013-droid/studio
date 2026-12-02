@@ -63,13 +63,47 @@ needs its own record, and none is changed by this one.
 |---|---|---|
 | Price | €125 a month, billed monthly. Couples free. No VAT charged, because Signal Studio is not registered for VAT. | €1,500 a year including VAT, Founding 25 at €1,000 (`venue-edition-founding-25-2026-08-03`, `contracts/commercial-terms.v2.json`, `src/lib/venue-edition.ts`, the payment guide). The home page already reads "€125 a month". |
 | Launch | Live for real venues on 1 March 2027, everything except the phone apps. Built by 31 January, rehearsed on test data through February. No venue is contacted before 1 March. | 21 January 2027 (`january-2027-launch`, the programme, the commercial terms). |
-| Allowance | Not decided. | The terms say every booked couple, with no number (D-020). The home page says "up to 80 couples included". |
+| Allowance | 80 plans a year for each venue. A venue can buy more at a reduced rate. Said later the same day, when asked whether it is 80 and over what period. | The terms say every booked couple, with no number (D-020). The home page says "up to 80 couples included". |
 
-Until those are recorded, the console shows no price and no allowance number.
+Until the price is recorded, the console shows no price, including for extra
+plans. The allowance is different: the founder asked for it on screen ("they
+need to know that they have 80 ... and they've used 20 of them ... and they
+have so many left"), so the console design shows 80 a year, how many are
+given and how many are left. The commercial terms and `src/lib/venue-edition.ts`
+still say no number and need their own amending record before any venue sees
+this.
+
+## Design direction
+
+On 2 December 2026 the founder picked a hybrid of two of the three directions
+shown: Register (every plan on one ruled sheet) and Compliments (giving a plan
+as handing over a card with the venue's name on it). The third, Season, was
+not chosen. The lock, with the founder's words, is in the App repository at
+`docs/design/labs/venue-console-2026-12/lock.md` on the branch
+`design/venue-console-directions`.
+
+The founder asked for four things the first directions did not have. Each is
+drawn inside the visibility boundary above, not beyond it.
+
+- **The allowance on screen:** 80 a year, given and left.
+- **How long each couple has left.** A date and a measure of time on each
+  started plan. It is worked out only from the day the couple started and the
+  wedding date the venue itself entered, so it says "at least". A couple who
+  enters a later date of their own gets longer, and the console is not told.
+- **Whether couples are using their plans, by day and by week.** For all the
+  venue's couples together, never for one. A day is marked only when three or
+  more couples used their plans that day, so each mark is a figure the
+  existing rule already allows. Weekly counts under three are withheld.
+- **Owners can share their access.** An owner can invite another owner, a
+  coordinator or a viewer. A venue always keeps one owner.
 
 ## Open questions for the founder
 
-1. Unlimited couples, or up to 80 included, and what happens at the 81st.
+1. Answered in part on 2 December 2026: 80 a year, more at a reduced rate.
+   Still open: when a venue's year starts (the design assumes the day it
+   joined); whether a plan withdrawn before the couple starts goes back into
+   the 80 (the design assumes it does); the price of extra plans; and what
+   the console does at the 81st when none have been bought.
 2. How many staff seats a venue gets.
 3. Card subscription or monthly invoice, any free first month, and what
    becomes of Founding 25.

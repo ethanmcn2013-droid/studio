@@ -113,6 +113,14 @@ The payload allowlist is tested: a test fails if project content or a raw identi
 
 If venues need more per-couple progress, that is a proposal with a couple-consent design. It is not built here.
 
+**Added on the founder's request, 2 December 2026.** Three things join the "may see" list. None is a view into a couple's planning.
+
+- **The allowance.** 80 plans a year, how many are given and how many are left. These are the venue's own figures.
+- **How long a started plan runs.** One date for each started plan, computed on the server from two facts the venue already holds: the day the couple started and the wedding date the venue entered. The couple's own wedding date is never an input, because the result would disclose it. The interface says "at least", since a couple's own later date extends the plan without the venue being told.
+- **Use by day and by week, for all couples together.** A day is marked as in use only when three or more couples used their plans that day. A weekly count under three is withheld. No figure is ever broken down by couple, and no time of day is shown. This is the existing suppression rule applied to a finer period, not a new rule.
+
+Last-active times, per-couple activity and rankings stay on the "never" list.
+
 ### 5. One point the build must make true
 
 All three design directions tell a coordinator that adding the wedding date makes sure the couple's plan lasts until three months after the day. Today that is true only when the couple enters their own date: the manifest fixes the term at 548 days. The term rule already honours a longer minted term (`coupleAccessExpiryMs`, `mintedDurationDays`). To make the sentence true from the venue's side the manifest must be allowed to carry a term of 548 days or more, computed by the existing `coupleAccessDurationDays`. That is a paired protocol change in both repositories. Until it is approved the interface must not make the promise.
@@ -142,3 +150,6 @@ No venue console route may be reachable in production until: tenant-isolation, p
 4. Is the 548-day manifest term opened to 548 or more so the venue-entered wedding date protects the couple (section 5)?
 5. How long is the address a venue typed kept after the plan is started or withdrawn?
 6. Withhold a behavioural total when what is left over is under three, as well as when the total is (section 4)?
+7. When does a venue's year of 80 plans start: the day it joined, or the calendar year? The design assumes the day it joined.
+8. Does a plan withdrawn before the couple starts go back into the 80? The design assumes it does, and that a started plan always counts.
+9. What does the console do at the 81st plan when no extra plans have been bought? Recommended: giving pauses with a plain message and a way to ask for more, and nothing already given is affected.
