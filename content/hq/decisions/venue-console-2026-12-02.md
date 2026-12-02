@@ -1,0 +1,86 @@
+---
+id: venue-console-2026-12-02
+title: Venue staff give and withdraw plans themselves, from a signed-in console
+category: Product
+date: 2026-12-02
+status: Active
+reviewDate: 2027-03-01
+relatedObjects: [venue-portal-phase-a, january-venue-fulfilment, venue-edition-founding-25-2026-08-03, january-2027-launch, docs/architecture/ADR-009-venue-console.md, docs/architecture/ADR-007-venue-portal-phase-a.md, docs/venue-portal/ROLES_AND_PERMISSIONS.md, docs/account/README.md, Venue Edition, Access]
+---
+
+## Decision
+
+Recorded from the founder's build brief of 2 December 2026. The pull request
+that carries this file is where the founder confirms it: nothing here is in
+force until he merges it.
+
+A wedding venue's staff give a private plan to each couple they book, and
+withdraw a plan that has not been started, from a signed-in console in the
+App. The founder stops minting codes by hand.
+
+- The founder creates each venue in HQ and invites its owner. There is no
+  self-serve venue sign-up.
+- Three roles. An owner manages staff and billing and can do everything. A
+  coordinator gives, resends and withdraws plans. A viewer sees totals only.
+  A venue always keeps one owner.
+- A venue can withdraw a plan only until the couple starts it. After that the
+  plan is the couple's, and only HQ can end it.
+- A venue is never a member of a couple's project. That rule does not change.
+- The model is organisation, member, plan, so that schools can later give
+  plans to their teachers. Everything is designed and named for venues now.
+
+## What this amends
+
+`venue-portal-phase-a`, on one point. Phase A said venues cannot mint or
+revoke codes and that HQ is the only control plane for them. Venue staff may
+now issue and withdraw. HQ remains the only place a venue is created, its
+standing is set, and a started plan is ended.
+
+Everything else in Phase A stands, unchanged:
+
+- A venue never sees inside a couple's plan: no tasks, notes, guests, budgets,
+  files, chat or collaborators.
+- Use is shown as totals. Behaviour is withheld under three couples and rates
+  under five. Missing figures are shown as missing, never as zero.
+- Sponsorship is separate from membership.
+
+What a venue may now see per plan is limited to what it entered itself (a
+label, an optional wedding date, the address it typed), the plan's state, and
+the day the couple started. It never sees the address of the account that
+started the plan, when a couple was last active, or anything per couple after
+that first day. A couple's shared timeline appears only if the couple chooses
+to share it, and they can undo that.
+
+The architecture is proposed in ADR-009 and is its own founder gate.
+
+## What this does not decide
+
+The same brief records three other founder decisions that conflict with
+current records. They are named here so nobody resolves them quietly. Each
+needs its own record, and none is changed by this one.
+
+| Subject | The founder's decision of 2 December 2026 | What the records say today |
+|---|---|---|
+| Price | €125 a month, billed monthly. Couples free. No VAT charged, because Signal Studio is not registered for VAT. | €1,500 a year including VAT, Founding 25 at €1,000 (`venue-edition-founding-25-2026-08-03`, `contracts/commercial-terms.v2.json`, `src/lib/venue-edition.ts`, the payment guide). The home page already reads "€125 a month". |
+| Launch | Live for real venues on 1 March 2027, everything except the phone apps. Built by 31 January, rehearsed on test data through February. No venue is contacted before 1 March. | 21 January 2027 (`january-2027-launch`, the programme, the commercial terms). |
+| Allowance | Not decided. | The terms say every booked couple, with no number (D-020). The home page says "up to 80 couples included". |
+
+Until those are recorded, the console shows no price and no allowance number.
+
+## Open questions for the founder
+
+1. Unlimited couples, or up to 80 included, and what happens at the 81st.
+2. How many staff seats a venue gets.
+3. Card subscription or monthly invoice, any free first month, and what
+   becomes of Founding 25.
+4. Whether unredeemed plans can still be started after a venue cancels.
+5. Whether Signal Studio sends the couple's email in the venue's name.
+6. Whether the founder approves each venue before it can issue.
+7. How long a couple's address is kept after a plan is started or withdrawn.
+8. Whether the shared timeline is on in production for 1 March.
+
+## Gates that stay closed
+
+This record does not open production. It does not authorise a migration, a
+production flag, real email, a live charge or contact with any venue. Each is
+authorised separately.

@@ -1,0 +1,144 @@
+# ADR-009: Venue console. Organisations, members and plans live in the App, and an authorised venue member may issue
+
+**Status:** proposed, awaiting founder approval. Nothing here is built against a database until Ethan approves it.
+**Date:** 2026-12-02
+**Amends:** ADR-007 (Venue Portal Phase A) on one point only: who may issue and withdraw. ADR-007's privacy boundary, suppression rules and "sponsorship is not content authority" stand unchanged. ADR-008 stands.
+**Decisions this rests on:** `venue-portal-phase-a`, `january-venue-fulfilment`, D-020, D-022, and the draft `venue-console-2026-12-02`, which is not yet confirmed.
+**Verified against:** App `origin/main` 9b14aa34, Studio `origin/main` 13d3dc6f, Studio `origin/release/january-2027` 4ed9be64.
+
+## Context
+
+Ethan decided on 2 December 2026 that venue staff give plans to couples themselves, from a signed-in console, and that he stops minting codes by hand. No venue screen exists.
+
+What exists today, all of it reused:
+
+- **Capacity.** The App owns code availability and withdrawal through `POST /api/internal/venue-issuance`. It is HMAC-signed, service to service, and off unless `VENUE_ISSUANCE_ENABLED=true` with an environment set. One transaction (`executeVenueIssuance`) writes one-use `comp_codes` rows and an immutable manifest; a readback returns `available`, `claimed` or `withdrawn` per code and never a code value. Withdrawal refuses a claimed code with `already_claimed`.
+- **Grant.** `claimCompEntitlement` is the only grant writer. It is rate-limited, runs in one transaction, binds the grant to the couple's project and applies the wedding template.
+- **Separation.** A venue is never a member of a couple's project. `venue-never-a-collaborator.test.ts` pins it. `workspace_sponsorships` holds a consented label and date and confers nothing.
+- **Control plane.** Signal HQ, in Studio, over the `signal-entitlements` database (`sponsors`, `license_codes`). On the January release branch a named operator allocates at most 25 codes per request through `scripts/venue-fulfilment.ts`, which signs a manifest and calls the App service.
+- **Not present.** No organisation concept in the App. Clerk Organizations are deliberately unused. `signal-entitlements` has no `sponsor_members` table.
+
+The question is where venue organisations, their members and their plans live, and how a signed-in person causes issuance without the service route becoming something a session can reach.
+
+One requirement shapes the model: schools will later give plans to up to 80 teachers. The model is organisation, member, plan. Everything a venue sees is named for venues.
+
+## Options
+
+| | Option | In short |
+|---|---|---|
+| **1** | **App owns organisations, members and plans. The console issues in process. HQ provisions and reads through signed calls.** | Recommended |
+| 2 | Studio owns them in `signal-entitlements`. The App console asks Studio to allocate; Studio signs and calls the App service as it does today. | Keeps "HQ is the only writer" literally |
+| 3 | Clerk Organizations hold organisations and members. Plans in the App. | Rejected |
+| 4 | The console lives in Studio beside the Account Brief prototype. | Rejected |
+
+### Option 1, recommended
+
+The signed-in session, the `users` table, the codes, the manifests, the redemption transaction, erasure and the email pipeline are all already in the App and its database. Putting organisations beside them means three things that Option 2 cannot offer:
+
+1. **Membership is checked in the same database and the same request as the action it guards.** "Removed staff lose access on their next request" is a row read, not a cache with a staleness window across two services.
+2. **The plan, the capacity and the audit entry commit together.** One transaction writes the manifest and code, the plan row and the event. A retry with the same request key finds the same manifest and mints nothing.
+3. **One deployment is in the path of a customer action.** Studio is the marketing site and HQ. Under Option 2 an outage or a deploy there stops a coordinator giving a plan.
+
+### Option 2
+
+It preserves the Phase A sentence exactly, and HQ's code registry stays the single list. The costs: Studio would have to authorise App users it has no session for, so it would trust a signed assertion from the App, which makes the App the real authority anyway; every issue becomes App to Studio to App; membership lives in a different database from the sessions that use it; and `sponsor_members` and its authentication do not exist yet. Estimated at two to three weeks more than Option 1 before the first rehearsal.
+
+### Options 3 and 4
+
+Clerk Organizations were set aside deliberately and reviving them is its own decision. They would also be a new paid service, move role truth outside the transaction that guards issuing, and leave review mode with nothing to render from. A console in Studio would sit away from where couples sign in and where plan states are known; the Account Brief there is a founder prototype over fixtures.
+
+## Decision (proposed)
+
+**Option 1.**
+
+### 1. Where things live
+
+Additive tables in the App database, migration `0048`, named generically and exposed as venue language:
+
+| Table | Holds | Never holds |
+|---|---|---|
+| `organisations` | id, kind (`venue`), HQ sponsor id (unique), slug, name, standing (`pilot`, `active`, `payment_due`, `cancelled`), allowance (nullable; shown only when it is a number), the eligibility window HQ supplies | billing details |
+| `organisation_members` | organisation, user, role (`owner`, `coordinator`, `viewer`) | project membership of any kind |
+| `organisation_invitations` | organisation, address, role, hashed token, expiry | a plaintext token |
+| `organisation_plans` | organisation, issuance id, licence code id, request key, the label and optional wedding date the venue entered, delivery (`email` or `code`), the address the venue typed, send state and times, the calendar day the couple started | the code, its fingerprint, the redeeming user, the project, anything inside a plan |
+| `organisation_events` | append-only record: organisation, actor, kind, plan, time, an allowlisted payload | an address, a code, a fingerprint |
+
+A plan's `ready`, `sent` and `send failed` come from its own row. `redeemed` and `withdrawn` come from the existing canonical readback, so the console and the service can never disagree about capacity. The code is read from `comp_codes` only at the moment a coordinator asks to copy or print it, and is never logged.
+
+Two invariants are enforced in the member service rather than by a trigger, because account erasure must never be blocked: a venue keeps at least one owner, and the event record is never updated. An erased staff member's entries stay and read "a former member".
+
+### 2. How the App issues without weakening the service route
+
+The route and its handler do not change, and no session code path reaches them. A structural test pins that neither imports anything from authentication, and that the console never imports the request signer, so the App cannot sign a request to itself.
+
+The console calls the same store function the route calls, `executeVenueIssuance`, in process: the same manifest shape and hash, the same one-transaction capacity write, the same readback, the same withdrawal rule.
+
+This is the honest statement of what changes. The route's guarantee, that no user session can issue through it, stands. The wider guarantee that no user session can cause issuance at all is deliberately replaced. That is what amending Phase A means. In its place, every issue and withdrawal requires all of:
+
+- an active owner or coordinator of the organisation, resolved on the server from the session and never from client input;
+- a standing that permits it (the rule for `payment_due` and `cancelled` is a founder question below);
+- `VENUE_CONSOLE_ENABLED` on, and the existing `VENUE_ISSUANCE_ENABLED` and environment, which remains the single switch that stops all issuance;
+- at most 25 plans per request (the existing protocol limit) and a per-venue rate limit that guards against abuse and is not a commercial cap;
+- a request key, so a retry never mints a second plan;
+- an audit event in the same transaction.
+
+Redemption does not read the console flag. Turning the console off hides the entry and rejects new writes; it never breaks an issued plan or a redemption.
+
+### 3. How HQ keeps support and stays consistent with `signal-entitlements`
+
+`signal-entitlements` remains the commercial authority: who the sponsor is, what they pay, their standing and their allowance policy. It stops being the only place a plan can be born.
+
+- **Creating a venue stays in HQ.** A new purpose-separated signed service in the App, `venue-directory`, with its own secret and key epoch and off by default, accepts: provision an organisation from an HQ sponsor and invite its first owner; set standing and the eligibility window; read. There is no self-serve venue sign-up.
+- **One identity.** Every console-issued manifest carries the HQ sponsor id, as manifests already do. HQ can always attribute a plan to a sponsor without a second copy of the plan.
+- **HQ reads, it is not written to.** HQ reads console-issued plans by licence code id and state through the signed read, and reconciles its issued count from that. The console never writes into `signal-entitlements`.
+- **Support view.** An operator's read of a venue's console is itself an event, `hq_view`, that the venue's owners can see.
+- **Operator fulfilment stays** for exceptions and still flows Studio to App. A plan has exactly one birthplace and the issue path already refuses a colliding code.
+- **Unchanged:** HQ is still the only place an entitlement is revoked or a started plan is ended. A venue cannot withdraw a redeemed plan.
+
+### 4. What a venue sees, and why
+
+The default is the approved Phase A boundary plus what the venue itself typed.
+
+**May see:** the label, date and address it entered; each plan's state and the day the couple started; totals under the existing suppression rules (behaviour withheld under 3 couples, rates under 5); a couple's shared timeline only when the couple chooses to share it, which they can undo.
+
+**Never:** tasks, notes, guests, budgets, files, chat, collaborators, the redeeming account's address, last-active times, per-couple activity or rankings.
+
+Phase A said a venue cannot "view a person or couple". Per-plan state does not cross that line, for three reasons. The venue already knows who each plan was for, because it wrote the label. Whether a plan was started is the receipt for the venue's own gift, a single event, not a view into planning. And nothing after that event is per couple: everything about use is a total, withheld when the group is small enough to point at someone. The redeeming account's address is withheld because the couple may have signed up with a different address from the one the venue typed, and that is theirs.
+
+**The suppression rule is applied more strictly than Phase A wrote it.** Phase A withholds a behavioural figure when the group is under three. That was written for a venue that could not tell which couples had started. The console shows that per plan, so a small figure now points at people. The rule is therefore applied to the figure itself: a total describing fewer than three couples is withheld. This never shows more than Phase A allowed.
+
+One gap remains and is the founder's call. A total equal to the whole group discloses every couple just as surely: "5 of 5 active this month" says each of the five named couples was active. The recommendation is to withhold a behavioural total when it, or what is left over, is under three. The cost is that a venue with few couples sees very little about use until it has more. It is not built until decided.
+
+The payload allowlist is tested: a test fails if project content or a raw identifier reaches any venue response or export. Tenant isolation is tested: another venue's ids return not found.
+
+If venues need more per-couple progress, that is a proposal with a couple-consent design. It is not built here.
+
+### 5. One point the build must make true
+
+All three design directions tell a coordinator that adding the wedding date makes sure the couple's plan lasts until three months after the day. Today that is true only when the couple enters their own date: the manifest fixes the term at 548 days. The term rule already honours a longer minted term (`coupleAccessExpiryMs`, `mintedDurationDays`). To make the sentence true from the venue's side the manifest must be allowed to carry a term of 548 days or more, computed by the existing `coupleAccessDurationDays`. That is a paired protocol change in both repositories. Until it is approved the interface must not make the promise.
+
+## Consequences
+
+- The App database becomes the system of record for venue membership. Schools build on the same three tables later.
+- HQ's entitlements view gains a second source and must read it. Until it does, console-issued plans are visible in the App and countable through the signed read only.
+- The rule that issuance needs a service secret becomes a rule that issuance needs an authorised member, a standing, two switches and a limit. The audit record is what makes that reviewable.
+- Monthly billing means the eligibility window in each manifest follows the paid period. How that window is set depends on the billing mechanism, which is a founder question.
+
+## Switching cost
+
+Moderate and bounded, because the manifest stays the shared protocol. If authority later moves to Studio (Option 2), the codes and manifests are already in the form Studio signs; what moves is three tables of venue-entered fields and the session check, with a dual-run period. Estimate: one to two weeks. Starting with Option 2 and moving to Option 1 would cost about the same, and Option 2 costs more now.
+
+What is hard to undo is not the tables. It is the authority: once venues issue for themselves, taking that back is a product reversal, not a migration.
+
+## Release gate
+
+No venue console route may be reachable in production until: tenant-isolation, payload-allowlist, role and last-owner tests pass; the scripted rehearsal passes on isolated databases; the superseding decision is confirmed; and production migration, flags, real email and live billing are each separately authorised. This ADR authorises none of them.
+
+## Founder questions this ADR depends on
+
+1. Approve Option 1?
+2. Does Ethan approve each venue before it can issue, or does provisioning in HQ carry that?
+3. What may a venue do while `payment_due`, and after `cancelled`? Can unredeemed plans still be started after a venue cancels?
+4. Is the 548-day manifest term opened to 548 or more so the venue-entered wedding date protects the couple (section 5)?
+5. How long is the address a venue typed kept after the plan is started or withdrawn?
+6. Withhold a behavioural total when what is left over is under three, as well as when the total is (section 4)?
