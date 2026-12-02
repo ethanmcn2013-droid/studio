@@ -10,9 +10,11 @@ relatedObjects: [venue-portal-phase-a, january-venue-fulfilment, venue-edition-f
 
 ## Decision
 
-Recorded from the founder's build brief of 2 December 2026. The pull request
-that carries this file is where the founder confirms it: nothing here is in
-force until he merges it.
+Recorded from the founder's build brief of 2 December 2026, and confirmed by
+him the same day. Asked "Confirm the Phase A amendment: venue staff give and
+withdraw plans themselves?", he answered "Confirm it". The confirmation is of
+this decision and nothing wider: every gate listed at the end of this record
+stays closed.
 
 A wedding venue's staff give a private plan to each couple they book, and
 withdraw a plan that has not been started, from a signed-in console in the
@@ -53,8 +55,8 @@ to share it, and they can undo that.
 
 The architecture is in ADR-009. The founder approved its Option 1 on
 2 December 2026: venues, their staff and their plans live in the App, and the
-console issues in process. That approval does not confirm this record's
-amendment of Phase A, which stays a separate confirmation.
+console issues in process. He confirmed this record's amendment of Phase A
+separately, later the same day.
 
 ## What this does not decide
 

@@ -29,17 +29,24 @@ couple-side redesign, schools.
 
 ## Where it stands
 
-Nothing is built against a database. Three things are waiting on the founder:
+Nothing is built against a database yet. The three founder gates this work
+started behind were all passed on 2 December 2026:
 
-- the architecture, proposed in `docs/architecture/ADR-009-venue-console.md`;
-- the decision that amends Phase A, drafted in
-  `content/hq/decisions/venue-console-2026-12-02.md`;
-- the design direction, from three directions built over invented fixtures on
-  the App branch `design/venue-console-directions`.
+- the architecture: Option 1 of `docs/architecture/ADR-009-venue-console.md`,
+  approved;
+- the decision that amends Phase A,
+  `content/hq/decisions/venue-console-2026-12-02.md`, confirmed;
+- the design direction: a hybrid of Register and Compliments, locked on the
+  App branch `design/venue-console-directions`.
 
-Work that needs none of those continues on fixtures: the switch that keeps the
-console off in production, and review fixtures so every screen renders without
-a database.
+Already in place: the switch that keeps the console off in production, the
+rules for roles, plan states and what a venue may see, and review fixtures so
+every screen renders without a database.
+
+Next, on isolated local databases and invented data only: the additive
+migration and the server work behind that switch, and the picked design taken
+to the 9.5 bar. Still the founder's: the open questions in the decision record
+and ADR-009, and every production gate.
 
 Everything in the build uses invented venues and couples. No real venue is
 named and no venue is contacted.

@@ -3,7 +3,7 @@
 **Status:** accepted. The founder approved Option 1 on 2 December 2026 ("Approve option 1"). The approval covers founder question 1 only. Questions 2 to 9 below are still open, section 5's protocol change is not approved, and nothing here authorises production: the release gate stands.
 **Date:** 2026-12-02
 **Amends:** ADR-007 (Venue Portal Phase A) on one point only: who may issue and withdraw. ADR-007's privacy boundary, suppression rules and "sponsorship is not content authority" stand unchanged. ADR-008 stands.
-**Decisions this rests on:** `venue-portal-phase-a`, `january-venue-fulfilment`, D-020, D-022, and the draft `venue-console-2026-12-02`, which is not yet confirmed.
+**Decisions this rests on:** `venue-portal-phase-a`, `january-venue-fulfilment`, D-020, D-022, and `venue-console-2026-12-02`, which the founder confirmed on 2 December 2026 ("Confirm it").
 **Verified against:** App `origin/main` 9b14aa34, Studio `origin/main` 13d3dc6f, Studio `origin/release/january-2027` 4ed9be64.
 
 ## Context
@@ -140,7 +140,7 @@ What is hard to undo is not the tables. It is the authority: once venues issue f
 
 ## Release gate
 
-No venue console route may be reachable in production until: tenant-isolation, payload-allowlist, role and last-owner tests pass; the scripted rehearsal passes on isolated databases; the superseding decision is confirmed; and production migration, flags, real email and live billing are each separately authorised. This ADR authorises none of them.
+No venue console route may be reachable in production until: tenant-isolation, payload-allowlist, role and last-owner tests pass; the scripted rehearsal passes on isolated databases; the superseding decision is confirmed (done, 2 December 2026); and production migration, flags, real email and live billing are each separately authorised. This ADR authorises none of them.
 
 ## Founder questions this ADR depends on
 

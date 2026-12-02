@@ -15,7 +15,7 @@ Until now a plan could only be created by a named operator holding a service
 secret. With the venue console, a signed-in venue coordinator can create one.
 That is the point of the console, and it is also a wider door.
 
-What holds it, as proposed in ADR-009:
+What holds it, as decided in ADR-009:
 
 - The venue is resolved on the server from the session, never from anything
   the browser sends. Another venue's ids return not found, and a test proves
