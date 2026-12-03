@@ -36,8 +36,9 @@ started behind were all passed on 2 December 2026:
   approved;
 - the decision that amends Phase A,
   `content/hq/decisions/venue-console-2026-12-02.md`, confirmed;
-- the design direction: a hybrid of Register and Compliments, locked on the
-  App branch `design/venue-console-directions`.
+- the design direction: a hybrid of Register and Compliments, with the look
+  locked to Ink on 3 December 2026 (dark throughout the console), on the App
+  branch `design/venue-console-directions`.
 
 Already in place: the switch that keeps the console off in production, the
 rules for roles, plan states and what a venue may see, and review fixtures so
