@@ -99,6 +99,10 @@ drawn inside the visibility boundary above, not beyond it.
   venue's couples together, never for one. A day is marked only when three or
   more couples used their plans that day, so each mark is a figure the
   existing rule already allows. Weekly counts under three are withheld.
+  *Draft, delegated, D14 and D15, in place of the weekly count (3 December
+  2026, still open):* a week is a yes or no mark, never a count. The marks
+  are built and tested but shown to no venue until founder question F10 is
+  answered: `USE_MARKS_SHOWN` is false in the App's policy module.
 - **Owners can share their access.** An owner can invite another owner, a
   coordinator or a viewer. A venue always keeps one owner.
 
@@ -117,6 +121,98 @@ drawn inside the visibility boundary above, not beyond it.
 6. Whether the founder approves each venue before it can issue.
 7. How long a couple's address is kept after a plan is started or withdrawn.
 8. Whether the shared timeline is on in production for 1 March.
+
+The recommendation and the delegated default running now for each of these
+are in the App register `docs/projects/venue-console/decisions.md` on App
+branch `feat/venue-console`.
+
+*Draft, delegated, still open (3 December 2026).* The build design raised
+these questions. Each runs on the delegated default named, and none is
+answered.
+
+- **F10.** May real venues ever see use marks (days or weeks when three or
+  more of their couples used Signal)? Recommended: not at launch, and only
+  after a couple-facing notice and a way to opt out exist and have been
+  reviewed. Running now: shown to no venue (D14).
+- **F11.** Whom does the couple's email appear to come from? (Question 5
+  above.) Recommended: Signal Studio, from a Signal-owned address, with the
+  venue named in the subject and the opening line. A venue name as the
+  sender, from a Signal domain, reads as impersonation to mail filters and
+  to couples. Running now: the App's one sender (D22), and couple email is
+  held anyway (D34).
+- **F12.** Retired. Codes never reach analytics or any URL but the redeem
+  link, so this is built, not asked (D37).
+- **F13.** How long is a plan's label kept? Recommended: for as long as the
+  venue is a customer, removed with the venue, with the Give form asking
+  for a first-name-style label. Running now: kept with the plan.
+- **F14.** May HQ end a started plan from the App? Recommended: no, a
+  started plan belongs to the couple. Running now: not built.
+- **F15.** For a venue that has a console, does HQ still give plans through
+  the signed issuance route? Recommended: no. Once a venue has a console,
+  HQ gives that venue's plans only through it, so the venue's list, its
+  allowance and HQ's counts agree. Running now: both routes work, and HQ's
+  issuance counts exclude console plans.
+- **F16.** May the client JavaScript ceiling be raised for the console?
+  Recommended: no raise up front; a raise follows only a measured need on
+  CI. Running now: the current ceiling.
+- **F17.** When may 0048 reach `main`, and who applies it to production?
+  Recommended: only as part of the release gate, as a migration-only
+  candidate reviewed at its exact SHA, with production authority recorded,
+  a fresh verified backup, the founder applying it, then received on `main`
+  and read back. Running now: off `main`, and applied only to local
+  isolated databases.
+- **F18.** On what lawful basis may Signal write to a couple at an address
+  a venue typed, carrying a bearer link and code? Recommended: decide it
+  before any couple is written to, together with the open items in the
+  role map `docs/execution/venue-edition-and-films/evidence/E03.01-gdpr-role-map.md`.
+  Until then, venues hand codes over themselves. Running now: couple email
+  is built and held (D34).
+- **F19.** When a couple starts and then erases their account before the
+  venue's console next loads, what may the venue see: (a) started with no
+  start day and no "started" entry, which tells the venue the couple's
+  grant was erased, or (b) an ordinary start on the day the console first
+  saw it? Recommended: (b); the shown day can be later than the real start.
+  Running now: (b) (D35).
+- **F20.** What do venues read about their standing (pilot, payment due,
+  cancelled), about more plans, and in the give result? Recommended:
+  neutral words that promise nothing, with no payment process, reply,
+  price, rate or sender line. Running now: the App's delegated sentences,
+  held to its copy bans.
+- **F21.** The founder decided "80 plans a year, more can be bought at a
+  reduced rate" in chat on 2 December 2026, and that decision is not in
+  question. The commercial terms record (D-020: every booked couple,
+  unlimited, notify and never block) still says otherwise. Does the founder
+  confirm that his 80 a year supersedes D-020, and will he own the amending
+  record (the terms and `src/lib/venue-edition.ts`)? Recommended: confirm
+  it, and record the amendment before any real venue sees the console; a
+  release precondition. Running now: 80 shown and enforced on isolated test
+  data only (D33).
+- **F22.** May staff invitation email be switched on, by setting
+  `VENUE_STAFF_EMAIL_ENABLED=true` in a deployment, after checking that
+  Resend's click tracking is off for the sending domain? Recommended: check
+  click tracking first, because it would rewrite invitation and redeem
+  links into tracking URLs; then set the switch on a hosted test
+  environment before production. Running now: unset everywhere (D49).
+- **F23.** The App's daily entitlement sweep copies every comp grant, a
+  started console plan's included, into the shared entitlements database
+  with `sourceRef` `comp:<CODE>`, and HQ's entitlements screen shows it.
+  May a spent venue code stay there? Recommended: replace the code in
+  `sourceRef` with a reference that is not a bearer value, in a follow-up
+  outside the console, and decide what HQ's screen shows. Running now:
+  unchanged, except that the sweep's failure line logs only the error's
+  name (D51).
+- **F24.** Does Clerk's sign-up configuration admit invited venue staff?
+  Sign-up is Restricted, and no code creates Clerk invitations or allowlist
+  entries. Recommended: confirm it in the Clerk dashboard before any real
+  owner is invited; a release precondition. Running now: not verified.
+- **F25.** May a signed-in walk of the console run on a hosted test
+  environment with invented data, before release? Recommended: yes, once
+  per release candidate; a release precondition. Running now: not run; the
+  seams are proved by pinned tests (D54).
+- **F26.** Will the founder provision `VENUE_DIRECTORY_SECRET` and
+  `VENUE_DIRECTORY_KEY_EPOCH` in both deployments once HQ's signed caller
+  (WP-HQ) is built? Recommended: yes, after its golden-vector test passes;
+  a release precondition. Running now: not provisioned (D53).
 
 ## Gates that stay closed
 

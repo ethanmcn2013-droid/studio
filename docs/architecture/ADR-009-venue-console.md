@@ -5,6 +5,7 @@
 **Amends:** ADR-007 (Venue Portal Phase A) on one point only: who may issue and withdraw. ADR-007's privacy boundary, suppression rules and "sponsorship is not content authority" stand unchanged. ADR-008 stands.
 **Decisions this rests on:** `venue-portal-phase-a`, `january-venue-fulfilment`, D-020, D-022, and `venue-console-2026-12-02`, which the founder confirmed on 2 December 2026 ("Confirm it").
 **Verified against:** App `origin/main` 9b14aa34, Studio `origin/main` 13d3dc6f, Studio `origin/release/january-2027` 4ed9be64.
+**Draft amendments, 3 December 2026: delegated, still open.** Passages marked *Draft, delegated* bring this record into line with the App's build design, `docs/projects/venue-console/DESIGN.md` and its register `docs/projects/venue-console/decisions.md` on App branch `feat/venue-console` at `af09b330`. Each is a delegated decision under the programme's delegation, not a founder approval, and each stays open until the founder confirms or overturns it. None changes what the founder approved above.
 
 ## Context
 
@@ -57,13 +58,13 @@ Additive tables in the App database, migration `0048`, named generically and exp
 
 | Table | Holds | Never holds |
 |---|---|---|
-| `organisations` | id, kind (`venue`), HQ sponsor id (unique), slug, name, standing (`pilot`, `active`, `payment_due`, `cancelled`), allowance (nullable; shown only when it is a number), the eligibility window HQ supplies | billing details |
+| `organisations` | id, kind (`venue`), HQ sponsor id (unique), slug, name, standing (`pilot`, `active`, `payment_due`, `cancelled`), allowance (*Draft, delegated, D33:* required, a whole number from 0 to 10,000, never null meaning no limit, and shown and enforced on isolated test data only until founder question F21 is answered; this replaces "nullable; shown only when it is a number"), the eligibility window HQ supplies | billing details |
 | `organisation_members` | organisation, user, role (`owner`, `coordinator`, `viewer`) | project membership of any kind |
 | `organisation_invitations` | organisation, address, role, hashed token, expiry | a plaintext token |
 | `organisation_plans` | organisation, issuance id, licence code id, request key, the label and optional wedding date the venue entered, delivery (`email` or `code`), the address the venue typed, send state and times, the calendar day the couple started | the code, its fingerprint, the redeeming user, the project, anything inside a plan |
 | `organisation_events` | append-only record: organisation, actor, kind, plan, time, an allowlisted payload | an address, a code, a fingerprint |
 
-A plan's `ready`, `sent` and `send failed` come from its own row. `redeemed` and `withdrawn` come from the existing canonical readback, so the console and the service can never disagree about capacity. The code is read from `comp_codes` only at the moment a coordinator asks to copy or print it, and is never logged.
+A plan's `ready`, `sent` and `send failed` come from its own row. `redeemed` and `withdrawn` come from the existing canonical readback, so the console and the service can never disagree about capacity. The code is read from `comp_codes` only at the moment a coordinator asks to copy or print it, and is never logged. *Draft, delegated, D18 and design decision 14:* it is also read by the send that puts the link and code in the couple's email, through the same one module. Couple email is built and held (D34), so no couple is written to until founder question F18 is answered.
 
 Two invariants are enforced in the member service rather than by a trigger, because account erasure must never be blocked: a venue keeps at least one owner, and the event record is never updated. An erased staff member's entries stay and read "a former member".
 
@@ -71,7 +72,7 @@ Two invariants are enforced in the member service rather than by a trigger, beca
 
 The route and its handler do not change, and no session code path reaches them. A structural test pins that neither imports anything from authentication, and that the console never imports the request signer, so the App cannot sign a request to itself.
 
-The console calls the same store function the route calls, `executeVenueIssuance`, in process: the same manifest shape and hash, the same one-transaction capacity write, the same readback, the same withdrawal rule.
+The console calls the same store function the route calls, `executeVenueIssuance`, in process: the same manifest shape and hash, the same one-transaction capacity write, the same readback, the same withdrawal rule. *Draft, delegated, design decision 1:* precisely, the console calls `executeVenueIssuanceOnce`, the single-attempt sibling of `executeVenueIssuance` in the same file, inside the console's own outer transaction, so codes, manifest, plan rows and events commit once. The store's body and the route are unchanged.
 
 This is the honest statement of what changes. The route's guarantee, that no user session can issue through it, stands. The wider guarantee that no user session can cause issuance at all is deliberately replaced. That is what amending Phase A means. In its place, every issue and withdrawal requires all of:
 
@@ -117,7 +118,7 @@ If venues need more per-couple progress, that is a proposal with a couple-consen
 
 - **The allowance.** 80 plans a year, how many are given and how many are left. These are the venue's own figures.
 - **How long a started plan runs.** One date for each started plan, computed on the server from two facts the venue already holds: the day the couple started and the wedding date the venue entered. The couple's own wedding date is never an input, because the result would disclose it. The interface says "at least", since a couple's own later date extends the plan without the venue being told.
-- **Use by day and by week, for all couples together.** A day is marked as in use only when three or more couples used their plans that day. A weekly count under three is withheld. No figure is ever broken down by couple, and no time of day is shown. This is the existing suppression rule applied to a finer period, not a new rule.
+- **Use by day and by week, for all couples together.** A day is marked as in use only when three or more couples used their plans that day. A weekly count under three is withheld. No figure is ever broken down by couple, and no time of day is shown. This is the existing suppression rule applied to a finer period, not a new rule. *Draft, delegated, D14 and D15, in place of the weekly count:* a week is a yes or no mark, never a count, and use is counted only from three couples on a day and five started plans. The marks are built and tested but shown to no venue: `USE_MARKS_SHOWN` is false in the App's policy module until founder question F10 is answered.
 
 Last-active times, per-couple activity and rankings stay on the "never" list.
 
@@ -142,6 +143,17 @@ What is hard to undo is not the tables. It is the authority: once venues issue f
 
 No venue console route may be reachable in production until: tenant-isolation, payload-allowlist, role and last-owner tests pass; the scripted rehearsal passes on isolated databases; the superseding decision is confirmed (done, 2 December 2026); and production migration, flags, real email and live billing are each separately authorised. This ADR authorises none of them.
 
+*Draft, delegated, still open (3 December 2026).* No real venue may see the console until, in addition:
+
+- migration 0048 has reached `main` as a migration-only candidate under the App's `DEPLOY.md` section 4, and the founder has applied it to production and read it back (F17);
+- the founder confirms that his decision of 2 December 2026, 80 plans a year with more at a reduced rate, supersedes the commercial terms record D-020, and the amending record of the terms and `src/lib/venue-edition.ts` exists (F21);
+- WP-HQ, HQ's signed caller of `venue-directory` with its screen and golden-vector test, is built, and the founder has provisioned `VENUE_DIRECTORY_SECRET` and `VENUE_DIRECTORY_KEY_EPOCH` in both deployments (F26);
+- the founder has set `VENUE_STAFF_EMAIL_ENABLED` after checking Resend's click tracking for the sending domain (F22);
+- the founder has confirmed that Clerk's sign-up configuration admits invited venue staff (F24);
+- the founder-gated signed-in walk on a hosted test environment with invented data has passed (F25).
+
+These are the release order of the App's `docs/projects/venue-console/BUILD-PLAN.md`. None of them is authorised by this record.
+
 ## Founder questions this ADR depends on
 
 1. Approve Option 1? **Answered 2 December 2026: approved.**
@@ -153,3 +165,25 @@ No venue console route may be reachable in production until: tenant-isolation, p
 7. When does a venue's year of 80 plans start: the day it joined, or the calendar year? The design assumes the day it joined.
 8. Does a plan withdrawn before the couple starts go back into the 80? The design assumes it does, and that a started plan always counts.
 9. What does the console do at the 81st plan when no extra plans have been bought? Recommended: giving pauses with a plain message and a way to ask for more, and nothing already given is affected.
+
+The recommendation and the delegated default running now for questions 2 to 9 are in the App register `docs/projects/venue-console/decisions.md`. The HQ decision record's questions 2, 3 and 8 (seats, billing and the shared timeline) are not in this list and are open there.
+
+*Draft, delegated, still open (3 December 2026).* The build design raised these questions. Each runs on the delegated default named, and none is answered.
+
+- **F10.** May real venues ever see use marks (days or weeks when three or more of their couples used Signal)? Recommended: not at launch, and only after a couple-facing notice and a way to opt out exist and have been reviewed. Running now: shown to no venue (D14).
+- **F11.** Whom does the couple's email appear to come from? (HQ question 5.) Recommended: Signal Studio, from a Signal-owned address, with the venue named in the subject and the opening line. A venue name as the sender, from a Signal domain, reads as impersonation to mail filters and to couples. Either answer needs a pinned edit to the App's `src/server/email.ts`. Running now: the App's one sender (D22), and couple email is held anyway (D34).
+- **F12.** Retired. Codes never reach analytics or any URL but the redeem link, so this is built, not asked (D37).
+- **F13.** How long is a plan's label kept? Recommended: for as long as the venue is a customer, removed with the venue, with the Give form asking for a first-name-style label. Running now: kept with the plan.
+- **F14.** May HQ end a started plan from the App? Recommended: no, a started plan belongs to the couple. Running now: not built.
+- **F15.** For a venue that has a console, does HQ still give plans through the signed issuance route? Recommended: no. Once a venue has a console, HQ gives that venue's plans only through it, so the venue's list, its allowance and HQ's counts agree. Running now: both routes work, and HQ's issuance counts exclude console plans.
+- **F16.** May the client JavaScript ceiling be raised for the console? Recommended: no raise up front. Plain forms are the default, and a raise follows only a measured need on CI. Running now: the current ceiling.
+- **F17.** When may 0048 reach `main`, and who applies it to production? Recommended: only as part of the release gate, under the App's `DEPLOY.md` section 4: a migration-only candidate reviewed at its exact SHA, production authority recorded, a fresh verified backup, the founder applying it, then received on `main` and read back. Running now: off `main`, and applied only to local isolated databases.
+- **F18.** On what lawful basis may Signal write to a couple at an address a venue typed, carrying a bearer link and code? Recommended: decide it before any couple is written to, together with the open items in the role map `docs/execution/venue-edition-and-films/evidence/E03.01-gdpr-role-map.md`. Until then, venues hand codes over themselves. Running now: couple email is built and held, and every email action answers that email is unavailable (D34).
+- **F19.** When a couple starts and then erases their account before the venue's console next loads, what may the venue see: (a) started with no start day and no "started" entry, which tells the venue the couple's grant was erased, or (b) an ordinary start on the day the console first saw it? Recommended: (b). The cost is that the shown day can be later than the real start. Running now: (b) (D35).
+- **F20.** What do venues read about their standing (pilot, payment due, cancelled), about more plans, and in the give result? Recommended: neutral words that promise nothing, with no payment process, reply, price, rate or sender line, and "You asked on <day>." for more plans. Running now: the App's delegated sentences, held to its copy bans.
+- **F21.** The founder decided "80 plans a year, more can be bought at a reduced rate" in chat on 2 December 2026, and that decision is not in question. Studio's commercial terms record (D-020: every booked couple, unlimited, notify and never block) still says otherwise. Does the founder confirm that his 80 a year supersedes D-020, and will he own the amending record (the terms and `src/lib/venue-edition.ts`)? Recommended: confirm it, and record the amendment before any real venue sees the console; a release precondition. Running now: 80 shown and enforced on isolated test data only (D33).
+- **F22.** May staff invitation email be switched on, by setting `VENUE_STAFF_EMAIL_ENABLED=true` in a deployment, after checking that Resend's click tracking is off for the sending domain? Recommended: check click tracking first, because it would rewrite invitation links, and later redeem links, into tracking URLs; then set the switch on a hosted test environment before production. Running now: unset everywhere (D49).
+- **F23.** The App's daily entitlement sweep copies every comp grant, a started console plan's included, into the shared entitlements database with `sourceRef` `comp:<CODE>`, and HQ's entitlements screen shows it. May a spent venue code stay there? Recommended: replace the code in `sourceRef` with a reference that is not a bearer value, in a follow-up outside the console, and decide what HQ's screen shows. Running now: unchanged, except that the sweep's failure line logs only the error's name (D51).
+- **F24.** Does Clerk's sign-up configuration admit invited venue staff? The App records that sign-up is Restricted, and no code creates Clerk invitations or allowlist entries. Recommended: confirm it in the Clerk dashboard before any real owner is invited; a release precondition. Running now: not verified.
+- **F25.** May a signed-in walk of the console run on a hosted test environment with invented data (Clerk test keys and a hosted database), before release? Recommended: yes, once per release candidate, covering invitation sign-up and acceptance, a signed-out redeem and one with a lapsed session with every hop checked for the code, every action's redirect, and the double-press and lost-answer walks; a release precondition. Running now: not run; the seams are proved by pinned tests (D54).
+- **F26.** Will the founder provision `VENUE_DIRECTORY_SECRET` and `VENUE_DIRECTORY_KEY_EPOCH` in both deployments once WP-HQ is built? Recommended: yes, after WP-HQ's golden-vector test passes; a release precondition. Running now: not provisioned, and the directory route answers 503 while `VENUE_DIRECTORY_ENABLED` is unset (D53).
