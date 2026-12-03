@@ -195,17 +195,47 @@ requireText(
 requireText(
   "contracts/commercial-terms.v2.json",
   '"activationAllowance": "unlimited"',
-  "D-020: every booked couple, with no number in the commercial terms",
+  "v2 is the contract in force until v3 is ratified (D-033); January's allowance is governed by v2",
+);
+requireText(
+  "contracts/commercial-terms.v3.json",
+  '"activationAllowance": 80',
+  "D-033: 80 plans a year for each venue (founder, 2 and 3 December 2026)",
+);
+requireText(
+  "contracts/commercial-terms.v3.json",
+  '"activationAllowancePeriod": "year"',
+  "D-033: the allowance is annual",
 );
 requireText(
   "src/lib/commercial-terms.ts",
   "commercial-terms.v2.json",
   "the app must read the current contract version",
 );
+/* D-033. v3 records the founder's 80 plans a year with the details he has
+   not decided as unresolved keys. A contract with open items is never read:
+   the app moves to v3 only when its unresolved list is empty and the founder
+   has authorised the change. */
+{
+  const draft = JSON.parse(read("contracts/commercial-terms.v3.json"));
+  if (
+    read("src/lib/commercial-terms.ts").includes("commercial-terms.v3.json") &&
+    draft.unresolved.length > 0
+  ) {
+    failures.push(
+      `src/lib/commercial-terms.ts reads contracts/commercial-terms.v3.json while it has ${draft.unresolved.length} unresolved item(s) (a contract with open items is never read)`,
+    );
+  }
+}
 requireText(
   "content/hq/decisions/venue-edition-founding-25-2026-08-03.md",
   "status: Active",
   "the current pricing decision must be the Active one in HQ",
+);
+requireText(
+  "content/hq/decisions/venue-allowance-2026-12-03.md",
+  "status: Active",
+  "the allowance decision must be the Active record in HQ",
 );
 requireText(
   "content/hq/decisions/venue-edition-fixed-price-2026-07-11.md",
