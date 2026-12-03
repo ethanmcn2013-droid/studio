@@ -27,3 +27,5 @@ Day-330 prompt copy hasn't been written yet — risk that the auto-drop feels ab
 ## Notes
 
 Cycle 8.0 decisions lock (naming, eyebrow-only co-brand, unlimited allocation, per-couple CLI codes, 5 canonical redemption error strings) captured here for HQ; duration was amended to an 18-month auto-drop on 2026-07-01. Full spec at docs/VENUE_EDITIONS_PLAN.md. Soft launch (Cycle 8.5) gated on Clerk webhook secret rotation + in-browser walk before Sinéad gets the 10-code CSV.
+
+*Amended in part on 3 December 2026: the "unlimited allocation" above is decided as 80 plans a year per venue, and a venue can buy more (`venue-allowance-2026-12-03`, VEF-2026 D-036). It is not yet in force: `contracts/commercial-terms.v2.json` still governs and no real venue is limited.*
