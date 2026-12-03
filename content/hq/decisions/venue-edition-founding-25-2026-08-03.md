@@ -66,6 +66,10 @@ held back as a refusal for later.
 
 ### Entitlement
 
+> *Amended on 3 December 2026 by `venue-allowance-2026-12-03` (VEF-2026 D-033):
+> each venue gets 80 plans a year and can buy more. The paragraphs below are
+> kept as the record of D-020.*
+
 A venue with a current paid licence can open a workspace for any couple with a
 signed booking. **No number appears in the commercial terms.** No seat count, no
 per-couple arithmetic, nothing for a coordinator to track.

@@ -28,6 +28,9 @@ questions would put four settled matters back in front of the founder.
 | D-005 | proposed, founder decision required | **D-020** — every booked couple, unlimited, no number in the commercial terms |
 | D-006 | proposed, founder decision required | **D-015 Q4** — the Signal Studio Account *is* the Venue Portal. One surface, two names |
 
+Superseded in part since this index was written: D-020's allowance, by D-033
+(3 December 2026).
+
 ### By domain, as E01.08 requires
 
 | Domain | Ratified entries | Count |
@@ -1215,3 +1218,84 @@ question Claude can answer and evidence.
 
 **What this does not relax.** No task reaches Done without explicit founder
 approval. This authorises publication, not sign-off.
+
+---
+
+## D-033 — The venue allowance is 80 plans a year, and it replaces "every booked couple, unlimited" (F21)
+
+- **ID note:** `next-id D` returns D-032, but D-032 is already cited for Option C venue identity (`src/lib/venue-copy.ts`, `evidence/E12.04-venues-page-rebuild-audit.md`) and has no entry here. Taking it would make those references ambiguous, so this entry takes D-033 and D-032 stays unallocated until its own record is found or written (I-011: gaps are legal, duplicates are not).
+- **Date:** 2026-12-03 · **Status:** approved · **Decision-maker:** Ethan McNamara
+- **Affects:** E02.12, E07.03, E07.07, E07.08, E07.09, E08.02, E12.08, E15.16, R-016, R-021, the venue console (ADR-009 D33, F21)
+- **Supersedes in part:** D-020 · **Leaves open:** D-026 R2
+
+**Decision.** Each venue gets 80 plans a year. A venue can buy more.
+
+Ethan, 2 December 2026, asked whether it is 80 and over what period:
+*"Yes, it is 80. Annually, and 80 annually, and they'll have the ability to
+purchase more at a discounted rate."*
+
+Ethan, 3 December 2026, asked "Does your 80 plans a year replace Studio's
+'every booked couple, unlimited' terms?": *"Yes, 80 replaces it."*
+
+**What this supersedes in D-020.**
+
+1. The decision that a venue may create a workspace for any couple with a
+   signed booking, and that no numeric entitlement appears in the commercial
+   terms. The terms now carry a number: 80 plans a year.
+2. The sentence to a venue ("Every couple who books their wedding with you
+   gets a workspace ... No seat count, no per-couple maths, nothing for your
+   coordinator to track."). It is not used again. Its replacement waits on
+   how extra plans are described.
+3. Correction 1 as an entitlement rule. Unlimited issuance is no longer
+   promised, so "fair use notifies, never blocks" no longer describes the
+   entitlement. What happens at the 81st plan is open (below).
+4. "Blocked on code" (R-016). Moot once the 80 is in force.
+
+**What survives, unchanged.** The question he answered named the "every
+booked couple, unlimited" terms and nothing else.
+
+- Correction 2, the survival sentence: a redeemed workspace keeps its full
+  term and Keepsake whatever happens to the licence. Only new issuance stops.
+- Correction 3, the release rule.
+- The rejection of the fifth correction: no volume screen on the founding
+  rate. Extra plans mean volume above 80 changes what a venue pays; that does
+  not reopen the screen.
+- Correction 4 is not superseded, but its stated purpose ("this sets your
+  issuance ceiling") belonged to the fair-use ceiling, so whether the count is
+  still collected is open.
+- The per-wedding arithmetic and every price, VAT and Founding 25 term. This
+  entry changes no price.
+
+**What this does not decide.** Each runs on the delegated default named, on
+isolated test data only, and none is presented as answered.
+
+| Open | Delegated default |
+|---|---|
+| When a venue's year starts | The day it joined, renewing on its anniversary (App D1) |
+| Whether a plan withdrawn before it starts goes back into the 80 | Yes (App D2) |
+| What happens at the 81st plan when none have been bought | Giving pauses: refused with the reason, the number left and a way to ask; HQ raises the number; nothing given changes (App D3) |
+| The price of extra plans, and whether they expire with the year | No price anywhere. Asking records a request; HQ raises the number |
+| Whether the 80 covers Founding 25, standard and pilot venues alike | Studio unchanged (v2); the console applies 80 to every console venue on test data |
+| Whether the wedding count is still collected, and the fair-use ceiling (D-026 R2) | Studio unchanged (v2) |
+| Whether HQ's signed issuance route closes for a venue with a console (F15) | Both routes work; HQ's counts exclude console plans |
+| From when the 80 applies | v2 stays in force; no real venue is limited |
+| Whether he owns this record or its drafting was delegated (F21, second half) | Drafted under delegation, for his review before merge |
+
+**Where it is recorded.** HQ `content/hq/decisions/venue-allowance-2026-12-03.md`.
+`contracts/commercial-terms.v3.json`, a draft that is not in force: v2 stays
+the contract the app reads. `src/lib/venue-edition.ts`
+`VENUE_EDITION_PLANS_PER_YEAR`.
+
+**In force when.** v3 replaces v2 only when its unresolved list is empty, the
+founder has answered or accepted each default above, Studio's issuance counts
+against the year, the App's contract copy and fixture hash move in the same
+pair, and the founder authorises the release. Until then no real venue is
+limited, and the January release candidate is unchanged.
+
+**Downstream, recorded so it is not missed.** R-016 becomes moot when v3 is
+in force. R-021's exposure changes once extra plans are priced. E07.07
+resolves to a number. Copy rules P5 and P6 (`evidence/copy/prohibited-claims.v1.json`,
+E09.10) are inverted for the number and kept for vocabulary: plans, never
+codes, seats or allotment. `scripts/check-venue-edition-contract.mjs` pins an
+outreach sentence that says "every couple you book" six times. Every one of
+these waits on the open items above.
