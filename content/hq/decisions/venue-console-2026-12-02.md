@@ -68,16 +68,18 @@ needs its own record, and none is changed by this one.
 |---|---|---|
 | Price | €125 a month, billed monthly. Couples free. No VAT charged, because Signal Studio is not registered for VAT. | €1,500 a year including VAT, Founding 25 at €1,000 (`venue-edition-founding-25-2026-08-03`, `contracts/commercial-terms.v2.json`, `src/lib/venue-edition.ts`, the payment guide). The home page already reads "€125 a month". |
 | Launch | Live for real venues on 1 March 2027, everything except the phone apps. Built by 31 January, rehearsed on test data through February. No venue is contacted before 1 March. | 21 January 2027 (`january-2027-launch`, the programme, the commercial terms). |
-| Allowance | 80 plans a year for each venue. A venue can buy more at a reduced rate. Said later the same day, when asked whether it is 80 and over what period. Confirmed on 3 December 2026 to replace D-020: "Yes, 80 replaces it." | The terms say every booked couple, with no number (D-020). The home page says "up to 80 couples included". Amending record: VEF D-033 and `venue-allowance-2026-12-03`, drafted on `feat/venue-allowance-terms` for his review, not in force. |
+| Allowance | 80 plans a year for each venue. A venue can buy more at a reduced rate. Said later the same day, when asked whether it is 80 and over what period. Confirmed on 3 December 2026 to replace D-020's "every booked couple, unlimited": "Yes, 80 replaces it." Whether it replaces all of D-020 is open (FQ2 in VEF D-036). | The terms say every booked couple, with no number (D-020). The home page says "up to 80 couples included". Amending record: VEF D-036 and `venue-allowance-2026-12-03`, drafted on `feat/venue-allowance-terms` (draft Studio PR 302, not merged) for his review, not in force. |
 
 Until the price is recorded, the console shows no price, including for extra
 plans. The allowance is different: the founder asked for it on screen ("they
 need to know that they have 80 ... and they've used 20 of them ... and they
 have so many left"), so the console design shows 80 a year, how many are
-given and how many are left. The commercial terms and `src/lib/venue-edition.ts`
-now record 80 a year in a draft contract v3 that is not in force; v2, which
-says unlimited, is what Studio reads. The amending record must be in force
-before any venue sees this.
+given and how many are left. An amending record (VEF D-036,
+`venue-allowance-2026-12-03`, a draft contract v3 and a constant in
+`src/lib/venue-edition.ts`) is drafted on Studio branch
+`feat/venue-allowance-terms` (draft PR 302, not merged) and is not in force.
+On main, v2, which says unlimited, is what Studio reads. The amending record
+must be in force before any venue sees this.
 
 ## Design direction
 
@@ -187,21 +189,21 @@ answered.
   neutral words that promise nothing, with no payment process, reply,
   price, rate or sender line. Running now: the App's delegated sentences,
   held to its copy bans.
-- **F21.** The founder decided "80 plans a year, more can be bought at a
-  reduced rate" in chat on 2 December 2026, and that decision is not in
-  question. The commercial terms record (D-020: every booked couple,
-  unlimited, notify and never block) still says otherwise. Does the founder
-  confirm that his 80 a year supersedes D-020, and will he own the amending
-  record (the terms and `src/lib/venue-edition.ts`)? **First half answered
-  on 3 December 2026:** asked "Does your 80 plans a year replace Studio's
-  'every booked couple, unlimited' terms?", he answered "Yes, 80 replaces
-  it." Still open: whether he owns the amending record or its drafting was
-  delegated. Recommended: delegate the drafting, and read VEF D-033 and
-  `venue-allowance-2026-12-03` before the Studio draft pull request on
-  `feat/venue-allowance-terms` leaves draft; the record in force stays a
-  release precondition. Running now: drafted under delegation, for his
-  review before merge; 80 shown and enforced on isolated test data only
-  (D33).
+- **F21.** The founder decided on 2 December 2026, in chat, that each venue
+  gets 80 plans a year and can buy more at a discounted rate, and that
+  decision is not in question. The commercial terms record (D-020: every
+  booked couple, unlimited, notify and never block) still says otherwise.
+  Does the founder confirm that his 80 a year supersedes D-020, and will he
+  own the amending record (the terms and `src/lib/venue-edition.ts`)?
+  **First half answered on 3 December 2026:** asked "Does your 80 plans a
+  year replace Studio's 'every booked couple, unlimited' terms?", he
+  answered "Yes, 80 replaces it." Still open: whether he owns the amending
+  record or its drafting was delegated. Recommended: delegate the drafting,
+  and read VEF D-036 and `venue-allowance-2026-12-03` before the Studio
+  draft pull request on `feat/venue-allowance-terms` (PR 302) leaves draft;
+  the record in force stays a release precondition. Running now: drafted
+  under delegation, for his review before merge; 80 shown and enforced on
+  isolated test data only (D33).
 - **F22.** May staff invitation email be switched on, by setting
   `VENUE_STAFF_EMAIL_ENABLED=true` in a deployment, after checking that
   Resend's click tracking is off for the sending domain? Recommended: check
