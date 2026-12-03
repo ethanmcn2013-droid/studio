@@ -79,24 +79,28 @@ given and how many are left. An amending record (VEF D-036,
 `src/lib/venue-edition.ts`) is drafted on Studio branch
 `feat/venue-allowance-terms` (draft PR 302, not merged) and is not in force.
 On main, v2, which says unlimited, is what Studio reads. The amending record
-must be in force before any venue sees this.
+must be reviewed and merged by the founder, and in force, before any venue
+sees this (F21).
 
 ## Design direction
 
 On 2 December 2026 the founder picked a hybrid of two of the three directions
 shown: Register (every plan on one ruled sheet) and Compliments (giving a plan
 as handing over a card with the venue's name on it). The third, Season, was
-not chosen. The lock, with the founder's words, is in the App repository at
+not chosen. The pick, with the founder's words, is in the App repository at
 `docs/design/labs/venue-console-2026-12/lock.md` on the branch
-`design/venue-console-directions`.
+`design/venue-console-directions`. Later on 2 December he found the first
+build underwhelming, and until 3 December that file said the look was
+reopened; the pick itself stood.
 
-On 3 December 2026 the founder locked the look to Ink: "Also, we are going to
-go with ink, the recommendation. So let's make sure that's locked in, and any
-more kind of work gets done to that one. That's my chosen one." Ink makes the
-venue console dark throughout; the rest of the App stays light. Every further
-piece of console work is on Ink. Recorded in the App at
-`docs/design/labs/venue-console-2026-12/lock.md` (quote 14), commit c44f4918
-on `design/venue-console-directions`.
+The look is now locked. On 3 December 2026 the founder picked Ink, in his
+words: "Also, we are going to go with ink, the recommendation. So let's make
+sure that's locked in, and any more kind of work gets done to that one.
+That's my chosen one." The venue console is dark throughout; the rest of the
+App stays light. Every further piece of console work is on Ink. Recorded in
+the App design lab's `docs/design/labs/venue-console-2026-12/lock.md`
+(quote 14) by commit c44f4918 on `design/venue-console-directions`, which
+also switched the lab's measured gate to Ink's lock.
 
 The founder asked for four things the first directions did not have. Each is
 drawn inside the visibility boundary above, not beyond it.
@@ -123,7 +127,8 @@ drawn inside the visibility boundary above, not beyond it.
    Still open: when a venue's year starts (the design assumes the day it
    joined); whether a plan withdrawn before the couple starts goes back into
    the 80 (the design assumes it does); the price of extra plans; and what
-   the console does at the 81st when none have been bought.
+   the console does at the 81st when none have been bought. These are also
+   founder questions FQ3 to FQ6 on Studio draft PR 302.
 2. How many staff seats a venue gets.
 3. Card subscription or monthly invoice, any free first month, and what
    becomes of Founding 25.
@@ -193,17 +198,19 @@ answered.
   gets 80 plans a year and can buy more at a discounted rate, and that
   decision is not in question. The commercial terms record (D-020: every
   booked couple, unlimited, notify and never block) still says otherwise.
-  Does the founder confirm that his 80 a year supersedes D-020, and will he
-  own the amending record (the terms and `src/lib/venue-edition.ts`)?
-  **First half answered on 3 December 2026:** asked "Does your 80 plans a
-  year replace Studio's 'every booked couple, unlimited' terms?", he
-  answered "Yes, 80 replaces it." Still open: whether he owns the amending
-  record or its drafting was delegated. Recommended: delegate the drafting,
-  and read VEF D-036 and `venue-allowance-2026-12-03` before the Studio
-  draft pull request on `feat/venue-allowance-terms` (PR 302) leaves draft;
-  the record in force stays a release precondition. Running now: drafted
-  under delegation, for his review before merge; 80 shown and enforced on
-  isolated test data only (D33).
+  Does the founder confirm that his 80 a year supersedes D-020?
+  **Answered on 3 December 2026, in chat:** asked "Does your 80 plans a year
+  replace Studio's 'every booked couple, unlimited' terms?", he answered
+  "Yes, 80 replaces it." What remains is a release gate, not this question:
+  the amending record of the commercial terms (VEF D-036,
+  `venue-allowance-2026-12-03`, the draft contract v3 and
+  `src/lib/venue-edition.ts`), drafted in Studio draft PR 302 on
+  `feat/venue-allowance-terms`, reviewed and merged by the founder. The
+  details he has not decided stay open as that pull request's founder
+  questions FQ1 to FQ11, among them who owns the drafting, whether the 80
+  replaces all of D-020, when a venue's year starts, whether a withdrawn
+  plan returns to the 80, the 81st plan, and the price of extra plans.
+  Running now: 80 shown and enforced on isolated test data only (D33).
 - **F22.** May staff invitation email be switched on, by setting
   `VENUE_STAFF_EMAIL_ENABLED=true` in a deployment, after checking that
   Resend's click tracking is off for the sending domain? Recommended: check
