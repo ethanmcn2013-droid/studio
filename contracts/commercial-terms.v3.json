@@ -113,6 +113,7 @@
     }
   },
   "unresolved": [
+    "venue_allowance_supersession_scope",
     "venue_allowance_year_start",
     "venue_allowance_withdrawn_plan_return",
     "venue_allowance_limit_behaviour",
@@ -124,6 +125,6 @@
     "venue_allowance_effective_from"
   ],
   "resolvedSinceV2": {
-    "venue_activation_allowance": "Amended by D-033: 80 plans a year for each venue, and a venue can buy more at a discounted rate (founder, 2 and 3 December 2026). Replaces D-020's every booked couple, unlimited."
+    "venue_activation_allowance": "Amended by D-036: 80 plans a year for each venue, and a venue can buy more at a discounted rate (founder, 2 and 3 December 2026). Replaces D-020's every booked couple, unlimited."
   }
 }

@@ -195,24 +195,24 @@ requireText(
 requireText(
   "contracts/commercial-terms.v2.json",
   '"activationAllowance": "unlimited"',
-  "v2 is the contract in force until v3 is ratified (D-033); January's allowance is governed by v2",
+  "v2 is the contract in force until v3 is ratified (D-036); January's allowance is governed by v2",
 );
 requireText(
   "contracts/commercial-terms.v3.json",
   '"activationAllowance": 80',
-  "D-033: 80 plans a year for each venue (founder, 2 and 3 December 2026)",
+  "D-036: 80 plans a year for each venue (founder, 2 and 3 December 2026)",
 );
 requireText(
   "contracts/commercial-terms.v3.json",
   '"activationAllowancePeriod": "year"',
-  "D-033: the allowance is annual",
+  "D-036: the allowance is annual",
 );
 requireText(
   "src/lib/commercial-terms.ts",
   "commercial-terms.v2.json",
   "the app must read the current contract version",
 );
-/* D-033. v3 records the founder's 80 plans a year with the details he has
+/* D-036. v3 records the founder's 80 plans a year with the details he has
    not decided as unresolved keys. A contract with open items is never read:
    the app moves to v3 only when its unresolved list is empty and the founder
    has authorised the change. */

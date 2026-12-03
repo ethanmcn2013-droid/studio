@@ -115,7 +115,7 @@ test("refuses permanence wording anywhere in the contract", () => {
 });
 
 /**
- * v2, the contract in force until v3 is ratified (D-033), states the
+ * v2, the contract in force until v3 is ratified (D-036), states the
  * entitlement as unlimited (D-020). The 80 plans a year lives in the draft v3,
  * pinned below, which the app does not read.
  */
@@ -156,7 +156,7 @@ test("carries the couple access grace rule, not just the floor", () => {
   );
 });
 
-/* ── Draft v3: the founder's 80 plans a year (D-033), not in force ─────────
+/* ── Draft v3: the founder's 80 plans a year (D-036), not in force ─────────
  *
  * On 2 December 2026 the founder decided 80 plans a year for each venue, with
  * more bought at a discounted rate. On 3 December 2026 he confirmed that it
@@ -165,8 +165,8 @@ test("carries the couple access grace rule, not just the floor", () => {
  * reading v2 until every one is answered and the founder authorises the move.
  * ----------------------------------------------------------------------- */
 
-/** The fields D-033 changes. Everything else in v3 must equal v2. */
-const D033_TOP_LEVEL_FIELDS = [
+/** The fields D-036 changes. Everything else in v3 must equal v2. */
+const D036_TOP_LEVEL_FIELDS = [
   "version",
   "accepts",
   "supersedes",
@@ -176,7 +176,7 @@ const D033_TOP_LEVEL_FIELDS = [
   "resolvedSinceV1",
   "resolvedSinceV2",
 ] as const;
-const D033_VENUE_FIELDS = [
+const D036_VENUE_FIELDS = [
   "activationAllowance",
   "activationAllowancePeriod",
   "activationAllowanceBasis",
@@ -186,16 +186,16 @@ const D033_VENUE_FIELDS = [
   "status",
 ] as const;
 
-function withoutD033Fields(contract: object): Record<string, unknown> {
+function withoutD036Fields(contract: object): Record<string, unknown> {
   const copy = JSON.parse(JSON.stringify(contract)) as Record<string, unknown> & {
     plans: { venue: Record<string, unknown> };
   };
-  for (const field of D033_TOP_LEVEL_FIELDS) delete copy[field];
-  for (const field of D033_VENUE_FIELDS) delete copy.plans.venue[field];
+  for (const field of D036_TOP_LEVEL_FIELDS) delete copy[field];
+  for (const field of D036_VENUE_FIELDS) delete copy.plans.venue[field];
   return copy;
 }
 
-/** D-033: the decided values, and nothing he did not say. */
+/** D-036: the decided values, and nothing he did not say. */
 test("v3 records 80 plans a year, and no price for extra plans", () => {
   const venue = commercialTermsV3.plans.venue;
   assert.equal(commercialTermsV3.version, 3);
@@ -215,25 +215,29 @@ test("v3 records 80 plans a year, and no price for extra plans", () => {
     null,
     "what replaces notify-never-block at the limit is open",
   );
+  /* Carried forward on the delegated reading that the 80 replaces the
+     allowance only. Whether it replaces all of D-020 is open (FQ2), so
+     `venue_allowance_supersession_scope` stays in `unresolved`. */
   assert.equal(venue.redeemedWorkspaceSurvivesLicenceEnd, true);
   assert.equal(venue.releasedWorkspaceBrandingRemovalHours, 24);
 });
 
 /**
- * Pins every price, the VAT statement, Founding 25 and the couple term: D-033
+ * Pins every price, the VAT statement, Founding 25 and the couple term: D-036
  * changes none of them. It is also the tripwire for merging the January
  * release branch into main, whose v2 differs; v3 is then regenerated from the
  * merged v2.
  */
-test("v3 equals v2 apart from the fields D-033 names", () => {
+test("v3 equals v2 apart from the fields D-036 names", () => {
   assert.deepEqual(
-    withoutD033Fields(commercialTermsV3),
-    withoutD033Fields(commercialTermsV2),
+    withoutD036Fields(commercialTermsV3),
+    withoutD036Fields(commercialTermsV2),
   );
 });
 
 test("v3 lists every detail the founder has not decided", () => {
   assert.deepEqual(commercialTermsV3.unresolved, [
+    "venue_allowance_supersession_scope",
     "venue_allowance_year_start",
     "venue_allowance_withdrawn_plan_return",
     "venue_allowance_limit_behaviour",
