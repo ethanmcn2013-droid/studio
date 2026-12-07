@@ -356,7 +356,11 @@ export function GiftTimeline() {
             <p className="d-small tl-cap" id="timeline-cap">
               The same page, opened on a phone.
             </p>
-            <div className="tl-device" role="img" aria-labelledby="timeline-cap">
+            <div
+              className="tl-device"
+              role="img"
+              aria-label="The same page on a phone: Mara & Finn's dates in order, down to the wedding day. Next is Evening music chosen, in 4 days, and the RSVP deadline is marked for you."
+            >
               <div className="tl-fit tl-fit-phone">
                 <div className="tl-host tl-host-phone" aria-hidden="true" inert />
               </div>
