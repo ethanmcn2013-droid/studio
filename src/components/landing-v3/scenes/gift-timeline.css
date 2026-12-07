@@ -1,0 +1,51 @@
+/*
+ * A gift from the venue: the funding request deck's slide 3, on the weddings page.
+ * Positions are the slide's own, on its 1440 x 900 canvas. Hand-placed, not from the canvas port.
+ */
+
+.ss #timeline { position: relative; }
+.ss #timeline .tl-head { white-space: nowrap; }
+.ss #timeline .tl-zone { top: 183px; height: auto; }
+.ss #timeline .tl-price { grid-column: 1 / span 4; width: 404px; border-top: 0; }
+.ss #timeline .tl-row { grid-template-columns: 1fr auto; column-gap: 16px; }
+.ss #timeline .tl-row-fig { display: block; padding: 13px 0 20px; border-top: 1px solid var(--dk-rule2); }
+.ss #timeline .tl-k { color: var(--dk-fg2); }
+.ss #timeline .tl-figline { display: flex; align-items: last baseline; column-gap: 12px; margin-top: 10px; }
+.ss #timeline .tl-unit { flex: none; color: var(--dk-fg); }
+
+.ss #timeline .tl-frame { position: absolute; left: 842px; top: 183px; z-index: 2; overflow: hidden; border: 1px solid var(--dk-rule); border-radius: 12px; background: var(--dk-bg); }
+.ss #timeline .tl-bar { display: flex; align-items: stretch; height: 36px; background: var(--dk-fill); border-bottom: 1px solid var(--dk-rule); }
+.ss #timeline .tl-tag { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--dk-rule); font-size: 15px; line-height: 22px; color: var(--dk-fg); white-space: nowrap; }
+.ss #timeline .tl-url { display: flex; align-items: center; padding: 0 14px; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.ss #timeline .tl-view { width: 1036.8px; height: 583.2px; overflow: hidden; }
+.ss #timeline .tl-fit-page { zoom: 0.72; }
+.ss #timeline .tl-device { position: absolute; left: 521px; top: 231px; width: 276px; z-index: 1; }
+.ss #timeline .tl-fit-phone { zoom: calc(276 / var(--tl-pw, 418)); }
+.ss #timeline .tl-cap { position: absolute; left: 521px; top: 183px; width: 300px; z-index: 1; }
+.ss #timeline .tl-host { min-height: 1px; }
+
+/* Station 0: the page alone, centred; the phone, its caption and the prices wait under it. */
+.ss #timeline[data-at="0"] .tl-frame { left: 201px; }
+.ss #timeline[data-at="0"] :is(.tl-device, .tl-cap, .tl-row) { opacity: 0; }
+
+/* Phones: the deck's stack. Prices first, then the page at the column's width, then the phone. */
+@media (max-width: 760px) {
+  .ss #timeline .tl-head { white-space: normal; }
+  .ss #timeline .tl-zone { order: 1; margin-top: 24px; }
+  .ss #timeline :is(.tl-frame, .tl-cap, .tl-device) { order: 2; }
+  .ss #timeline .d-foot { order: 3; }
+  .ss #timeline .tl-frame { position: static; margin-top: 40px; }
+  .ss #timeline .tl-view { width: auto; height: auto; aspect-ratio: 16 / 9; }
+  .ss #timeline .tl-fit-page { zoom: var(--tl-sz, 0.2486); }
+  .ss #timeline .tl-bar { height: 32px; }
+  .ss #timeline .tl-tag { padding: 0 10px; font-size: 13px; line-height: 18px; }
+  .ss #timeline .tl-url { padding: 0 10px; }
+  .ss #timeline .tl-cap { position: static; width: auto; margin-top: 32px; }
+  .ss #timeline .tl-device { position: static; align-self: center; width: min(100%, 390px); aspect-ratio: 418 / 868; margin-top: 12px; }
+  .ss #timeline .tl-fit-phone { zoom: var(--tl-fz, 0.8565); }
+  .ss #timeline .tl-price { width: auto; }
+  .ss #timeline .tl-row-fig { padding: 10px 0 14px; }
+  .ss #timeline .tl-figline { margin-top: 6px; }
+  .ss #timeline[data-at="0"] .tl-frame { left: auto; }
+  .ss #timeline[data-at="0"] :is(.tl-device, .tl-cap, .tl-row) { opacity: 1; }
+}

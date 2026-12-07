@@ -26,7 +26,7 @@ const SWEEP = [
   { width: 2560, height: 1440 },
 ] as const;
 
-const SECTIONS = ["venues", "pricing", "waitlist"] as const;
+const SECTIONS = ["venues", "timeline", "pricing", "waitlist"] as const;
 
 function collectPageErrors(page: Page): string[] {
   const errors: string[] = [];

@@ -136,14 +136,15 @@ describe("public story proof contract", () => {
   it("keeps the landing story to hero, product proof, wedge and invitation", () => {
     // Landing v3, weddings (2026-12): the route renders one LandingPage, and the
     // landing-v3 component holds the story order: hero and working sample, the
-    // venue wedge, then the plans and the invitation. The deck scenes join this
-    // list as they land.
+    // venue wedge and the deck scenes (hand-placed elements, each in its own
+    // file), then the plans and the invitation.
     assert.doesNotMatch(home + landingV3, /RevealManifesto/);
     assert.match(home, /<LandingPage \/>/);
     const story = [
       'id="top"',
       'id="sample"',
       'id="venues"',
+      "<GiftTimeline />",
       'id="pricing"',
       'id="waitlist"',
     ];

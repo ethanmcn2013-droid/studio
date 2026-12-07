@@ -15,6 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { flushSync } from "react-dom";
 import { readSwitches, restCtx, startBeat, stationAt, type Beat, type Ctx } from "./clock";
 import "./motion.css";
+import "./deck.css";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -340,3 +341,38 @@ export function useStations<T extends HTMLElement = HTMLElement>(
 
   return { ref, stacked };
 }
+
+/**
+ * Scale a deck slide (a .dk-canvas inside this .dk-fit) to its stage: as large as fits, never past
+ * 1.2. On phones the slide flows instead (--k 1); unpinned on a wide screen it fits the width.
+ */
+export function useFit<T extends HTMLElement = HTMLElement>(w = 1440, h = 900) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const phone = window.matchMedia("(max-width: 760px)");
+    const stack = window.matchMedia(STACK_QUERY);
+    const fit = () => {
+      if (phone.matches) {
+        el.style.setProperty("--k", "1");
+        return;
+      }
+      const byWidth = el.clientWidth / w;
+      const k = stack.matches ? Math.min(1, byWidth) : Math.min(1.2, byWidth, el.clientHeight / h);
+      el.style.setProperty("--k", (k > 0 ? k : 1).toFixed(4));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    phone.addEventListener("change", fit);
+    stack.addEventListener("change", fit);
+    return () => {
+      ro.disconnect();
+      phone.removeEventListener("change", fit);
+      stack.removeEventListener("change", fit);
+    };
+  }, [w, h]);
+  return ref;
+}
+
