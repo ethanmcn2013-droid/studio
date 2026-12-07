@@ -11,14 +11,14 @@
  * next.config.ts, and commit the new file.
  *
  * The card is the home page's dark look: its floor, the ring and dot, the
- * name, and the headline with "not" in the page's indigo.
+ * name, and the headline with its full stop in the page's indigo.
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const base = process.argv[2];
 if (!base) throw new Error("Usage: render-share-card.mjs <base url of a running site>");
-const out = new URL("../../public/share/signal-studio-card-v3.png", import.meta.url);
+const out = new URL("../../public/share/signal-studio-card-v4.png", import.meta.url);
 mkdirSync(new URL("./", out), { recursive: true });
 
 const CARD = `
@@ -48,7 +48,7 @@ const CARD = `
     signal studio
   </div>
   <div>
-    <h1>Project management<br>for the 80% <em>not</em><br>in tech.</h1>
+    <h1>Project management<br>for weddings<em>.</em></h1>
   </div>
   <div class="foot">signalstudio.ie</div>
 </div>`;
@@ -68,4 +68,4 @@ const family = await page.evaluate(() => getComputedStyle(document.querySelector
 if (!/geist/i.test(family)) throw new Error(`The card is not set in Geist (got ${family}).`);
 await page.screenshot({ path: decodeURIComponent(out.pathname).replace(/^\/([A-Za-z]:)/, "$1"), clip: { x: 0, y: 0, width: 1200, height: 630 } });
 await browser.close();
-console.log("Share card written: public/share/signal-studio-card-v3.png");
+console.log("Share card written: public/share/signal-studio-card-v4.png");

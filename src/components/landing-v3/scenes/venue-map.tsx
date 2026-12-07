@@ -92,7 +92,10 @@ function makeMap(root: HTMLElement) {
     calm();
     root.classList.remove(...BEAT);
   };
-  /** Hold the beat until el is well in view (a pinned scene arrives before its middle can be seen). */
+  /**
+   * Hold the beat until el is almost wholly in view: a pinned scene arrives before its middle can be seen,
+   * and at 0.4 the draw-out from Limerick played while only the headline showed (blind review, December 2026).
+   */
   const whenSeen = (ctx: Ctx, el: HTMLElement, fn: () => void) => {
     const g = gen;
     const done = ctx.hold();
@@ -103,7 +106,7 @@ function makeMap(root: HTMLElement) {
         if (g === gen) fn();
         done();
       },
-      { threshold: 0.4 },
+      { threshold: 0.8 },
     );
     io.observe(el);
     waits.push(() => {

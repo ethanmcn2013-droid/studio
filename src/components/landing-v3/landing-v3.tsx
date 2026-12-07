@@ -16,6 +16,8 @@ import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
 import { HeroMessages } from "./scenes/hero-messages";
+// Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
+import { HeaderGround } from "./scenes/site-header";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -99,7 +101,17 @@ class LandingV3 extends React.Component<any, any> {
     if (this.root) {
       const root = this.root;
       const anims = Array.from(root.querySelectorAll('.hero .rise')).flatMap((el) => (el.getAnimations ? el.getAnimations() : []));
-      Promise.allSettled(anims.map((a) => a.finished)).then(() => root.setAttribute('data-ready', ''));
+      // and once the chosen theme has settled: a forced theme lands here and its colours ease in, one
+      // element after another down the page (a frame each under reduced motion), so wait until nothing
+      // is still easing, a second and a half at most
+      const easing = () => (typeof CSSTransition === 'function' && root.getAnimations ? root.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition) : []);
+      const settle = (n) => new Promise((r) => requestAnimationFrame(r)).then(() => {
+        const left = easing();
+        return left.length && n > 0 ? Promise.allSettled(left.map((a) => a.finished)).then(() => settle(n - 1)) : undefined;
+      });
+      Promise.allSettled(anims.map((a) => a.finished))
+        .then(() => Promise.race([settle(40), new Promise((r) => setTimeout(r, 1500))]))
+        .then(() => root.setAttribute('data-ready', ''));
     }
     const root = this.root || document.querySelector('.ss');
     if (!root) return;
@@ -285,10 +297,10 @@ class LandingV3 extends React.Component<any, any> {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     // once now, so a link straight to a section, or a reload part-way down, starts in the right state
     update();
-    // the section you are reading lights its link; one dot slides between them
+    // the section you are reading lights its link; one pill glides between them
     const links = Array.prototype.slice.call(root.querySelectorAll('.nav-links a[href^="#"]'));
     const all = links.concat(Array.prototype.slice.call(root.querySelectorAll('.nav-menu a[href^="#"]')));
-    const dot = root.querySelector('.nav-dot');
+    const dot = root.querySelector('.nav-pill');
     const place = (id) => {
       all.forEach((a) => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
       const a = links.find((l) => l.getAttribute('href') === '#' + id);
@@ -296,7 +308,8 @@ class LandingV3 extends React.Component<any, any> {
       if (!a) { dot.style.opacity = '0'; return; }
       const box = a.parentElement.getBoundingClientRect(), r = a.getBoundingClientRect();
       dot.style.opacity = '1';
-      dot.style.transform = `translateX(${(r.left - box.left + r.width / 2 - 3).toFixed(1)}px)`;
+      dot.style.width = `${r.width.toFixed(1)}px`;
+      dot.style.transform = `translateX(${(r.left - box.left).toFixed(1)}px)`;
     };
     this.placeNav = place;
     this.onResize = () => { if (this.navSec) place(this.navSec); update(); };
@@ -309,13 +322,7 @@ class LandingV3 extends React.Component<any, any> {
     }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     secs.forEach((s) => io.observe(s));
     (this.ios = this.ios || []).push(io);
-    // over the dark venue band, and the dark Organisations card, the phone's sticky button turns light
-    const darks = Array.from(root.querySelectorAll('.band, .plan-feature'));
-    if (darks.length) {
-      const under = new Set();
-      const bio = new IntersectionObserver((en) => { en.forEach((e) => { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); }); if (under.size) root.setAttribute('data-overband', ''); else root.removeAttribute('data-overband'); }, { rootMargin: '-88% 0px 0px 0px', threshold: 0 });
-      darks.forEach((d) => bio.observe(d)); this.ios.push(bio);
-    }
+    // over the ink scenes and the Venues card the phone's sticky button turns light: scenes/site-header.tsx
   }
 
   // ---------- the waitlist card settles to its new height ----------
@@ -558,16 +565,17 @@ class LandingV3 extends React.Component<any, any> {
 <div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}}>
 <a href="#waitlist" className="skip">Skip to the waitlist</a>
 <header className="hdr">
+<HeaderGround />
 <div className="wrap">
 <nav className="nav" aria-label="Main">
 <a href="#top" className="mark" aria-label="Signal Studio home"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</a>
 <div className="nav-links">
 <a href="#venues">For venues</a>
 <a href="#pricing">Pricing</a>
-<span className="nav-dot" aria-hidden="true" />
+<span className="nav-pill" aria-hidden="true" />
 </div>
 <div className="nav-r">
-<a href="#waitlist" className="btn btn-line btn-sm nav-join"><span>Join<span className="nav-join-x"> the waitlist</span></span></a>
+<a href="#waitlist" className="btn btn-line btn-sm nav-join"><span>Join<span className="nav-join-x"> the waitlist</span></span><svg className="nav-join-a" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" /></svg></a>
 <details className="nav-menu">
 <summary className="nav-menu-b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg><span className="nav-menu-t">Menu</span></summary>
 <ul className="nav-menu-p">
@@ -581,8 +589,6 @@ class LandingV3 extends React.Component<any, any> {
 </header>
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
-<div className="dots" aria-hidden="true" />
-<div className="dots-fade" aria-hidden="true" />
 <div className="wrap hero-in">
 <h1 className="h1 hl" id="hero-title"><span className="w"><span style={{'--k': '0'}}>Project</span></span> <span className="w"><span style={{'--k': '1'}}>management</span></span> <span className="w"><span style={{'--k': '2'}}>for</span></span> <span className="w"><span style={{'--k': '3'}}>weddings<em>.</em></span></span></h1>
 <p className="lede rise d2">Signal Studio keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Made for wedding venues. Nothing to set up.</p>
@@ -737,7 +743,7 @@ class LandingV3 extends React.Component<any, any> {
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
 <header className="pr-head">
-<h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan <span>that fits</span></h2>
+<h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan that fits.</h2>
 <p className="sub" data-m="" style={{'--d': '40ms'}}>Planned pricing at launch. Joining the waitlist is free.</p>
 </header>
 <div className="plans">

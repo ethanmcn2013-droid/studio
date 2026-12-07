@@ -59,11 +59,12 @@ export const FOLD = {
 
 /**
  * When it plays. The messages start as soon as their place shows: 64px of it on a computer, where the
- * first of them sit at its top, and 20% of the screen on a phone, where they stack down it. They fold
+ * first of them sit at its top, and its top within the first 92% of the screen on a phone (at 80% a phone's
+ * first screen ended in an empty place for them; blind review, December 2026). They fold
  * once the board's place has risen to 40% of the way down the screen, or, where the whole of it is
  * already on screen and nothing is left to scroll to, 1600ms after the last message lands.
  */
-export const WAIT = { edge: 64, phone: 0.8, at: 0.4, dwell: 1600 } as const;
+export const WAIT = { edge: 64, phone: 0.92, at: 0.4, dwell: 1600 } as const;
 
 /** The style element the boot writes, and the page takes over (or takes away) once it is live. */
 export const HERO_STYLE_ID = "hm-boot";

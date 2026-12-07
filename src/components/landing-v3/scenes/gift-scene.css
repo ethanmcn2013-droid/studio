@@ -7,9 +7,9 @@
 .ss #venues {
   --gv-win: var(--lv3-c-16161b);
   --gv-paper: var(--lv3-c-ffffff);
-  --gv-env: var(--lv3-c-f3f2ee);
-  --gv-env-2: var(--lv3-c-e9e8e3);
-  --gv-env-3: var(--lv3-c-e7e6e1);
+  --gv-env: var(--lv3-c-ffffff);
+  --gv-env-2: var(--lv3-c-f2f2f6);
+  --gv-env-3: var(--lv3-c-e9e9ee);
   --gv-ink: var(--m-ink);
   --gv-ink-2: rgba(17, 17, 20, 0.56);
   --gv-ink-rule: rgba(17, 17, 20, 0.12);
@@ -158,8 +158,8 @@
 .ss #venues .gv-open-lab { height: 36px; padding: 7px 12px 0; border-top: 1px solid var(--dk-rule); font-size: 15px; line-height: 22px; color: var(--dk-fg2); white-space: nowrap; }
 .ss #venues .gv-open-lab b { font-weight: 400; color: var(--dk-fg); }
 
-/* ── Phones: the stack. Each station's line, then its picture. ─────────── */
-@media (max-width: 760px) {
+/* ── Phones and tablets: the stack. Each station's line, then its picture. ─────────── */
+@media (max-width: 1080px) {
   .ss #venues .gv-steps { position: static; width: auto; margin-top: 28px; }
   .ss #venues .gv-st { padding-bottom: 40px; }
   .ss #venues .gv-st-k { color: var(--dk-fg); }
@@ -180,7 +180,7 @@
   .ss #venues .gv-grid i { width: 9px; height: 9px; border-radius: 2px; }
   .ss #venues .gv-l { font-size: 10px; }
   .ss #venues .gv-phone { width: 256px; height: 540px; }
-  .ss #venues .gv-field { width: 100%; height: auto; aspect-ratio: 320 / 310; margin-top: 40px; }
+  .ss #venues .gv-field { width: 100%; max-width: 520px; height: auto; aspect-ratio: 320 / 310; margin-top: 40px; }
   .ss #venues .gv-fan-deck { display: none; }
   .ss #venues .gv-fan-flow { display: block; }
   .ss #venues .gv-dot { left: calc(5% + var(--c) * 10%); top: calc(24.516% + var(--r) * 10.3226%); }
@@ -190,12 +190,12 @@
   .ss #venues .gv-open { left: 0; top: 26%; width: 100%; }
   .ss #venues .gv-open-page { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   .ss #venues .gv-open-zoom { zoom: var(--gv-oz, 0.2486); }
-  .ss #venues .gv-ask { position: static; flex-wrap: wrap; row-gap: 12px; margin-top: 8px; }
+  .ss #venues .gv-ask { position: static; flex-wrap: wrap; row-gap: 12px; margin-top: 8px; margin-bottom: 24px; }
   .ss #venues .gv-ask-s { white-space: normal; }
 }
 
 /* ── Reduced motion on a wide screen: nothing pins; each station sits beside its picture. ── */
-@media (prefers-reduced-motion: reduce) and (min-width: 761px) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1081px) {
   .ss #venues .dk-fit { height: auto; }
   .ss #venues .dk-canvas { position: static; display: flex; flex-direction: column; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 96px 72px 72px; transform: none; }
   .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot, .gv-ask) { position: static; }
@@ -211,4 +211,9 @@
   .ss #venues .gv-field { margin-top: 56px; }
   .ss #venues .gv-ask { margin-top: 8px; }
   .ss #venues .d-foot { margin-top: 32px; }
+}
+
+/* Forced colours: the fan of eighty couples is a picture, so it keeps its own colours, on its own ground. */
+@media (forced-colors: active) {
+  .ss #venues .gv-field { forced-color-adjust: none; background-color: var(--dk-bg); color: var(--dk-fg); }
 }

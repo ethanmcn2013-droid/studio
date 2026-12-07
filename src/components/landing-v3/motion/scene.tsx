@@ -20,7 +20,7 @@ import "./deck.css";
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Where stations stop pinning and stack: the page's own phone width, and reduced motion. */
-export const STACK_QUERY = "(max-width: 760px), (prefers-reduced-motion: reduce)";
+export const STACK_QUERY = "(max-width: 1080px), (prefers-reduced-motion: reduce)";
 
 export type Motion = { slow: number; rest: boolean; reduced: boolean };
 
@@ -260,10 +260,8 @@ export function useStations<T extends HTMLElement = HTMLElement>(
         },
       });
     };
-    const where = () => {
-      const hdr = Number.parseFloat(getComputedStyle(el).getPropertyValue("--hdr-h")) || 0;
-      return stationAt(hdr - el.getBoundingClientRect().top, window.innerHeight * span, count, lead);
-    };
+    // The stage pins at the top of the screen (motion.css), so the scroll into the scene is how far its top has passed it.
+    const where = () => stationAt(-el.getBoundingClientRect().top, window.innerHeight * span, count, lead);
     const update = () => {
       raf = 0;
       if (!seen) return;
@@ -351,7 +349,7 @@ export function useFit<T extends HTMLElement = HTMLElement>(w = 1440, h = 900) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const phone = window.matchMedia("(max-width: 760px)");
+    const phone = window.matchMedia("(max-width: 1080px)");
     const stack = window.matchMedia(STACK_QUERY);
     const fit = () => {
       if (phone.matches) {

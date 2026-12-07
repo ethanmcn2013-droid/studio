@@ -189,13 +189,11 @@ export function HeroMessages() {
       };
       const titles = Array.from(win.querySelectorAll<HTMLElement>(".tk-t"));
       const first = titles.find((el) => shown(el));
-      const anchor = first ? first.getBoundingClientRect() : winR;
       const tcs = first ? getComputedStyle(first) : null;
       const tf = tcs ? Number.parseFloat(tcs.fontSize) : 13;
       const tl = tcs ? Number.parseFloat(tcs.lineHeight) || tf * 1.35 : tf * 1.35;
       const inLeft = Math.min(...bubbles.filter((_, i) => MESSAGES[i].kind !== "out").map((b) => b.offsetLeft));
       const foldY = (b: HTMLElement, i: number) => (flow ? b.offsetTop : MESSAGES[i].fy * k);
-      const y0 = bubbles[0] ? foldY(bubbles[0], 0) : 0;
       const paths = bubbles.map((b, i) => {
         const msg = MESSAGES[i];
         const span = b.querySelector<HTMLElement>("span");
@@ -207,10 +205,15 @@ export function HeroMessages() {
         const top = b.offsetTop;
         const fx = (flow ? inLeft : 0) - L;
         const fy = foldY(b, i) - top;
-        // Its own card where the board shows it; otherwise its place in the list, settled in the first column.
+        // Its own card where the board shows it. Where the board does not (a phone shows two of its columns),
+        // the message straightens into the list and gives way there: flown to another card, it read as that
+        // card's (blind review, December 2026).
         const card = shown(win.querySelector(`[data-card="${msg.to}"] .tk-t`));
-        const tx = card ? card.left : anchor.left;
-        const ty = card ? card.top : anchor.top + (foldY(b, i) - y0) * s;
+        if (!card) {
+          return { fx, fy, x: fx, y: fy, s: 1, ox: msg.kind === "out" ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r };
+        }
+        const tx = card.left;
+        const ty = card.top;
         const sx = span ? span.offsetLeft : 0;
         const sy = span ? span.offsetTop : 0;
         return {

@@ -1,0 +1,286 @@
+/*
+ * The header (founder, December 2026). Hand-placed, not from the canvas port. Keep this file when re-porting.
+ *
+ * At the top of the page it is a quiet bar on the page's white: the mark, two links and one clear action.
+ * As soon as the page moves it draws in to a floating island, white glass over the white page and ink
+ * glass over the ink scenes (site-header.tsx says which). The section being read lights its link with a
+ * soft pill that glides between them. The bar keeps its height throughout, so nothing below it moves.
+ *
+ * Its box is the island's at all times. At the top the mark and the action stand out at the page's edges
+ * (a transform), and the island draws in by gliding them home while its glass narrows to them (a clip) and
+ * its edge and shadow fade in. Nothing in it changes size, so the draw-in costs no layout and no shift.
+ */
+
+.ss > .hdr {
+  --hd-h: 72px;
+  --hd-island-h: 56px;
+  --hd-island-w: 680px;
+  --hd-inset: 8px;
+  --hd-pad-l: 20px;
+  --hd-pad-r: 8px;
+  --hd-fg: var(--ink);
+  --hd-fg2: color-mix(in srgb, var(--ink) 72%, transparent);
+  --hd-glass: color-mix(in srgb, var(--surface) 82%, transparent);
+  --hd-rule: color-mix(in srgb, var(--ink) 9%, transparent);
+  --hd-lift: 0 18px 44px -22px rgba(17, 17, 20, 0.3);
+  --hd-cta: var(--btn);
+  --hd-cta-fg: var(--btn-fg);
+  --hd-wash: var(--accent-wash);
+  --hd-acc: var(--accent-ink);
+  --hd-move: 560ms;
+  --hd-fade: 280ms;
+  height: var(--hd-h);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.ss[data-nav="shown"] > .hdr,
+.ss[data-nav="hidden"] > .hdr { box-shadow: none; }
+
+/* Over an ink scene the island turns to ink glass. */
+.ss[data-under-ink] > .hdr {
+  --hd-fg: var(--lv3-c-ffffff);
+  --hd-fg2: rgba(255, 255, 255, 0.7);
+  --hd-glass: color-mix(in srgb, var(--lv3-c-111114) 78%, transparent);
+  --hd-rule: rgba(255, 255, 255, 0.12);
+  --hd-lift: 0 18px 44px -22px rgba(0, 0, 0, 0.6);
+  --hd-cta: var(--lv3-c-ffffff);
+  --hd-cta-fg: var(--lv3-c-111114);
+  --hd-wash: rgba(255, 255, 255, 0.1);
+  --hd-acc: var(--lv3-c-ffffff);
+}
+.ss[data-under-ink] > .hdr .lv { color: var(--lv3-c-8b87f8); }
+
+.ss > .hdr .wrap { height: 100%; container-type: inline-size; }
+
+/* The island. At the top, its ends stand this far out: half the room beside it, and its own padding. */
+.ss > .hdr .nav {
+  --hd-out: calc((100cqw - min(var(--hd-island-w), 100cqw)) / 2);
+  pointer-events: auto;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-width: min(var(--hd-island-w), 100%);
+  height: var(--hd-island-h);
+  margin: var(--hd-inset) auto 0;
+  padding: 0 var(--hd-pad-r) 0 var(--hd-pad-l);
+  gap: 4px;
+}
+/* Its glass: as wide as the bar at the top (and clear), clipped to the island once the page moves. */
+.ss > .hdr .nav::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * (var(--hd-out) + var(--hd-pad-l)));
+  right: calc(-1 * (var(--hd-out) + var(--hd-pad-r)));
+  z-index: -1;
+  background-color: var(--hd-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  clip-path: inset(0 0 0 0 round calc(var(--hd-island-h) / 2));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path var(--hd-move) var(--ease-out),
+    opacity var(--hd-fade) var(--ease-out),
+    background-color var(--hd-fade) var(--ease-out);
+}
+/* Its edge and its lift, at the island's own size. */
+.ss > .hdr .nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--hd-rule), var(--hd-lift);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--hd-fade) var(--ease-out), box-shadow var(--hd-fade) var(--ease-out);
+}
+.ss[data-nav="shown"] > .hdr .nav::before,
+.ss[data-nav="hidden"] > .hdr .nav::before {
+  clip-path: inset(0 calc(var(--hd-out) + var(--hd-pad-r)) 0 calc(var(--hd-out) + var(--hd-pad-l)) round calc(var(--hd-island-h) / 2));
+  opacity: 1;
+}
+/* The edge comes in once the glass has all but reached it, and leaves at once on the way back. */
+.ss[data-nav="shown"] > .hdr .nav::after,
+.ss[data-nav="hidden"] > .hdr .nav::after {
+  opacity: 1;
+  transition: opacity var(--hd-fade) var(--ease-out) 240ms, box-shadow var(--hd-fade) var(--ease-out);
+}
+
+/* At the top the mark sits at the page's left edge and the links and action at its right. */
+.ss > .hdr .mark { transform: translateX(calc(-1 * (var(--hd-out) + var(--hd-pad-l)))); }
+.ss > .hdr .nav-links,
+.ss > .hdr .nav-r { transform: translateX(calc(var(--hd-out) + var(--hd-pad-r))); }
+.ss[data-nav="shown"] > .hdr :is(.mark, .nav-links, .nav-r),
+.ss[data-nav="hidden"] > .hdr :is(.mark, .nav-links, .nav-r) { transform: none; }
+.ss > .hdr .nav-r { transition: transform var(--hd-move) var(--ease-out); }
+
+/* The mark. */
+.ss > .hdr .mark {
+  padding: 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--hd-fg);
+  transition: color var(--hd-fade) var(--ease-out), transform var(--hd-move) var(--ease-out);
+}
+
+/* The links, beside the action, and the pill that lights the one being read. */
+.ss > .hdr .nav-links {
+  position: relative;
+  isolation: isolate;
+  gap: 2px;
+  margin: 0 6px 0 auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--hd-fg2);
+  transition: transform var(--hd-move) var(--ease-out);
+}
+.ss > .hdr .nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  letter-spacing: -0.01em;
+  background: none;
+  transition: color var(--hd-fade) var(--ease-out);
+}
+.ss > .hdr .nav-links a[aria-current="location"] { color: var(--hd-acc); }
+@media (hover: hover) and (pointer: fine) {
+  .ss > .hdr .nav-links a:hover { color: var(--hd-fg); background: none; }
+  .ss > .hdr .nav-links a[aria-current="location"]:hover { color: var(--hd-acc); }
+}
+.ss > .hdr .nav-pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: -1;
+  width: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--hd-wash);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--t-change) var(--ease-io),
+    width var(--t-change) var(--ease-io),
+    opacity var(--t-change) var(--ease-out),
+    background-color var(--hd-fade) var(--ease-out);
+}
+
+/* The one action: a solid pill with an arrow that leans on toward the waitlist. */
+.ss > .hdr .nav-r { gap: 6px; }
+.ss > .hdr .nav-join {
+  position: relative;
+  min-height: 40px;
+  height: 40px;
+  gap: 8px;
+  padding: 0 15px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hd-cta);
+  color: var(--hd-cta-fg);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    background-color var(--hd-fade) var(--ease-out),
+    color var(--hd-fade) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+.ss > .hdr .nav-join::after { content: ""; position: absolute; inset: -2px; }
+.ss > .hdr .nav-join-a {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform var(--t-change) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ss > .hdr .nav-join:hover { background: var(--lv3-c-4f46e5); color: var(--lv3-c-ffffff); }
+  .ss > .hdr .nav-join:hover .nav-join-a { transform: translateX(3px); }
+}
+.ss > .hdr .nav-join:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Narrower screens: the links go into the menu, a quiet round button beside the action. */
+.ss > .hdr .nav-menu-b {
+  position: relative;
+  min-width: 40px;
+  min-height: 40px;
+  height: 40px;
+  gap: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hd-fg);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--hd-fade) var(--ease-out), color var(--hd-fade) var(--ease-out);
+}
+.ss > .hdr .nav-menu-b::after { content: ""; position: absolute; inset: -2px; }
+.ss > .hdr .nav-menu[open] .nav-menu-b { background: var(--hd-wash); }
+@media (hover: hover) and (pointer: fine) {
+  .ss > .hdr .nav-menu-b:hover { background: var(--hd-wash); }
+}
+.ss > .hdr .nav-menu-p {
+  top: calc(100% + 14px);
+  right: -2px;
+  min-width: 248px;
+  padding: 8px;
+  gap: 2px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 56px -24px rgba(17, 17, 20, 0.35);
+}
+.ss > .hdr .nav-menu-p a { min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 16px; letter-spacing: -0.01em; }
+.ss > .hdr .nav-menu-p a[aria-current="location"] { color: var(--accent-ink); background: var(--accent-wash); }
+@media (hover: hover) and (pointer: fine) {
+  .ss > .hdr .nav-menu-p a:hover { background: var(--accent-wash); }
+}
+
+@media (max-width: 1080px) {
+  .ss > .hdr { --hd-island-w: 100cqw; }
+}
+@media (max-width: 760px) {
+  .ss > .hdr { --hd-h: 64px; --hd-island-h: 56px; --hd-inset: 4px; --hd-pad-l: 16px; }
+  .ss > .hdr .mark { font-size: 16px; }
+  .ss > .hdr .nav-join { padding: 0 13px 0 16px; }
+  .ss > .hdr .nav-r .btn-sm { min-height: 40px; }
+  /* On the way down the phone's island steps up out of sight, shadow and all. */
+  .ss[data-nav="hidden"] > .hdr:not(:focus-within) { transform: translateY(calc(-100% - 40px)); }
+}
+@media (max-width: 400px) {
+  .ss > .hdr .nav-join { padding: 0 12px 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss > .hdr .nav::before,
+  .ss > .hdr .nav::after,
+  .ss > .hdr .mark,
+  .ss > .hdr .nav-r,
+  .ss > .hdr .nav-links,
+  .ss > .hdr .nav-links a,
+  .ss > .hdr .nav-pill,
+  .ss > .hdr .nav-join,
+  .ss > .hdr .nav-join-a,
+  .ss > .hdr .nav-menu-b { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .ss > .hdr .nav::before { background-color: Canvas; }
+  .ss > .hdr .nav::after { border: 1px solid CanvasText; }
+  .ss > .hdr .nav-pill { display: none; }
+  .ss > .hdr .nav-links a[aria-current="location"] { text-decoration: underline; text-underline-offset: 6px; }
+  .ss > .hdr .nav-join,
+  .ss > .hdr .nav-menu-b { border: 1px solid ButtonText; }
+}

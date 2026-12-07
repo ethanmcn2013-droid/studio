@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Signal Studio · Project management for the 80% not in tech.",
+  title: "Signal Studio · Project management for weddings.",
   // One description wherever a machine reads one: src/lib/site-description.ts.
   description: SITE_DESCRIPTION,
   metadataBase: new URL(
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     canonical: "./",
   },
   openGraph: {
-    title: "Signal Studio · Project management for the 80% not in tech.",
+    title: "Signal Studio · Project management for weddings.",
     description: SITE_DESCRIPTION,
     type: "website",
     url: "./",

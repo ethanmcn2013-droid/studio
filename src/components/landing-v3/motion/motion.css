@@ -54,24 +54,28 @@
 }
 .ss .m-ground[data-ground="ink"] { background-color: var(--m-ink); color: var(--m-on-ink); }
 
-/* Stations: a tall section whose stage stays pinned under the header while the reader scrolls
-   through it. --m-n stations, each taking --m-span of scroll; the last one gets half a span to read. */
+/* Stations: a tall section whose stage stays pinned to the top of the screen while the reader scrolls
+   through it. --m-n stations, each taking --m-span of scroll; the last one gets half a span to read.
+   The stage's ground runs up behind the floating header; its slide keeps clear of it (padding). */
 .ss .m-stations {
   --m-span: 70svh;
   position: relative;
-  height: calc(100svh - var(--hdr-h, 72px) + (var(--m-n, 1) - 0.5) * var(--m-span));
+  height: calc(100svh + (var(--m-n, 1) - 0.5) * var(--m-span));
 }
+.ss .m-stations[id] { scroll-margin-top: 0; }
 .ss .m-stage {
   position: sticky;
-  top: var(--hdr-h, 72px);
-  height: calc(100svh - var(--hdr-h, 72px));
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  padding-top: var(--hdr-h, 72px);
   overflow: hidden;
 }
 
-/* Phones and reduced motion: nothing pins. Stations stack and each settles or plays on its own. */
-@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+/* Phones, tablets and reduced motion: nothing pins. Stations stack and each settles or plays on its own. */
+@media (max-width: 1080px), (prefers-reduced-motion: reduce) {
   .ss .m-stations { height: auto; }
-  .ss .m-stage { position: static; height: auto; overflow: visible; }
+  .ss .m-stage { position: static; height: auto; padding-top: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ss .m-entering [data-m] { opacity: 1; transform: none; }

@@ -68,8 +68,8 @@
 .ss #reach.rc-turn .rc-key > i { transition: box-shadow var(--m-move) var(--m-ease); }
 .ss #reach.rc-turn .rc-key > i > b { transition: background-color var(--m-move) var(--m-ease); }
 
-/* Phones: slide 5 in one column, the map under its counts. The cover's parts are the headline's. */
-@media (max-width: 760px) {
+/* Phones and tablets: slide 5 in one column, the map under its counts. The cover's parts are the headline's. */
+@media (max-width: 1080px) {
   .ss #reach :is(.rc-hero, .rc-unit, .rc-lede, .rc-ring) { display: none; }
   .ss #reach :is(.rc-steps, .rc-note, .rc-cap, .rc-home, .rc-key) { position: static; }
   .ss #reach .rc-head { white-space: normal; }

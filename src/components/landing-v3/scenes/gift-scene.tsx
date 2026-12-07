@@ -201,7 +201,7 @@ function Field() {
             <div className="gv-open-zoom" />
           </div>
           <p className="gv-open-lab">
-            <b>Example</b> · Sample couple, Mara and Finn
+            <b>Example</b> · Sample couple, Mara &amp; Finn
           </p>
         </div>
       </div>
@@ -261,7 +261,7 @@ function parts(root: HTMLElement) {
   };
 }
 
-const flowing = () => window.matchMedia("(max-width: 760px)").matches;
+const flowing = () => window.matchMedia("(max-width: 1080px)").matches;
 const px = (el: Element, prop: "left" | "top") => Number.parseFloat(getComputedStyle(el)[prop]) || 0;
 /** The size el is drawn at over the size it is laid out at: the stage's scale, or a stack's zoom. */
 const drawn = (el: HTMLElement) => (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1);
@@ -693,7 +693,7 @@ export function GiftScene() {
               </li>
             </ol>
             <div className="gv-ask" data-m="fade" style={{ "--d": "240ms" } as CSSProperties}>
-              <a href="mailto:hello@signalstudio.ie?subject=Venue" className="gv-ask-btn">
+              <a href="mailto:hello@signalstudio.ie?subject=Venues" className="gv-ask-btn">
                 Ask us a question
               </a>
               <p className="d-small gv-ask-s">A person at Signal Studio replies.</p>

@@ -28,8 +28,8 @@
 .ss #timeline[data-at="0"] .tl-frame { left: 201px; }
 .ss #timeline[data-at="0"] :is(.tl-device, .tl-cap, .tl-row) { opacity: 0; }
 
-/* Phones: the deck's stack. Prices first, then the page at the column's width, then the phone. */
-@media (max-width: 760px) {
+/* Phones and tablets: the deck's stack. Prices first, then the page at the column's width, then the phone. */
+@media (max-width: 1080px) {
   .ss #timeline .tl-head { white-space: normal; }
   .ss #timeline .tl-zone { order: 1; margin-top: 24px; }
   .ss #timeline :is(.tl-frame, .tl-cap, .tl-device) { order: 2; }

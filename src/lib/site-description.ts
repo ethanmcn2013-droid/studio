@@ -8,4 +8,4 @@
  * can do today. Change it here and nowhere else.
  */
 export const SITE_DESCRIPTION =
-  "Signal Studio keeps tasks, dates, files and chat for every job in one place, in plain English. For venues, crews, schools and studios. Join the waitlist.";
+  "Signal Studio keeps the work of every wedding in one place, in plain English, and gives each couple a private plan of their own. For wedding venues. Join the waitlist.";
