@@ -10,6 +10,7 @@ import "./landing-v3.css";
 // Hand-placed, not from the canvas port: the weddings page. Keep this import when re-porting.
 import "./landing-weddings.css";
 // Hand-placed, not from the canvas port: the deck scenes. Keep these imports, and their elements below, when re-porting.
+import { GiftScene } from "./scenes/gift-scene";
 import { GiftTimeline } from "./scenes/gift-timeline";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
@@ -725,43 +726,7 @@ class LandingV3 extends React.Component<any, any> {
 <p className="win-cap rise d4">A working sample. Tick any card. Nothing here is saved or sent.</p>
 </div>
 </section>
-<section className="sec vn-sec" id="venues" aria-labelledby="venue-title" data-reveal="venues">
-<div className="wrap">
-<div className="band">
-<div className="band-copy">
-<h2 className="h2" id="venue-title">Give every couple a private place to plan their wedding.</h2>
-<p>You invite each couple when they book. They get their own plan, with your venue’s name at the top. Your team has nothing else to run.</p>
-<dl className="band-facts">
-<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>What it costs</dt><dd>€125 a month for you, with up to 80 couples included. Free for them.</dd></div>
-<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>What you see</dt><dd>That a couple opened their plan. Never what is in it.</dd></div>
-<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>After the wedding</dt><dd>It stays open, read-only, and they can download everything in one click.</dd></div>
-<div tabIndex={v.vpTab} onClick={v.vpPick} onPointerLeave={v.vpLeave}><dt>Your name on it</dt><dd>Your venue’s name appears once, at the top. No logo or colours to supply.</dd></div>
-</dl>
-<p className="band-hint" aria-hidden="true">Choose a row to see it on the couple’s phone.</p>
-<div className="ctas band-cta"><a href="mailto:hello@signalstudio.ie?subject=Venue" className="btn btn-w">Ask us a question</a><span className="band-cta-s">A person at Signal Studio replies.<br /><span className="band-mail">hello@signalstudio.ie</span></span></div>
-<div className="vp-tag" aria-hidden="true"><small>From The Orchard</small><b>Mara and Finn</b><span>Saturday 2 October · 8 days to go</span></div>
-</div>
-<figure className="phone band-phone" role="img" aria-label="A couple's phone. One quiet line at the top says the plan is from The Orchard.">
-<div className="phone-in vp" aria-hidden="true">
-<div className="phone-notch" />
-<p className={`vp-from ${v.vpCls}`}>From The Orchard</p>
-<p className="vp-hi">Mara and Finn</p>
-<p className="vp-lede">Your plan, your dates, your guests.</p>
-<div className="vp-card"><small>Your wedding day</small><b>Saturday 2 October</b><span>8 days to go · 2pm</span></div>
-<ul className="vp-rows">
-<li><span>Today</span><b>Menu tasting</b></li>
-<li><span>Guests</span><b>96 of 118 replied</b></li>
-<li><span>Your jobs</span><b>4 open</b></li>
-</ul>
-<div className="vp-frost" />
-<span className="vp-pill">Opened · Tuesday</span>
-<span className="vp-note n-gift">A gift from The Orchard</span>
-<span className="vp-note n-after">After the wedding: read-only, with everything to download</span>
-</div>
-</figure>
-</div>
-</div>
-</section>
+<GiftScene />
 <GiftTimeline />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">

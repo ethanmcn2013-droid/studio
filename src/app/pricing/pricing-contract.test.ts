@@ -143,7 +143,7 @@ describe("public story proof contract", () => {
     const story = [
       'id="top"',
       'id="sample"',
-      'id="venues"',
+      "<GiftScene />",
       "<GiftTimeline />",
       'id="pricing"',
       'id="waitlist"',

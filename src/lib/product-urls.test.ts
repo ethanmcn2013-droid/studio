@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   APP_ORIGIN,
@@ -62,7 +62,12 @@ describe("product URL contract", () => {
     // Landing v3 (2026-10-26): the route renders one LandingPage, generated
     // from the Design canvas into components/landing-v3. The rules below are
     // unchanged; only the sources they read moved.
-    const homeSources = ["landing-page.tsx", "landing-v3.tsx"]
+    // Weddings (2026-12): the deck scenes are hand-placed files in
+    // landing-v3/scenes, and their links and anchors count as the page's own.
+    const scenes = readdirSync(new URL("../components/landing-v3/scenes/", import.meta.url))
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => `scenes/${file}`);
+    const homeSources = ["landing-page.tsx", "landing-v3.tsx", ...scenes]
       .map((file) =>
         readFileSync(new URL(`../components/landing-v3/${file}`, import.meta.url), "utf8"),
       )

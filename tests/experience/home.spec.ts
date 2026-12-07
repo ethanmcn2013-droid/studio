@@ -184,8 +184,12 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     await page.locator("#venues").scrollIntoViewIfNeeded();
-    // The venue band is shown settled at once: its phone carries the venue's name without waiting on a beat.
-    await expect(page.locator("#venues .vp-from")).toHaveClass(/\bon\b/, { timeout: 1000 });
+    // The venue's gift is shown settled at once: nothing pins, all three stations stand at rest, the
+    // envelope sealed on the desk and the card turned to its cover on the phone.
+    await expect(page.locator("#venues")).toHaveAttribute("data-scene", "rest", { timeout: 1000 });
+    await expect(page.locator("#venues .m-stage")).toHaveCSS("position", "static");
+    await expect(page.locator("#venues [data-count]")).toHaveText("56");
+    for (const part of [".gv-desk", ".gv-phone", ".gv-field"]) await expect(page.locator(`#venues ${part}`)).toHaveCSS("opacity", "1");
     // Nothing on the board is being cued.
     await expect(page.locator(".win .tk.cue")).toHaveCount(0);
   });

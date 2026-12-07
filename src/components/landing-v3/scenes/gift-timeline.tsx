@@ -4,7 +4,7 @@
  * Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
  * The real shared timeline page is mounted twice, a page and a phone, from the deck's own component
- * (public/landing/timeline/, loaded only as the scene comes near). Two stations, as the slide's two steps:
+ * (timeline-embed.ts: loaded only as the scene comes near, isolated in a shadow root). Two stations, as the slide's two steps:
  *
  *   0  The page alone, centred, playing its own entrance once it is in view (the count rolls to 39).
  *   1  The move, one clock: the page glides 641px aside (0 to 1200ms), the phone comes out from under it
@@ -18,55 +18,13 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { clamp, ease, lerp, type Ctx } from "../motion/clock";
 import { readMotion, useFit, useStations } from "../motion/scene";
+import { mountTimeline, type Timeline } from "./timeline-embed";
 import "./gift-timeline.css";
-
-type Timeline = {
-  play(): Promise<unknown>;
-  settle(): unknown;
-  seek(ms: number): unknown;
-  destroy(): void;
-  el: HTMLElement;
-  duration: number;
-  choreography: number;
-  ready: Promise<unknown>;
-};
-type TimelineApi = { mount(el: HTMLElement, opts: Record<string, unknown>): Timeline };
-
-const SRC = { css: "/landing/timeline/timeline.css", js: "/landing/timeline/timeline.js" };
 
 /** The move's windows, in ms from its first frame: the deck's FORWARD, unchanged. */
 const FORWARD = { total: 1200, page: [0, 1200], phoneX: [200, 1100], phoneO: [280, 420], rows: [560, 920], stagger: 40, cap: [720, 1080], out: 200, rise: 12 } as const;
 /** The phone's own instant with its count at rest and its list not yet moving (measured on the deck). */
 const PHONE_AT = 1650;
-/** Which page, which phone: the deck's choice (Master 4, dark, a returning visit, the redesigned phone). */
-const SHOW = { design: "m4", moment: "back", phone: "redesign", theme: "dark" } as const;
-
-let loading: Promise<TimelineApi> | null = null;
-function loadTimeline(): Promise<TimelineApi> {
-  const w = window as unknown as { SignalTimeline?: TimelineApi };
-  if (w.SignalTimeline) return Promise.resolve(w.SignalTimeline);
-  if (loading) return loading;
-  loading = new Promise<TimelineApi>((resolve, reject) => {
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = SRC.css;
-    const styled = new Promise<void>((r) => {
-      css.onload = () => r();
-      css.onerror = () => r();
-    });
-    document.head.appendChild(css);
-    const s = document.createElement("script");
-    s.src = SRC.js;
-    s.async = true;
-    s.onload = () => styled.then(() => (w.SignalTimeline ? resolve(w.SignalTimeline) : reject(new Error("timeline: no component"))));
-    s.onerror = () => {
-      loading = null;
-      reject(new Error("timeline: the component did not load"));
-    };
-    document.head.appendChild(s);
-  });
-  return loading;
-}
 
 /** The slide's own logic, over the section's DOM. Every style it sets is inline and it takes them all off again. */
 function makeSlide(root: HTMLElement) {
@@ -115,51 +73,16 @@ function makeSlide(root: HTMLElement) {
   ro?.observe(device);
   ro?.observe(view);
 
-  /**
-   * The component is a protected object with its own tokens: it mounts in a shadow root with its own
-   * sheet, so none of the page's rules reach it and it looks exactly as it does on the deck. (The font's
-   * @font-face is also loaded on the document, where the browser looks for it.)
-   */
-  const mount = async (api: TimelineApi, sel: string, viewName: "stage" | "phone") => {
-    try {
-      const host = q(sel);
-      const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-      const sheet = document.createElement("link");
-      sheet.rel = "stylesheet";
-      sheet.href = SRC.css;
-      const box = document.createElement("div");
-      box.style.cssText = "all: initial; display: block;";
-      const styled = new Promise<void>((r) => {
-        sheet.onload = () => r();
-        sheet.onerror = () => r();
-      });
-      shadow.replaceChildren(sheet, box);
-      await styled;
-      if (dead) return null;
-      return api.mount(box, { ...SHOW, view: viewName, animate: false, fit: "none" });
-    } catch (e) {
-      console.error(`timeline: the ${viewName} did not mount`, e);
-      return null;
-    }
-  };
   const ensure = () => {
     if (built) return built;
-    built = loadTimeline().then(
-      async (api) => {
-        if (dead) return;
-        [page, phone] = await Promise.all([mount(api, ".tl-host-page", "stage"), mount(api, ".tl-host-phone", "phone")]);
-        if (dead) return;
-        await Promise.all([page?.ready, phone?.ready]);
-        if (dead) return;
-        measure();
-        // Still waiting out of view: show the page's first frame, so its entrance never starts from the end.
-        if (primed && page) page.seek(0);
-      },
-      (e) => {
-        built = null;
-        console.error(e);
-      },
-    );
+    built = Promise.all([mountTimeline(q(".tl-host-page"), "stage"), mountTimeline(q(".tl-host-phone"), "phone")]).then(([a, b]) => {
+      page = a;
+      phone = b;
+      if (dead) return;
+      measure();
+      // Still waiting out of view: show the page's first frame, so its entrance never starts from the end.
+      if (primed && page) page.seek(0);
+    });
     return built;
   };
 
