@@ -586,10 +586,12 @@ export function GiftScene() {
   );
   const fitRef = useFit<HTMLDivElement>();
 
-  // The example page inside the fan, mounted as the scene comes near.
+  // The example page inside the fan, mounted as its station (the field) comes within a screen, not with the
+  // page: the scene's top is only a screen below the hero.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const near = el.querySelector<HTMLElement>(".gv-field") ?? el;
     let off = false;
     const io = new IntersectionObserver(
       (es) => {
@@ -602,9 +604,9 @@ export function GiftScene() {
             else fieldTl.current = t;
           });
       },
-      { rootMargin: "150% 0px 150% 0px" },
+      { rootMargin: "100% 0px 100% 0px" },
     );
-    io.observe(el);
+    io.observe(near);
     return () => {
       off = true;
       io.disconnect();

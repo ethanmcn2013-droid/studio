@@ -42,6 +42,9 @@ function makeSlide(root: HTMLElement) {
   let page: Timeline | null = null;
   let phone: Timeline | null = null;
   let built: Promise<void> | null = null;
+  /** Both views, once the scene's nearness (or a station's beat) has asked for them; waiting never asks. */
+  let onBuilt = () => {};
+  const builtLater = new Promise<void>((r) => (onBuilt = r));
   let dead = false;
   let gen = 0;
   let primed = false;
@@ -83,6 +86,7 @@ function makeSlide(root: HTMLElement) {
       // Still waiting out of view: show the page's first frame, so its entrance never starts from the end.
       if (primed && page) page.seek(0);
     });
+    built.then(onBuilt);
     return built;
   };
 
@@ -229,7 +233,8 @@ function makeSlide(root: HTMLElement) {
       const m = readMotion();
       const ios: IntersectionObserver[] = [];
       let off = false;
-      ensure().then(() => {
+      // The component loads as the scene comes near (below), not with the page: the stack waits for it.
+      builtLater.then(() => {
         if (off || dead) return;
         flowFit();
         if (m.rest || m.reduced) return;

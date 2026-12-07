@@ -2,8 +2,9 @@
  * The decks' Signal Timeline sample component, for the weddings scenes. Hand-placed, not from the canvas
  * port. Keep this file when re-porting.
  *
- * The component (public/landing/timeline/, copied verbatim from the funding request deck) is loaded once,
- * only when a scene that shows it comes near. It is a protected object with its own tokens, so each mount
+ * The component (public/landing/timeline/, copied verbatim from the funding request deck, but for its words:
+ * it says dates where the deck says milestones, a word BRAND.md keeps off every surface) is loaded once,
+ * only when a scene that shows it comes near, and never before the hero's entrance. It is a protected object with its own tokens, so each mount
  * goes in a shadow root with the component's own sheet: none of the page's rules reach it and it looks
  * exactly as it does on the decks. (Its @font-face is also loaded on the document, where the browser
  * looks for fonts.)
@@ -28,11 +29,40 @@ const SHOW = { design: "m4", moment: "back", phone: "redesign", theme: "dark" } 
 
 let loading: Promise<TimelineApi> | null = null;
 
+/**
+ * Never with the page's own first second: the component (263 KB of script, a sheet and a font) waits for
+ * the hero to finish rising (the page's data-ready, or 4 seconds at most) and then for a quiet moment.
+ * Loaded with the page on a phone, it held up the main thread by about a quarter of a second.
+ */
+function afterEntrance(): Promise<void> {
+  return new Promise((resolve) => {
+    const quiet = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      if (w.requestIdleCallback) w.requestIdleCallback(() => resolve(), { timeout: 1200 });
+      else window.setTimeout(resolve, 200);
+    };
+    const root = document.querySelector(".ss");
+    if (!root || root.hasAttribute("data-ready")) return quiet();
+    let cap = 0;
+    const mo = new MutationObserver(() => {
+      if (!root.hasAttribute("data-ready")) return;
+      mo.disconnect();
+      window.clearTimeout(cap);
+      quiet();
+    });
+    cap = window.setTimeout(() => {
+      mo.disconnect();
+      quiet();
+    }, 4000);
+    mo.observe(root, { attributes: true, attributeFilter: ["data-ready"] });
+  });
+}
+
 export function loadTimeline(): Promise<TimelineApi> {
   const w = window as unknown as { SignalTimeline?: TimelineApi };
   if (w.SignalTimeline) return Promise.resolve(w.SignalTimeline);
   if (loading) return loading;
-  loading = new Promise<TimelineApi>((resolve, reject) => {
+  loading = afterEntrance().then(() => new Promise<TimelineApi>((resolve, reject) => {
     const css = document.createElement("link");
     css.rel = "stylesheet";
     css.href = SRC.css;
@@ -50,7 +80,7 @@ export function loadTimeline(): Promise<TimelineApi> {
       reject(new Error("timeline: the component did not load"));
     };
     document.head.appendChild(s);
-  });
+  }));
   return loading;
 }
 

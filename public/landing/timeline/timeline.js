@@ -43,8 +43,8 @@
           panelLabel: 'The wedding day', unitNoun: 'the wedding day', dayNoun: 'the wedding',
           after: { word: 'Married', l1: 'at The Orchard', l2: town },
           place: 'The Orchard · ' + town, address: 'The Orchard, ' + town, giftLead: 'Gifted by', giftName: 'The Orchard',
-          eventTitle: 'Mara & Finn’s wedding', slug: 'mara-and-finn', countTo: 'final', progressNoun: 'milestones done',
-          followers: 14, newsVerb: 'tick off a milestone', afterFollow: true,
+          eventTitle: 'Mara & Finn’s wedding', slug: 'mara-and-finn', countTo: 'final', progressNoun: 'dates done',
+          followers: 14, newsVerb: 'tick something off', afterFollow: true,
           ms: [
             { title: 'We said yes', date: sh('2026-01-02') },
             { title: 'The Orchard booked', date: sh('2026-04-18') },
@@ -149,7 +149,7 @@
         var finalLeft = [[30, 'a month'], [7, 'a week'], [1, 'a day']].filter(function (r) { return fin.t - r[0] * DAY >= T; }).map(function (r) { return r[1]; });
         var listJoin = function (a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
         var hasForYouLeft = ms.some(function (m) { return m.forYou && m.t - 7 * DAY >= T; });
-        var followBits = ['news when ' + c.owner + ' ' + (c.newsVerb || 'tick off a milestone')];
+        var followBits = ['news when ' + c.owner + ' ' + (c.newsVerb || 'tick something off')];
         if (hasForYouLeft) followBits.push('a reminder a week before anything you need to do');
         if (finalLeft.length) followBits.push((finalLeft.length === 1 ? 'a reminder ' : 'reminders ') + listJoin(finalLeft) + ' before ' + c.unitNoun);
         var followingLine = after ? 'After that, nothing else.' : 'Then ' + listJoin(followBits) + '.';
@@ -175,7 +175,7 @@
         var srOf = function (m) {
           var d = daysTo(m.t);
           var rel = !m.done && d > 0 ? (d === 1 ? ', tomorrow' : ', in ' + d + ' days') : '';
-          return statusOf(m) + (m.forYou && !m.done ? ', for you' : '') + rel + ': ' + m.title + ', ' + fLong(m.t) + (m.note && !m.done ? '. ' + m.note : '') + (m.i === F ? ' (final milestone)' : '');
+          return statusOf(m) + (m.forYou && !m.done ? ', for you' : '') + rel + ': ' + m.title + ', ' + fLong(m.t) + (m.note && !m.done ? '. ' + m.note : '') + (m.i === F ? ' (final date)' : '');
         };
         var finalBase = 'display: flex; align-items: center; justify-content: center; width: 29px; height: 29px; border-radius: 50%; ';
         var finalLook = after ? finalBase + 'border: 1px solid var(--ink); background: var(--ink); color: var(--bg)'
@@ -352,7 +352,7 @@
         if (v.hasPanelTimePlace) h += '<p data-a="panel" style="margin: 4px 0 0; font-size: 15px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2)">' + esc(v.panelTimePlace) + '</p>';
         if (v.showProgress) {
           h += '<p aria-hidden="true" data-a="panel" data-b="progress-text" style="margin: 16px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2)">' + esc(v.progressText) + '</p>';
-          h += '<div role="progressbar" data-a="panel" aria-label="Milestones done" aria-valuemin="0" aria-valuemax="' + v.total + '" aria-valuenow="' + v.doneCount + '" aria-valuetext="' + esc(v.progressText) + '" style="position: relative; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden"><span class="fc-fill" data-a="bar" style="' + v.barStyle + '"></span></div>';
+          h += '<div role="progressbar" data-a="panel" aria-label="Dates done" aria-valuemin="0" aria-valuemax="' + v.total + '" aria-valuenow="' + v.doneCount + '" aria-valuetext="' + esc(v.progressText) + '" style="position: relative; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden"><span class="fc-fill" data-a="bar" style="' + v.barStyle + '"></span></div>';
         }
         if (v.showCal) {
           h += '<div data-a="panel" style="position: relative; margin-top: 20px">';
@@ -461,8 +461,8 @@
 
         // milestones
         h += '<section class="ph-sec" aria-labelledby="ph-tl-h-' + id + '">';
-        h += '<div class="ph-sec-head" data-a="sechead"><h2 class="ph-eyebrow" id="ph-tl-h-' + id + '">' + esc(v.listHeading || 'Milestones') + '</h2><p class="ph-sec-meta" aria-hidden="true" data-b="progress-text">' + esc(v.progressShort) + '</p></div>';
-        h += '<div class="ph-prog" data-a="sechead" role="progressbar" aria-label="Milestones done" aria-valuemin="0" aria-valuemax="' + v.total + '" aria-valuenow="' + v.doneCount + '" aria-valuetext="' + esc(v.progressText) + '"><span data-a="bar" style="width: ' + v.pct + '%"></span></div>';
+        h += '<div class="ph-sec-head" data-a="sechead"><h2 class="ph-eyebrow" id="ph-tl-h-' + id + '">' + esc(v.listHeading || 'Dates') + '</h2><p class="ph-sec-meta" aria-hidden="true" data-b="progress-text">' + esc(v.progressShort) + '</p></div>';
+        h += '<div class="ph-prog" data-a="sechead" role="progressbar" aria-label="Dates done" aria-valuemin="0" aria-valuemax="' + v.total + '" aria-valuenow="' + v.doneCount + '" aria-valuetext="' + esc(v.progressText) + '"><span data-a="bar" style="width: ' + v.pct + '%"></span></div>';
         if (v.meta) h += '<p class="ph-meta' + (v.metaNew ? ' is-new' : '') + '" data-a="meta">' + esc(v.meta) + '</p>';
         h += '<ol class="ph-list">';
         h += '<li class="ph-rail" aria-hidden="true" data-a="rail"></li><li class="ph-fill" aria-hidden="true" data-a="fill"></li>';
@@ -1039,7 +1039,7 @@
           travelNote: '[Parking, taxis or the shuttle: a note from the couple.]',
           giftLead: 'Gifted by', giftName: 'The Orchard', giftUrl: 'https://the-orchard.example',
           ref: 'the-orchard', eventTitle: '{owner}’s wedding', slug: 'mara-and-finn', countTo: 'final',
-          itemNoun: ['milestone', 'milestones'], doneVerb: 'done', listHeading: 'Milestones',
+          itemNoun: ['date', 'dates'], doneVerb: 'done', listHeading: 'Dates',
           newsPhrase: 'news as {owner} tick things off', ownerNewsPhrase: 'news when you tick something off',
           followers: 14, followerNoun: ['guest', 'guests'], ownerHeading: 'Guest updates', ms: wedMs('2026-10-03'),
           afterNote: '[A thank-you from Mara & Finn, in their own words. The couple writes this, and it’s optional.]', afterNoteSent: '2026-10-10',
@@ -1062,7 +1062,7 @@
             travelNote: '[Parking, or the nearest bus stop.]',
             giftLead: 'Shared by', giftName: 'Hart & Co.', giftUrl: 'https://hart-and-co.example',
             ref: 'hart-and-co', eventTitle: '{owner} opening day', slug: 'hart-and-co', countTo: 'final',
-            itemNoun: ['milestone', 'milestones'], doneVerb: 'done', listHeading: 'Milestones',
+            itemNoun: ['date', 'dates'], doneVerb: 'done', listHeading: 'Dates',
             newsPhrase: 'news as {owner} gets ready', ownerNewsPhrase: 'news as you get ready',
             followers: 38, followerNoun: ['person', 'people'], ownerHeading: 'Updates',
             afterNote: '[A note from Hart & Co. to the people who followed along.]',
@@ -1555,7 +1555,7 @@
         const kBefore = N - 1;
         const doneLine = calAll
           ? (kBefore === 1 ? 'The date before ' + c.unitNoun + ' has passed.' : 'All ' + kBefore + ' dates before ' + c.unitNoun + ' have passed.')
-          : (kBefore === 1 ? 'The milestone before ' + c.unitNoun + ' is done.' : 'All ' + kBefore + ' milestones before ' + c.unitNoun + ' are done.');
+          : (kBefore === 1 ? 'The date before ' + c.unitNoun + ' is done.' : 'All ' + kBefore + ' dates before ' + c.unitNoun + ' are done.');
 
         // The plan for the last two days
         const planSrc = c.plan && c.plan.length ? c.plan : (fin.time ? [[fin.time, c.timeNote || c.panelLabel]] : []);
@@ -1736,7 +1736,7 @@
           shareControls: s.sharePop ? 'm4-share-pop' : undefined,
           shareLabel: s.sharePop === 'copied' ? 'Link copied' : 'Share this timeline',
           shareLabelShort: s.sharePop === 'copied' ? 'Copied' : 'Share',
-          shareNote: isOwner ? 'Anyone with the link sees the milestones on this page. Your tasks and notes stay private.' : 'Paste it into a message to share this timeline.',
+          shareNote: isOwner ? 'Anyone with the link sees the dates on this page. Your tasks and notes stay private.' : 'Paste it into a message to share this timeline.',
           shareKey: (e) => { if (e.key === 'Escape' && s.sharePop) { e.preventDefault(); this.setState({ sharePop: '' }); this.focusId('m4-share'); } },
 
           isOwner: isOwner, previewing: ownerProp && s.preview, initial: c.initial, acctLabel: 'Account menu for ' + ownerBare,
@@ -1764,7 +1764,7 @@
           hasPanelTime: !!panelTime, panelTime: panelTime,
           hasPanelPlace: hasPanelPlace, placeStyle: placeStyle, place: c.place, mapsHref: mapsHref,
           hasPanelExtra: !!panelExtra, panelExtra: panelExtra,
-          showProgress: showProgress, progressText: progressText, progressLabel: calAll ? 'Dates passed' : 'Milestones done', total: N, doneCount: doneCount,
+          showProgress: showProgress, progressText: progressText, progressLabel: calAll ? 'Dates passed' : 'Dates done', total: N, doneCount: doneCount,
           barStyle: 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + pct + '%; border-radius: 2px; background: var(--ink)',
 
           showCal: showCal, showDirSolid: showDirSolid, showDirOutline: showDirOutline,
@@ -1781,7 +1781,7 @@
           hasInAppNote: inApp, inAppNote: isIOS ? 'Not working? Open this page in Safari.' : 'Not working? Open this page in your browser.',
           actionLabel: calAll ? 'Add the dates to your calendar' : 'Add the date to your calendar',
 
-          listHeading: c.listHeading || 'Milestones',
+          listHeading: c.listHeading || 'Dates',
           nodes: nodes, railStyle: railStyle, hasDoneRail: hasDoneRail, doneRailStyle: doneRailStyle,
           monthMarks: monthMarks, railLines: railLines, railBreaks: railBreaks,
 
