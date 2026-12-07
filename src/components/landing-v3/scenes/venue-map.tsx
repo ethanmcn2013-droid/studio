@@ -21,7 +21,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { clamp, ease, lerp, startBeat, type Beat, type Ctx } from "../motion/clock";
 import { readMotion, useFit, useStations } from "../motion/scene";
-import { GRID, HOME, order, RAMP, REACH_TILES, shade, stage } from "./reach-tiles";
+import { FIRST_UK, MapKey, mapHandle, TileMap } from "./tile-map";
 import "./venue-map.css";
 
 /** The move to station 1, in ms from its first frame. */
@@ -32,15 +32,12 @@ const COVER = { drawn: 40, gap: 4, lit: 760, out: 900, clear: 1500 } as const;
 const STEP = { ireland: 18, uk: 4 } as const;
 /** Phones: Limerick alone, then Ireland, then the UK, as the market deck's close lights its map. */
 const PHONE = { ireland: 700, uk: 1300, done: 2100 } as const;
-const FIRST_UK = REACH_TILES.filter((t) => stage(t) < 2).length;
 
 const LIT = [
   "Map of Ireland and the UK, one square for each county or postcode area. Only Limerick is lit, in colour.",
   "Map of wedding venues in Ireland and the UK, one square for each county or postcode area, shaded by how many each holds. The Republic of Ireland is lit, Limerick in colour.",
   "Map of wedding venues in Ireland and the UK, one square for each county or postcode area, shaded by how many each holds. The Republic of Ireland and the UK are lit, Limerick in colour.",
 ];
-
-const TILES = REACH_TILES.map((t) => ({ t, s: shade(t.v), st: stage(t), o: order(t) }));
 
 /** The scene's own logic, over the section's DOM. Every style it sets is inline and it takes them all off again. */
 function makeMap(root: HTMLElement) {
@@ -57,7 +54,7 @@ function makeMap(root: HTMLElement) {
   const rows = Array.from(root.querySelectorAll<HTMLElement>(".rc-st"));
   const num0 = q(".rc-st .rc-n");
   const side = [q(".rc-note"), q(".rc-cap"), q(".rc-key")];
-  const tiles = Array.from(map.querySelectorAll<HTMLElement>(".d-mt")).map((el) => ({ el, o: Number(el.dataset.o), st: Number(el.dataset.s) }));
+  const { wave, calm, lit: light } = mapHandle(map);
   const MOVED = [hero, dot, unit, lede, num0, ...rows, ...side];
   const BEAT = ["rc-beat", "rc-drawn", "rc-lit", "rc-out", "rc-turn"];
 
@@ -67,6 +64,7 @@ function makeMap(root: HTMLElement) {
   const look = (at: number, lit = at) => {
     root.setAttribute("data-at", String(at));
     root.setAttribute("data-lit", String(lit));
+    light(lit as 0 | 1 | 2);
     stageEl.classList.toggle("g-ink", at === 0);
     stageEl.classList.toggle("g-white", at !== 0);
     const hide = (n: HTMLElement, h: boolean) => (h ? n.setAttribute("aria-hidden", "true") : n.removeAttribute("aria-hidden"));
@@ -77,15 +75,6 @@ function makeMap(root: HTMLElement) {
   const bare = () => {
     for (const n of MOVED) for (const p of ["transform", "opacity", "transform-origin", "will-change"]) n.style.removeProperty(p);
   };
-  /** Give every square a delay before its next change: ms(order, stage), or none. */
-  const wave = (ms: (o: number, st: number) => number | null) => {
-    for (const { el, o, st } of tiles) {
-      const w = ms(o, st);
-      if (w === null) el.style.removeProperty("--w");
-      else el.style.setProperty("--w", `${Math.max(0, Math.round(w))}ms`);
-    }
-  };
-  const calm = () => wave(() => null);
   /** Change the map with nothing in it moving (the scene's own parts keep their transitions). */
   const quiet = (fn: () => void) => {
     for (const n of [map, hero]) n.classList.add("m-still");
@@ -337,37 +326,12 @@ export function VenueMap() {
             <p className="d-label rc-cap" aria-hidden="true">
               Wedding venues by area
             </p>
-            <div
-              className="rc-map"
-              role="img"
-              aria-label={LIT[2]}
-              style={{ "--cols": GRID.cols, "--rows": GRID.rows } as CSSProperties}
-            >
-              {TILES.map(({ t, s, st, o }) => (
-                <i
-                  key={t.name}
-                  className={`d-mt${t === HOME ? " is-home" : ""}${s === 0 ? " is-z" : ""}`}
-                  data-s={st}
-                  data-o={o}
-                  style={{ "--x": t.x - GRID.x0, "--y": t.y - GRID.y0, "--o": RAMP[s] } as CSSProperties}
-                >
-                  <b />
-                </i>
-              ))}
-            </div>
+            <TileMap className="rc-map" label={LIT[2]} />
             <p className="d-label rc-home" aria-hidden="true">
               Limerick · 24
             </p>
             <i className="rc-ring" aria-hidden="true" />
-            <div className="rc-key" aria-hidden="true">
-              <span className="d-label">Fewer</span>
-              {RAMP.slice(1).map((o) => (
-                <i key={o}>
-                  <b style={{ "--o": o } as CSSProperties} />
-                </i>
-              ))}
-              <span className="d-label">More</span>
-            </div>
+            <MapKey />
 
             <p className="d-small rc-note">
               Each square is an Irish county or a UK postcode area, shaded by how many wedding venues it holds. Northern Ireland’s 383 count with the UK. 919 and 11,533 make 12,452.

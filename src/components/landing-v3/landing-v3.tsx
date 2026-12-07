@@ -13,6 +13,8 @@ import "./landing-weddings.css";
 import { GiftScene } from "./scenes/gift-scene";
 import { GiftTimeline } from "./scenes/gift-timeline";
 import { VenueMap } from "./scenes/venue-map";
+import { PricingEnter } from "./scenes/pricing-enter";
+import { WaitlistMap } from "./scenes/waitlist-map";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -733,41 +735,42 @@ class LandingV3 extends React.Component<any, any> {
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
 <header className="pr-head">
-<h2 className="h2 pr-title" id="price-title">Pick the plan <span>that fits</span></h2>
-<p className="sub">Planned pricing at launch. Joining the waitlist is free.</p>
+<h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan <span>that fits</span></h2>
+<p className="sub" data-m="" style={{'--d': '40ms'}}>Planned pricing at launch. Joining the waitlist is free.</p>
 </header>
 <div className="plans">
-<article className={`plan ${v.hiPro}`} aria-labelledby="plan-pro">
+<article className={`plan ${v.hiPro}`} aria-labelledby="plan-pro" data-m="window" style={{'--d': '120ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
 <p className="plan-price"><b>€12</b><span>/month</span></p>
 <p className="plan-desc">For work that keeps moving across projects.</p>
 <p className="plan-inc">Includes:</p>
 <ul className="plan-list">
-<li>Two weeks free, then €12 a month</li>
-<li>Board, timeline, analytics, files and chat</li>
-<li>Plain English, nothing to set up</li>
-<li>Or €120 a year, two months free</li>
+<li data-m="" style={{'--d': '400ms'}}>Two weeks free, then €12 a month</li>
+<li data-m="" style={{'--d': '440ms'}}>Board, timeline, analytics, files and chat</li>
+<li data-m="" style={{'--d': '480ms'}}>Plain English, nothing to set up</li>
+<li data-m="" style={{'--d': '520ms'}}>Or €120 a year, two months free</li>
 </ul>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
 </article>
-<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org">
+<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-m="window" style={{'--d': '200ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">Wedding venues</span></div>
 <p className="plan-price"><b>€125</b><span>/month</span></p>
 <p className="plan-desc">Gift an account to every couple you book.</p>
 <p className="plan-inc">Includes:</p>
 <ul className="plan-list">
-<li>80 accounts to gift, included</li>
-<li>Add more yourself, at a lower price each</li>
-<li>Couples never pay</li>
-<li>You see that they opened it, not what is in it</li>
+<li data-m="" style={{'--d': '480ms'}}>80 accounts to gift, included</li>
+<li data-m="" style={{'--d': '520ms'}}>Add more yourself, at a lower price each</li>
+<li data-m="" style={{'--d': '560ms'}}>Couples never pay</li>
+<li data-m="" style={{'--d': '600ms'}}>You see that they opened it, not what is in it</li>
 </ul>
 <a href="mailto:hello@signalstudio.ie?subject=Venues" className="btn plan-btn">Ask about Venues</a>
 </article>
 </div>
 </div>
 </section>
-<section className="sec cl-sec field" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
-<div className="wrap cl-grid cl-solo">
+<PricingEnter />
+<section className="sec cl-sec field wl-ink" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
+<div className="wrap cl-grid">
 <div className="cl-form">
 <h2 className="h2" id="wl-title">Join the waitlist.</h2>
 <p className="sub">Signal Studio opens in small batches. We email you once, when your access is ready.</p>
@@ -800,6 +803,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </>) : null}
 </div>
+<WaitlistMap />
 </div>
 </section>
 </main>
