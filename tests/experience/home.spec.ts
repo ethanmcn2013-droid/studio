@@ -26,7 +26,7 @@ const SWEEP = [
   { width: 2560, height: 1440 },
 ] as const;
 
-const SECTIONS = ["venues", "timeline", "analytics", "files", "chat", "waitlist", "pricing"] as const;
+const SECTIONS = ["venues", "timeline", "reach", "pricing", "waitlist"] as const;
 
 function collectPageErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -53,11 +53,11 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-    await expect(page.locator("main")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Project management for weddings.");
     for (const id of SECTIONS) await expect(page.locator(`#${id}`), id).toBeAttached();
-    await expect(page.locator("footer")).toContainText("Signal Studio Limited");
+    await expect(page.getByRole("contentinfo")).toContainText("Signal Studio Limited");
     // Every in-page link has somewhere to land.
     const orphans = await page.locator('a[href^="#"]').evaluateAll((links) =>
       links.map((link) => link.getAttribute("href")!).filter((href) => href !== "#" && !document.getElementById(href.slice(1))),
@@ -85,10 +85,47 @@ test.describe("the home page, landing v3", () => {
     }
   });
 
+  test("the hero's messages arrive, then fold into the board as it is scrolled to", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await page.setViewportSize(DESK);
+    await page.goto(LIGHT);
+    await ready(page);
+    // The board's place shows the messages first; the board waits out of sight.
+    const messages = page.locator(".hm");
+    await expect(messages).toBeVisible();
+    await expect(page.locator(".win")).toBeHidden();
+    await expect(messages).toHaveAttribute("data-scene", "pile", { timeout: 10_000 });
+    await expect(page.locator(".hm-b.is-in")).toHaveCount(7);
+    await page.locator("#sample").scrollIntoViewIfNeeded();
+    await expect(messages).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
+    // At rest the board is the one the server sent: the scene leaves nothing on it.
+    await expect(messages).toBeHidden();
+    await expect(page.locator(".win")).toBeVisible();
+    await expect(page.locator("#hm-boot")).toHaveCount(0);
+    const left = await page
+      .locator(".win, .win-wrap, .win-cap")
+      .evaluateAll((parts) => parts.map((part) => part.getAttribute("style") ?? ""));
+    expect(left).toEqual(["", "", ""]);
+    expect(errors).toEqual([]);
+  });
+
+  test("the keyboard gets the board at once", async ({ page }) => {
+    await page.setViewportSize(DESK);
+    await page.goto(LIGHT);
+    await ready(page);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".hm")).toHaveAttribute("data-scene", "rest");
+    await expect(page.locator(".win")).toBeVisible();
+    await expect(page.locator("#hm-boot")).toHaveCount(0);
+  });
+
   test("the sample board ticks, says so, and Undo puts the card back", async ({ page }) => {
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
     await ready(page);
+    // The board arrives as the hero's messages fold into it, once it is scrolled to.
+    await page.locator("#sample").scrollIntoViewIfNeeded();
+    await expect(page.locator(".hm")).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
     const tick = page.getByRole("button", { name: "Mark done: Agree the winter price list" });
     await tick.click();
     await expect(page.locator(".tdone")).toContainText("59 done");
@@ -122,11 +159,11 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     const group = page.getByRole("radiogroup", { name: /What do you run\?/ });
-    await expect(group.getByRole("radio")).toHaveCount(5);
-    await group.getByRole("radio", { name: "Venue" }).focus();
+    await expect(group.getByRole("radio")).toHaveCount(2);
+    await group.getByRole("radio", { name: "A wedding venue" }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(group.getByRole("radio", { name: "Building crew" })).toBeFocused();
-    await expect(group.getByRole("radio", { name: "Building crew" })).toHaveAttribute("aria-checked", "true");
+    await expect(group.getByRole("radio", { name: "Something else" })).toBeFocused();
+    await expect(group.getByRole("radio", { name: "Something else" })).toHaveAttribute("aria-checked", "true");
     await expect(group.locator('[tabindex="0"]')).toHaveCount(1);
   });
 
@@ -183,11 +220,18 @@ test.describe("the home page, landing v3", () => {
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
     await ready(page);
-    await page.locator("#chat").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800);
-    // The chat sample is shown finished, waiting on Apply, and nothing is typing.
-    await expect(page.locator(".cp-apply")).toContainText("Apply 3 steps");
-    await expect(page.locator(".cp-typing")).toHaveCount(0);
+    await page.locator("#venues").scrollIntoViewIfNeeded();
+    // The venue's gift is shown settled at once: nothing pins, all three stations stand at rest, the
+    // envelope sealed on the desk and the card turned to its cover on the phone.
+    await expect(page.locator("#venues")).toHaveAttribute("data-scene", "rest", { timeout: 1000 });
+    await expect(page.locator("#venues .m-stage")).toHaveCSS("position", "static");
+    await expect(page.locator("#venues [data-count]")).toHaveText("56");
+    for (const part of [".gv-desk", ".gv-phone", ".gv-field"]) await expect(page.locator(`#venues ${part}`)).toHaveCSS("opacity", "1");
+    // Nothing on the board is being cued, and the hero shows the board itself, not its messages.
+    await expect(page.locator(".win .tk.cue")).toHaveCount(0);
+    await expect(page.locator("#hm-boot")).toHaveCount(0);
+    await expect(page.locator(".hm")).toBeHidden();
+    await expect(page.locator(".win")).toBeVisible();
   });
 
   test("stays free of console, page and request errors from top to bottom", async ({ page }) => {

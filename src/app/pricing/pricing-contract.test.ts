@@ -134,19 +134,18 @@ describe("public pricing truth and decision contract", () => {
 
 describe("public story proof contract", () => {
   it("keeps the landing story to hero, product proof, wedge and invitation", () => {
-    // Landing v3 (2026-10-26): the route renders one LandingPage, and the
-    // generated landing-v3 component holds the story order: hero and working
-    // sample, the venue wedge, product proof, then the plans and the invitation.
+    // Landing v3, weddings (2026-12): the route renders one LandingPage, and the
+    // landing-v3 component holds the story order: hero and working sample, the
+    // venue wedge and the deck scenes (hand-placed elements, each in its own
+    // file), then the plans and the invitation.
     assert.doesNotMatch(home + landingV3, /RevealManifesto/);
     assert.match(home, /<LandingPage \/>/);
     const story = [
       'id="top"',
       'id="sample"',
-      'id="venues"',
-      'id="timeline"',
-      'id="analytics"',
-      'id="files"',
-      'id="chat"',
+      "<GiftScene />",
+      "<GiftTimeline />",
+      "<VenueMap />",
       'id="pricing"',
       'id="waitlist"',
     ];

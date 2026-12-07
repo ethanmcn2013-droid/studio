@@ -160,7 +160,7 @@ test.describe("public marketing delight contract", () => {
 
     for (const route of MARKETING_ROUTES) {
       await page.goto(route);
-      await expect(page.locator("main")).toBeVisible();
+      await expect(page.getByRole("main")).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );

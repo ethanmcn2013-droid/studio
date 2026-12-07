@@ -1,0 +1,20 @@
+/*
+ * Pick the plan that fits: the decks' entrance for the plan cards, in place of the canvas port's own.
+ * Hand-placed, not from the canvas port. The kit's motion.css lands the heading and the rows; the cards
+ * are windows, written out here at the section's specificity so the port's rules cannot hold them back.
+ */
+
+/* At rest the cards are simply there: the port's hidden-until-revealed state no longer applies. */
+.ss #pricing .plan,
+.ss[data-motion] #pricing:not([data-in]) .plan { visibility: visible; transform: none; transition: box-shadow var(--t-change) var(--ease-out); }
+
+/* Out of view, a window waits 24px low and clear; landing, it fades over the hover time and rises over the move time. */
+.ss #pricing.m-entering .plan,
+.ss[data-motion] #pricing.m-entering:not([data-in]) .plan { opacity: 0; transform: translateY(24px); }
+.ss #pricing.m-landing .plan,
+.ss[data-motion] #pricing.m-landing:not([data-in]) .plan {
+  transition:
+    opacity var(--m-hover) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
+    transform var(--m-move) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
+    box-shadow var(--t-change) var(--ease-out);
+}

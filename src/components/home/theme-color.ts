@@ -2,13 +2,13 @@
  * The browser bar colour on the public home page, and the document behind
  * it: the page's floor, in each theme. The home page is landing v3
  * (components/landing-v3), whose root is `.ss` and whose floor is `--bg` in
- * landing-v3.css. These repeat it because the address bar and the document
+ * landing-v3.css (by day, the white set in landing-weddings.css). These repeat it because the address bar and the document
  * sit outside the page root and cannot read its variables. Measured on the
  * rendered page in both themes, 2026-11-30.
  */
 export const HOME_THEME_COLOR = {
   dark: "rgb(11, 11, 14)", // ds-allow: the dark floor, --bg on .ss.dark
-  light: "rgb(250, 250, 247)", // ds-allow: the light floor, --bg on .ss
+  light: "rgb(255, 255, 255)", // ds-allow: the light floor, --bg on .ss (white, December 2026)
 } as const;
 
 /**

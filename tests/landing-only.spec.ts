@@ -51,7 +51,7 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
     expect((await request.get("/?utm_source=test", { maxRedirects: 0 })).status()).toBe(200);
     const hq = await request.get("/hq", { maxRedirects: 0 });
     expect(hq.headers().location).toContain("/hq/access");
-    expect((await request.get("/share/signal-studio-card-v3.png")).status()).toBe(200);
+    expect((await request.get("/share/signal-studio-card-v4.png")).status()).toBe(200);
     for (const path of ["/icon", "/icon1", "/icon2", "/icon3", "/icon4", "/apple-icon"]) {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(200);
@@ -65,7 +65,7 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       await page.goto("/?theme=dark");
       await expect(page.locator(".ss[data-ready]")).toBeAttached({ timeout: 30_000 });
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-      await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Project management for weddings.");
       // The document behind the page takes the page's own floor and colour
       // scheme, so the overscroll area and the scrollbar are not a white edge.
       const canvas = await page.evaluate(() => ({
@@ -109,8 +109,8 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
     expect(offers.map(offer => [offer.name, new URL(offer.url).pathname + new URL(offer.url).hash, offer.price])).toEqual([["Pro", "/#pricing", "12"], ["Venue Edition", "/#venues", undefined]]);
     for (const offer of offers) await expect(page.locator(new URL(offer.url).hash)).toBeAttached();
     await expect(page.locator('link[rel="preconnect"], link[rel="dns-prefetch"]')).toHaveCount(0);
-    await page.locator("footer").scrollIntoViewIfNeeded();
-    await page.locator("footer").evaluate(async element => {
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await page.getByRole("contentinfo").evaluate(async element => {
       await document.fonts.ready;
       await Promise.allSettled(element.getAnimations({ subtree: true }).filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished));
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));

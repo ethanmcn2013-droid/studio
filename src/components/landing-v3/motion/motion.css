@@ -1,0 +1,83 @@
+/*
+ * The weddings page's motion kit: the rules the three Signal decks share, for the page's scenes.
+ * Hand-placed, not from the canvas port. Keep this file when re-porting.
+ *
+ * Parts mark themselves with data-m (the page already uses data-in for its own section reveals):
+ *   data-m           words: rise 12px and fade in
+ *   data-m="fade"    fade only
+ *   data-m="window"  frames: rise 24px, fading over the hover time, moving over the move time
+ *   data-m="draw"    lines: scale from the left
+ * with an optional delay in --d (ms). Every duration is multiplied by --m-slow, which ?slow=N sets.
+ */
+
+.ss {
+  --m-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --m-slow: 1;
+  --m-press: calc(80ms * var(--m-slow));
+  --m-hover: calc(140ms * var(--m-slow));
+  --m-select: calc(220ms * var(--m-slow));
+  --m-land: calc(360ms * var(--m-slow));
+  --m-move: calc(560ms * var(--m-slow));
+  /* The decks' ink and white, as the page's own palette has them (one ink across the page). */
+  --m-ink: var(--lv3-c-111114);
+  --m-on-ink: var(--lv3-c-ffffff);
+  --m-indigo: var(--lv3-c-4f46e5);
+}
+
+/* Entrances. A scene is primed (m-entering) only while it is out of view, so nothing is ever hidden
+   without script, and a scene already on screen when the page loads simply shows. */
+.ss [data-m="draw"] { transform-origin: 0 50%; }
+.ss .m-entering [data-m] { opacity: 0; transform: translateY(12px); }
+.ss .m-entering [data-m="fade"] { transform: none; }
+.ss .m-entering [data-m="window"] { transform: translateY(24px); }
+.ss .m-entering [data-m="draw"] { opacity: 1; transform: scaleX(0); }
+.ss .m-landing [data-m] {
+  transition:
+    opacity var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
+    transform var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow));
+}
+.ss .m-landing [data-m="window"] {
+  transition:
+    opacity var(--m-hover) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
+    transform var(--m-move) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow));
+}
+.ss .m-landing [data-m="draw"] { transition: transform var(--m-move) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)); }
+
+/* Rest is instant: while a scene jumps to its settled picture, nothing in it transitions. */
+.ss .m-still, .ss .m-still * { transition: none !important; animation: none !important; }
+
+/* Grounds. A scene is wholly ink or wholly the page's paper, and changes by cross-fading, never a wipe. */
+.ss .m-ground {
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color var(--m-move) var(--m-ease), color var(--m-move) var(--m-ease);
+}
+.ss .m-ground[data-ground="ink"] { background-color: var(--m-ink); color: var(--m-on-ink); }
+
+/* Stations: a tall section whose stage stays pinned to the top of the screen while the reader scrolls
+   through it. --m-n stations, each taking --m-span of scroll; the last one gets half a span to read.
+   The stage's ground runs up behind the floating header; its slide keeps clear of it (padding). */
+.ss .m-stations {
+  --m-span: 70svh;
+  position: relative;
+  height: calc(100svh + (var(--m-n, 1) - 0.5) * var(--m-span));
+}
+.ss .m-stations[id] { scroll-margin-top: 0; }
+.ss .m-stage {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  padding-top: var(--hdr-h, 72px);
+  overflow: hidden;
+}
+
+/* Phones, tablets and reduced motion: nothing pins. Stations stack and each settles or plays on its own. */
+@media (max-width: 1080px), (prefers-reduced-motion: reduce) {
+  .ss .m-stations { height: auto; }
+  .ss .m-stage { position: static; height: auto; padding-top: 0; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss .m-entering [data-m] { opacity: 1; transform: none; }
+  .ss .m-landing [data-m], .ss .m-ground { transition: none; }
+}
