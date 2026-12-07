@@ -1,0 +1,121 @@
+/*
+ * The hero's messages, over the sample board's place (hero-messages.tsx). Hand-placed, not from the
+ * canvas port. The what it is deck's chat pile, at 0.86 of the deck's size so the messages sit with the
+ * page's own words; in the page's ink, paper and lines, so they follow its theme.
+ *
+ * Out of sight unless the boot has shown them (hero-data.ts): at rest, and without script, the board.
+ */
+
+.ss .hm {
+  --hm-k: 0.86;
+  --hm-in: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --hm-rule: color-mix(in srgb, var(--ink) 12%, transparent);
+  --hm-done: color-mix(in srgb, var(--ink) 46%, transparent);
+  --hm-lift: 0 1px 2px rgba(17, 17, 20, 0.06), 0 12px 32px rgba(17, 17, 20, 0.1);
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  left: 50%;
+  width: calc(768px * var(--hm-k));
+  height: calc(300px * var(--hm-k));
+  margin-left: calc(-384px * var(--hm-k));
+  text-align: left;
+  pointer-events: none;
+}
+.ss.dark .hm { --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45); }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .hm { --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45); }
+}
+.ss .hm-pile { margin: 0; padding: 0; list-style: none; }
+
+/* A message: in its place in the pile, tilted, waiting small and clear at its own tail until it lands. */
+.ss .hm-b {
+  position: absolute;
+  left: calc(var(--bx) * var(--hm-k));
+  top: calc(var(--by) * var(--hm-k));
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--hm-k));
+  height: calc(56px * var(--hm-k));
+  padding: 0 calc(22px * var(--hm-k));
+  border-radius: calc(24px * var(--hm-k));
+  white-space: nowrap;
+  font-size: calc(20px * var(--hm-k));
+  line-height: calc(28px * var(--hm-k));
+  letter-spacing: -0.01em;
+  transform-origin: 0% 100%;
+  box-shadow: var(--hm-lift);
+  opacity: 0;
+  transform: rotate(var(--r)) translateY(8px) scale(0.3);
+  transition: transform var(--m-land) var(--m-ease), opacity var(--m-hover) var(--m-ease);
+}
+.ss .hm-b.is-in { opacity: 1; transform: rotate(var(--r)); }
+
+.ss .hm-in { background: var(--hm-in); color: var(--ink); border-bottom-left-radius: calc(6px * var(--hm-k)); }
+.ss .hm-out { background: var(--ink); color: var(--surface); border-bottom-right-radius: calc(6px * var(--hm-k)); transform-origin: 100% 100%; }
+.ss .hm-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: calc(16px * var(--hm-k));
+  border-bottom-left-radius: calc(6px * var(--hm-k));
+  padding-left: calc(18px * var(--hm-k));
+  box-shadow: 0 0 0 1px var(--hm-rule), var(--hm-lift);
+}
+.ss .hm-ico { width: calc(20px * var(--hm-k)); height: calc(20px * var(--hm-k)); flex: none; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ss .hm-call .hm-ico { stroke: var(--ink); }
+
+/* The tail dot each message grows out of. */
+.ss .hm-pt { position: absolute; bottom: calc(-7px * var(--hm-k)); left: calc(-9px * var(--hm-k)); width: calc(10px * var(--hm-k)); height: calc(10px * var(--hm-k)); border-radius: 999px; background: var(--hm-done); }
+.ss .hm-out .hm-pt { left: auto; right: calc(-9px * var(--hm-k)); background: var(--ink); }
+
+/* Someone typing: three dots where the message will land. */
+.ss .hm-typing {
+  position: absolute;
+  left: calc(var(--tx, 0px) * var(--hm-k));
+  top: calc(var(--ty, 0px) * var(--hm-k));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--hm-k));
+  height: calc(44px * var(--hm-k));
+  padding: 0 calc(18px * var(--hm-k));
+  border-radius: calc(24px * var(--hm-k));
+  border-bottom-left-radius: calc(6px * var(--hm-k));
+  background: var(--hm-in);
+  opacity: 0;
+  transform: rotate(var(--tr, 0deg));
+  transform-origin: 0% 100%;
+  transition: opacity var(--m-press) var(--m-ease);
+}
+.ss .hm-typing.is-on { opacity: 1; }
+.ss .hm-typing > i { display: block; width: calc(8px * var(--hm-k)); height: calc(8px * var(--hm-k)); border-radius: 999px; background: var(--ink-3); opacity: 0.3; transition: opacity var(--m-press) var(--m-ease); }
+.ss .hm-typing > i.is-v { opacity: 1; }
+
+/* The fold: script moves every message each frame; only the lift flattens to a line, over the move time. */
+.ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease); }
+.ss .hm.is-fold .hm-out .hm-pt { left: calc(-9px * var(--hm-k)); right: auto; }
+
+/* Phones: one column, the deck's stacked slide; the messages come one after another. */
+@media (max-width: 760px) {
+  .ss .hm { --hm-k: 1; top: 12px; left: 16px; right: 16px; width: auto; height: auto; margin: 0; }
+  .ss .hm-pile { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ss .hm-b {
+    position: relative;
+    left: auto;
+    top: auto;
+    height: auto;
+    min-height: 44px;
+    max-width: calc(100% - 24px);
+    margin-left: 14px;
+    padding: 10px 16px;
+    font-size: 16px;
+    line-height: 24px;
+    white-space: normal;
+    box-shadow: none;
+    transform: translateY(8px) scale(0.3);
+  }
+  .ss .hm-b.is-in { transform: none; }
+  .ss .hm-card { padding-left: 14px; box-shadow: 0 0 0 1px var(--hm-rule); }
+  .ss .hm-out { align-self: flex-end; margin-left: 0; margin-right: 14px; }
+  .ss .hm-typing { display: none; }
+}

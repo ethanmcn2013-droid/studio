@@ -15,6 +15,7 @@ import { GiftTimeline } from "./scenes/gift-timeline";
 import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
+import { HeroMessages } from "./scenes/hero-messages";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -608,6 +609,7 @@ class LandingV3 extends React.Component<any, any> {
 <li>Your work is never used to train a model</li>
 </ul>
 <div className="win-wrap rise d4" id="sample">
+<HeroMessages />
 <div className="win" role="group" aria-label="A working sample of the task board for The Orchard" data-reveal="board">
 <aside className="side" aria-hidden="true">
 <span className="mark"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</span>

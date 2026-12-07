@@ -1,4 +1,5 @@
 import LandingV3 from "./landing-v3";
+import { HERO_BOOT } from "./scenes/hero-data";
 
 /**
  * The public home page, redesign v3 (Design canvas, October 2026). The page renders its own header,
@@ -23,6 +24,8 @@ export function LandingPage() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      {/* The hero's first frame: the messages' place, not the board (scenes/hero-data.ts). Keep when re-porting. */}
+      <script dangerouslySetInnerHTML={{ __html: HERO_BOOT }} />
       <LandingV3 />
     </>
   );

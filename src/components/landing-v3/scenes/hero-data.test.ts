@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { T } from "../motion/clock";
+import { ARRIVE, FOLD, HERO_BOOT, HERO_STYLE_ID, MESSAGES, WAIT } from "./hero-data";
+
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+const page = read("../landing-v3.tsx");
+
+test("the hero has the deck's seven messages, landing faster and faster", () => {
+  assert.equal(MESSAGES.length, 7);
+  assert.equal(ARRIVE.land.length, MESSAGES.length);
+  assert.equal(ARRIVE.land[0], 760);
+  assert.equal(ARRIVE.land[ARRIVE.land.length - 1], 2240);
+  const gaps = ARRIVE.land.slice(1).map((t, i) => t - ARRIVE.land[i]);
+  for (let i = 2; i < gaps.length; i++) assert.ok(gaps[i] <= gaps[i - 1], `gap ${i} is no longer than the one before`);
+  assert.equal(ARRIVE.settle, T.land);
+  // Typed messages need room for their dots ahead of them.
+  for (let i = 0; i < ARRIVE.typed; i++) if (MESSAGES[i].kind === "in") assert.ok(ARRIVE.land[i] - ARRIVE.typeLead >= 0);
+});
+
+test("the pile straightens into one list on a 64px pitch, inside the move", () => {
+  MESSAGES.forEach((m, i) => assert.equal(m.fy, i * 64, m.text));
+  assert.equal(FOLD.total, 1200);
+  assert.equal(FOLD.fold, T.move);
+  const lastLands = FOLD.fly[1] + (MESSAGES.length - 1) * FOLD.stagger;
+  assert.ok(lastLands + FOLD.fade[1] <= FOLD.total, "the last message has given way before the move ends");
+  assert.ok(FOLD.plate[1] <= FOLD.total && FOLD.show <= FOLD.plate[0]);
+  assert.ok(WAIT.at > 0 && WAIT.at < WAIT.phone);
+});
+
+test("each message becomes one of Mara & Finn's cards on the sample board", () => {
+  const cards = new Set(MESSAGES.map((m) => m.to));
+  assert.equal(cards.size, MESSAGES.length, "no two messages share a card");
+  for (const m of MESSAGES) {
+    const at = page.indexOf(`data-card="${m.to}"`);
+    assert.ok(at > -1, `${m.to} is on the board`);
+    const next = page.indexOf("data-card=", at + 1);
+    const card = page.slice(at, next > -1 ? next : undefined);
+    assert.match(card, /Mara &amp; Finn/, `${m.to}, for "${m.text}", is Mara & Finn's`);
+  }
+});
+
+test("the messages are written in the house style", () => {
+  for (const m of MESSAGES) {
+    assert.doesNotMatch(m.text, /[!—]/, m.text);
+    assert.doesNotMatch(m.text, /\b(kanban|milestones?)\b/i, m.text);
+  }
+});
+
+test("the boot holds only the hero's first frame, and steps aside for reduced motion and ?rest", () => {
+  assert.match(HERO_BOOT, new RegExp(`"${HERO_STYLE_ID}"`));
+  assert.match(HERO_BOOT, /prefers-reduced-motion: reduce/);
+  assert.match(HERO_BOOT, /get\("rest"\)/);
+  assert.match(HERO_BOOT, /setTimeout\(/, "it takes itself away if the page never goes live");
+  assert.doesNotMatch(HERO_BOOT, /#[0-9a-f]{3,8}\b/i, "no raw colours");
+  assert.match(read("../landing-page.tsx"), /__html: HERO_BOOT/);
+});
+
+test("the scene sits in the board's place, ahead of the board, which it never edits", () => {
+  assert.match(page, /<div className="win-wrap rise d4" id="sample">\n<HeroMessages \/>\n<div className="win"/);
+  const scene = read("./hero-messages.tsx");
+  // It writes only motion properties, and takes every one of them away at rest.
+  assert.doesNotMatch(scene, /\.(innerHTML|textContent|className)\s*=/);
+  assert.doesNotMatch(scene, /\bwin\.(classList|setAttribute)/);
+});
