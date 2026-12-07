@@ -6,9 +6,10 @@
  *
  * Below the waitlist form, in the sample board's place, the messages of one wedding arrive the way
  * group chats do: the first from others typed, then faster and faster, each growing out of its own
- * tail dot (760 to 2240ms). When the reader scrolls on, the pile straightens into one list on a 64px
- * pitch and each message flies onto its own card on the board, Mara & Finn's, giving way to it as the
- * board comes up (1200ms). On phones they arrive as the board's place comes into view.
+ * tail dot (760 to 2240ms), once the board's place has come well into view. A moment after the last
+ * lands, the pile straightens into one list on a 64px pitch and each message flies onto its own card on
+ * the board, Mara & Finn's, giving way to it as the board comes up (1200ms). Nothing waits on the
+ * scroll: reaching the place plays the whole of it (founder, December 2026).
  *
  * The board is the generated page's and is never changed: while the messages are up it is out of
  * sight (hero-data.ts says how), and at rest it is exactly as the server sent it. Reduced motion,
@@ -74,7 +75,7 @@ export function HeroMessages() {
     const away = () => {
       if (!wrap) return true;
       const r = wrap.getBoundingClientRect();
-      return r.bottom <= 0 || r.top <= window.innerHeight * WAIT.at;
+      return r.bottom <= 0 || r.top <= window.innerHeight * WAIT.away;
     };
     // Nothing to play: the board, as the server sent it.
     if (!boot || !wrap || !win || m.rest || m.reduced || away()) {
@@ -164,10 +165,7 @@ export function HeroMessages() {
             state = "pile";
             mark("pile");
             check();
-            if (state !== "pile") return;
-            // With the whole of it on screen there is nothing to scroll to: fold after a pause.
-            const r = wrap.getBoundingClientRect();
-            if (r.top >= 0 && r.bottom <= window.innerHeight) dwell = window.setTimeout(fold, WAIT.dwell * m.slow);
+            if (state === "pile") dwell = window.setTimeout(fold, WAIT.dwell * m.slow);
           },
         },
       );
@@ -233,6 +231,9 @@ export function HeroMessages() {
 
     const fold = () => {
       if (state !== "arriving" && state !== "pile") return;
+      // Read away from the place by now: the board is simply there when the reader comes back.
+      const r = wrap.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= window.innerHeight) return toRest();
       beat?.cancel();
       beat = null;
       window.clearTimeout(dwell);
@@ -291,9 +292,8 @@ export function HeroMessages() {
       if (state === "rest" || state === "folding") return;
       const r = wrap.getBoundingClientRect();
       if (r.bottom <= 0) return toRest();
-      const start = window.matchMedia(PHONE).matches ? window.innerHeight * WAIT.phone : window.innerHeight - WAIT.edge;
+      const start = window.innerHeight * (window.matchMedia(PHONE).matches ? WAIT.phone : WAIT.desk);
       if (state === "waiting" && r.top < start) arrive();
-      if ((state === "arriving" || state === "pile") && r.top <= window.innerHeight * WAIT.at) fold();
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);

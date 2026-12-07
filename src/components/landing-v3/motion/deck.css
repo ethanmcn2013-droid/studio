@@ -2,8 +2,8 @@
  * The decks' own look, for the weddings scenes: grounds, type and the 1440 x 900 slide grid.
  * Ported from the three Signal decks (December 2026). Hand-placed, not from the canvas port.
  *
- * A scene is a .dk element on a ground (.g-ink or .g-white). In a pinned scene its slide is a
- * .dk-canvas, 1440 x 900, scaled to fit the stage by --k (set from script). On phones and tablets
+ * A scene is a .dk element on a ground (.g-ink or .g-white). On a wide screen its slide is a
+ * .dk-canvas, 1440 x 900, scaled to one screen by --k (set from script). On phones and tablets
  * (to 1080px) the same markup flows in one column, as the decks' own stack does.
  */
 
@@ -75,7 +75,7 @@
   .ss .dk-canvas { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 96px 40px 80px; }
 }
 
-/* Reduced motion on a wide screen: nothing pins, so the slide sits in the page at its scaled height. */
-@media (prefers-reduced-motion: reduce) and (min-width: 1081px) {
+/* A wide screen: nothing pins, so the slide sits in the page at its scaled height. */
+@media (min-width: 1081px) {
   .ss .dk-fit { height: calc(900px * var(--k, 1)); }
 }

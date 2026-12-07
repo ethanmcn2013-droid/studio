@@ -194,10 +194,10 @@
   .ss #venues .gv-ask-s { white-space: normal; }
 }
 
-/* ── Reduced motion on a wide screen: nothing pins; each station sits beside its picture. ── */
-@media (prefers-reduced-motion: reduce) and (min-width: 1081px) {
+/* ── A wide screen: nothing pins; each station sits beside its picture and plays as it comes into view. ── */
+@media (min-width: 1081px) {
   .ss #venues .dk-fit { height: auto; }
-  .ss #venues .dk-canvas { position: static; display: flex; flex-direction: column; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 96px 72px 72px; transform: none; }
+  .ss #venues .dk-canvas { position: static; display: flex; flex-direction: column; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
   .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot, .gv-ask) { position: static; }
   .ss #venues .d-head { margin-top: 12px; }
   .ss #venues .gv-steps { position: static; width: auto; margin-top: 48px; }

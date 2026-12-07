@@ -85,18 +85,20 @@ test.describe("the home page, landing v3", () => {
     }
   });
 
-  test("the hero's messages arrive, then fold into the board as it is scrolled to", async ({ page }) => {
+  test("the hero's messages arrive as their place is reached, then fold into the board on their own", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
     await ready(page);
-    // The board's place shows the messages first; the board waits out of sight.
+    // Below the ink hero, the board's place holds the messages until it is reached; the board waits out of sight.
     const messages = page.locator(".hm");
     await expect(messages).toBeVisible();
     await expect(page.locator(".win")).toBeHidden();
+    await expect(messages).toHaveAttribute("data-scene", "waiting");
+    await page.locator("#sample").scrollIntoViewIfNeeded();
     await expect(messages).toHaveAttribute("data-scene", "pile", { timeout: 10_000 });
     await expect(page.locator(".hm-b.is-in")).toHaveCount(7);
-    await page.locator("#sample").scrollIntoViewIfNeeded();
+    // No more scrolling: the fold comes by itself.
     await expect(messages).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
     // At rest the board is the one the server sent: the scene leaves nothing on it.
     await expect(messages).toBeHidden();
@@ -106,6 +108,22 @@ test.describe("the home page, landing v3", () => {
       .locator(".win, .win-wrap, .win-cap")
       .evaluateAll((parts) => parts.map((part) => part.getAttribute("style") ?? ""));
     expect(left).toEqual(["", "", ""]);
+    expect(errors).toEqual([]);
+  });
+
+  test("nothing pins: each deck scene sits in the page, whole, and plays as it is reached", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await page.setViewportSize(DESK);
+    await page.goto(LIGHT);
+    await ready(page);
+    for (const [id, at] of [["venues", "0"], ["timeline", "1"], ["reach", "2"]] as const) {
+      const scene = page.locator(`#${id}`);
+      await scene.scrollIntoViewIfNeeded();
+      await expect(scene.locator(".m-stage")).toHaveCSS("position", "static");
+      // Every station shown at once: the timeline's page and phone together, the map lit.
+      await expect(scene).toHaveAttribute("data-at", at);
+      await expect(scene).not.toHaveAttribute("data-station", /./);
+    }
     expect(errors).toEqual([]);
   });
 

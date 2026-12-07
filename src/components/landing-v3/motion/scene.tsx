@@ -2,9 +2,11 @@
 /**
  * The weddings page's motion kit, React side. Hand-placed, not from the canvas port.
  *
- * useScene plays a scene once, as it comes into view. useStations walks a pinned scene through its
- * stations as the reader scrolls: moving forward onto a station plays its beat, moving back draws the
- * earlier station at rest, and nothing scrubs. Both settle at once when the reader leaves mid-beat.
+ * useScene plays a scene once, as it comes into view. useStations holds a scene of several stations:
+ * nothing pins, so the scene sits in the page with every station shown, and each scene plays its own
+ * parts once as they come into view (its `stacked` effect). The pinned walk through the stations, step
+ * by step with the scroll, read as choppy (founder, December 2026); its path stays below, unused, until
+ * the flow is accepted. Both settle at once when the reader leaves mid-beat.
  *
  * A scene renders its rest picture by default: that is what the server sends, what reduced motion and
  * ?rest show, and what every beat ends on. prime() puts the scene at its first frame while it is still
@@ -19,8 +21,8 @@ import "./deck.css";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Where stations stop pinning and stack: the page's own phone width, and reduced motion. */
-export const STACK_QUERY = "(max-width: 1080px), (prefers-reduced-motion: reduce)";
+/** Where stations stop pinning and stack: everywhere (see above). */
+export const STACK_QUERY = "all";
 
 export type Motion = { slow: number; rest: boolean; reduced: boolean };
 
@@ -341,8 +343,9 @@ export function useStations<T extends HTMLElement = HTMLElement>(
 }
 
 /**
- * Scale a deck slide (a .dk-canvas inside this .dk-fit) to its stage: as large as fits, never past
- * 1.2. On phones the slide flows instead (--k 1); unpinned on a wide screen it fits the width.
+ * Scale a deck slide (a .dk-canvas inside this .dk-fit) to one screen under the header: as large as
+ * fits, never past 1.2, and never below 0.8 of the width's fit (a short window scrolls the slide rather
+ * than shrinking its words). On phones the slide flows instead (--k 1).
  */
 export function useFit<T extends HTMLElement = HTMLElement>(w = 1440, h = 900) {
   const ref = useRef<T>(null);
@@ -350,25 +353,27 @@ export function useFit<T extends HTMLElement = HTMLElement>(w = 1440, h = 900) {
     const el = ref.current;
     if (!el) return;
     const phone = window.matchMedia("(max-width: 1080px)");
-    const stack = window.matchMedia(STACK_QUERY);
     const fit = () => {
       if (phone.matches) {
         el.style.setProperty("--k", "1");
         return;
       }
+      const stage = el.parentElement;
+      const pad = stage ? Number.parseFloat(getComputedStyle(stage).paddingTop) || 0 : 0;
       const byWidth = el.clientWidth / w;
-      const k = stack.matches ? Math.min(1, byWidth) : Math.min(1.2, byWidth, el.clientHeight / h);
+      const byHeight = (window.innerHeight - pad) / h;
+      const k = Math.min(1.2, byWidth, Math.max(byHeight, 0.8 * byWidth));
       el.style.setProperty("--k", (k > 0 ? k : 1).toFixed(4));
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     phone.addEventListener("change", fit);
-    stack.addEventListener("change", fit);
+    window.addEventListener("resize", fit);
     return () => {
       ro.disconnect();
       phone.removeEventListener("change", fit);
-      stack.removeEventListener("change", fit);
+      window.removeEventListener("resize", fit);
     };
   }, [w, h]);
   return ref;
