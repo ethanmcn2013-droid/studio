@@ -65,7 +65,7 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       await page.goto("/?theme=dark");
       await expect(page.locator(".ss[data-ready]")).toBeAttached({ timeout: 30_000 });
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-      await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+      await expect(page.locator("h1")).toHaveText("Project management for weddings.");
       // The document behind the page takes the page's own floor and colour
       // scheme, so the overscroll area and the scrollbar are not a white edge.
       const canvas = await page.evaluate(() => ({

@@ -26,7 +26,7 @@ const SWEEP = [
   { width: 2560, height: 1440 },
 ] as const;
 
-const SECTIONS = ["venues", "timeline", "analytics", "files", "chat", "waitlist", "pricing"] as const;
+const SECTIONS = ["venues", "pricing", "waitlist"] as const;
 
 function collectPageErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -55,7 +55,7 @@ test.describe("the home page, landing v3", () => {
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveText("Project management for the 80% not in tech.");
+    await expect(page.locator("h1")).toHaveText("Project management for weddings.");
     for (const id of SECTIONS) await expect(page.locator(`#${id}`), id).toBeAttached();
     await expect(page.locator("footer")).toContainText("Signal Studio Limited");
     // Every in-page link has somewhere to land.
@@ -122,11 +122,11 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     const group = page.getByRole("radiogroup", { name: /What do you run\?/ });
-    await expect(group.getByRole("radio")).toHaveCount(5);
-    await group.getByRole("radio", { name: "Venue" }).focus();
+    await expect(group.getByRole("radio")).toHaveCount(2);
+    await group.getByRole("radio", { name: "A wedding venue" }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(group.getByRole("radio", { name: "Building crew" })).toBeFocused();
-    await expect(group.getByRole("radio", { name: "Building crew" })).toHaveAttribute("aria-checked", "true");
+    await expect(group.getByRole("radio", { name: "Something else" })).toBeFocused();
+    await expect(group.getByRole("radio", { name: "Something else" })).toHaveAttribute("aria-checked", "true");
     await expect(group.locator('[tabindex="0"]')).toHaveCount(1);
   });
 
@@ -183,11 +183,11 @@ test.describe("the home page, landing v3", () => {
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
     await ready(page);
-    await page.locator("#chat").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800);
-    // The chat sample is shown finished, waiting on Apply, and nothing is typing.
-    await expect(page.locator(".cp-apply")).toContainText("Apply 3 steps");
-    await expect(page.locator(".cp-typing")).toHaveCount(0);
+    await page.locator("#venues").scrollIntoViewIfNeeded();
+    // The venue band is shown settled at once: its phone carries the venue's name without waiting on a beat.
+    await expect(page.locator("#venues .vp-from")).toHaveClass(/\bon\b/, { timeout: 1000 });
+    // Nothing on the board is being cued.
+    await expect(page.locator(".win .tk.cue")).toHaveCount(0);
   });
 
   test("stays free of console, page and request errors from top to bottom", async ({ page }) => {
