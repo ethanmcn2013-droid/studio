@@ -12,6 +12,7 @@ import "./landing-weddings.css";
 // Hand-placed, not from the canvas port: the deck scenes. Keep these imports, and their elements below, when re-porting.
 import { GiftScene } from "./scenes/gift-scene";
 import { GiftTimeline } from "./scenes/gift-timeline";
+import { VenueMap } from "./scenes/venue-map";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -728,6 +729,7 @@ class LandingV3 extends React.Component<any, any> {
 </section>
 <GiftScene />
 <GiftTimeline />
+<VenueMap />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
 <header className="pr-head">

@@ -145,6 +145,7 @@ describe("public story proof contract", () => {
       'id="sample"',
       "<GiftScene />",
       "<GiftTimeline />",
+      "<VenueMap />",
       'id="pricing"',
       'id="waitlist"',
     ];
