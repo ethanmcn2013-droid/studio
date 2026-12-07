@@ -16,6 +16,7 @@ import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
 import { HeroMessages } from "./scenes/hero-messages";
+import { HeroSignal } from "./scenes/hero-signal";
 // Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
 import { HeaderGround } from "./scenes/site-header";
 
@@ -589,6 +590,7 @@ class LandingV3 extends React.Component<any, any> {
 </header>
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
+<div className="hero-ink"><HeroSignal />
 <div className="wrap hero-in">
 <h1 className="h1 hl" id="hero-title"><span className="w"><span style={{'--k': '0'}}>Project</span></span> <span className="w"><span style={{'--k': '1'}}>management</span></span> <span className="w"><span style={{'--k': '2'}}>for</span></span> <span className="w"><span style={{'--k': '3'}}>weddings<em>.</em></span></span></h1>
 <p className="lede rise d2">Signal Studio keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Made for wedding venues. Nothing to set up.</p>
@@ -614,6 +616,9 @@ class LandingV3 extends React.Component<any, any> {
 <li>No advertising trackers</li>
 <li>Your work is never used to train a model</li>
 </ul>
+</div>
+</div>
+<div className="wrap hero-in hero-board">
 <div className="win-wrap rise d4" id="sample">
 <HeroMessages />
 <div className="win" role="group" aria-label="A working sample of the task board for The Orchard" data-reveal="board">

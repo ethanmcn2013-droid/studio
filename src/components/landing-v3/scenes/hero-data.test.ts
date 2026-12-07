@@ -26,7 +26,9 @@ test("the pile straightens into one list on a 64px pitch, inside the move", () =
   const lastLands = FOLD.fly[1] + (MESSAGES.length - 1) * FOLD.stagger;
   assert.ok(lastLands + FOLD.fade[1] <= FOLD.total, "the last message has given way before the move ends");
   assert.ok(FOLD.plate[1] <= FOLD.total && FOLD.show <= FOLD.plate[0]);
-  assert.ok(WAIT.at > 0 && WAIT.at < WAIT.phone);
+  // A page loaded with the place already high on the screen shows the board; one below plays when reached.
+  assert.ok(WAIT.away > 0 && WAIT.away < WAIT.desk && WAIT.desk < WAIT.phone && WAIT.phone < 1);
+  assert.ok(WAIT.dwell > 0);
 });
 
 test("each message becomes one of Mara & Finn's cards on the sample board", () => {

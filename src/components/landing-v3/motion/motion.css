@@ -54,28 +54,17 @@
 }
 .ss .m-ground[data-ground="ink"] { background-color: var(--m-ink); color: var(--m-on-ink); }
 
-/* Stations: a tall section whose stage stays pinned to the top of the screen while the reader scrolls
-   through it. --m-n stations, each taking --m-span of scroll; the last one gets half a span to read.
-   The stage's ground runs up behind the floating header; its slide keeps clear of it (padding). */
-.ss .m-stations {
-  --m-span: 70svh;
-  position: relative;
-  height: calc(100svh + (var(--m-n, 1) - 0.5) * var(--m-span));
-}
+/* Stations: a scene of several parts, from the decks. Nothing pins (the pinned walk read as choppy;
+   founder, December 2026): the stage sits in the page with every station shown, and each part plays
+   once as it comes into view. On a wide screen the stage's ground runs up behind the floating header
+   and its slide keeps clear of it (padding), one screen tall. */
+.ss .m-stations { position: relative; }
 .ss .m-stations[id] { scroll-margin-top: 0; }
-.ss .m-stage {
-  position: sticky;
-  top: 0;
-  box-sizing: border-box;
-  height: 100svh;
-  padding-top: var(--hdr-h, 72px);
-  overflow: hidden;
-}
+.ss .m-stage { position: static; box-sizing: border-box; padding-top: var(--hdr-h, 72px); }
 
-/* Phones, tablets and reduced motion: nothing pins. Stations stack and each settles or plays on its own. */
-@media (max-width: 1080px), (prefers-reduced-motion: reduce) {
-  .ss .m-stations { height: auto; }
-  .ss .m-stage { position: static; height: auto; padding-top: 0; overflow: visible; }
+/* Phones and tablets: the stack starts at the top of its ground. */
+@media (max-width: 1080px) {
+  .ss .m-stage { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ss .m-entering [data-m] { opacity: 1; transform: none; }

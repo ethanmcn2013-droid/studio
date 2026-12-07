@@ -1,7 +1,7 @@
 /*
  * The header (founder, December 2026). Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
- * At the top of the page it is a quiet bar on the page's white: the mark, two links and one clear action.
+ * At the top of the page it is a quiet bar on the hero's ink: the mark, two links and one clear action.
  * As soon as the page moves it draws in to a floating island, white glass over the white page and ink
  * glass over the ink scenes (site-header.tsx says which). The section being read lights its link with a
  * soft pill that glides between them. The bar keeps its height throughout, so nothing below it moves.
