@@ -70,12 +70,16 @@ export const HERO_STYLE_ID = "hm-boot";
 
 /*
  * Where the messages will play, the board starts out of sight (and out of its own observer, so the
- * page's cue on the late dates waits for it) and the messages' place shows.
+ * page's cue on the late dates waits for it) and the messages' place shows. The caption's words wait
+ * for the board as clear text; the caption itself is never hidden. Hidden by visibility or opacity
+ * while its entrance played, it made Chromium's renderer crash later on (a phone, scrolled back up to
+ * the hero, December 2026). The fold takes this one rule away, by its selector, as the board comes up.
  */
+export const CAPTION_RULE = ".ss .hero .win-cap{color:transparent}";
 const RULES =
   ".ss .hero .win-wrap{overflow:clip;overflow-clip-margin:48px}" +
   ".ss .hero .win{visibility:hidden;transform:translateY(200%)}" +
-  ".ss .hero .win-cap{visibility:hidden}" +
+  CAPTION_RULE +
   ".ss .hero .hm{display:block}";
 
 /**

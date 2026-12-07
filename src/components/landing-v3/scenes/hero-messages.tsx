@@ -17,7 +17,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { clamp, ease, lerp, startBeat, type Beat } from "../motion/clock";
 import { readMotion } from "../motion/scene";
-import { ARRIVE, FOLD, HERO_STYLE_ID, MESSAGES, WAIT, type Kind } from "./hero-data";
+import { ARRIVE, CAPTION_RULE, FOLD, HERO_STYLE_ID, MESSAGES, WAIT, type Kind } from "./hero-data";
 import "./hero-messages.css";
 
 const PHONE = "(max-width: 760px)";
@@ -46,6 +46,16 @@ type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: numbe
 const STYLE_PROPS = ["transform", "transform-origin", "opacity", "visibility", "overflow"] as const;
 const bare = (el: HTMLElement | null | undefined) => {
   if (el) for (const p of STYLE_PROPS) el.style.removeProperty(p);
+};
+
+/** Takes the boot's caption rule out of its sheet, leaving the board's rules as they are. */
+const CAPTION_SELECTOR = CAPTION_RULE.slice(0, CAPTION_RULE.indexOf("{"));
+const dropCaptionRule = (boot: HTMLElement) => {
+  const sheet = (boot as HTMLStyleElement).sheet;
+  if (!sheet) return;
+  for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+    if ((sheet.cssRules[i] as CSSStyleRule).selectorText === CAPTION_SELECTOR) sheet.deleteRule(i);
+  }
 };
 
 export function HeroMessages() {
@@ -263,10 +273,9 @@ export function HeroMessages() {
             win.style.transform = `translateY(${FOLD.lift}px)`;
             win.style.visibility = "visible";
             wrap.style.overflow = "visible";
-            if (cap) {
-              cap.style.opacity = "0";
-              cap.style.visibility = "visible";
-            }
+            // The caption's words come back under its fade (hero-data.ts says why only they waited).
+            if (cap) cap.style.opacity = "0";
+            dropCaptionRule(boot);
           });
           ctx.clock(FOLD.total, (_p, t) => draw(t));
         },

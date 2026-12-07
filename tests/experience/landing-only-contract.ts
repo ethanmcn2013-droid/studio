@@ -20,7 +20,7 @@ export function landingOnlyPageContract(subject: string, paths: string[]) {
           expect(new URL(page.url()).hash).toBe(section ? `#${section}` : "");
           await expect(page.locator(".ss[data-ready]")).toBeAttached({ timeout: 30_000 });
           await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-          await expect(page.locator("h1")).toHaveText("Project management for weddings.");
+          await expect(page.getByRole("heading", { level: 1 })).toHaveText("Project management for weddings.");
           await expect(page.locator(".hero-form")).toBeVisible();
           if (section) await expect(page.locator(`#${section}`)).toBeInViewport();
           else await expect(page.locator("#hero-email")).toBeInViewport();

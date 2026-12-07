@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { T } from "../motion/clock";
-import { ARRIVE, FOLD, HERO_BOOT, HERO_STYLE_ID, MESSAGES, WAIT } from "./hero-data";
+import { ARRIVE, CAPTION_RULE, FOLD, HERO_BOOT, HERO_STYLE_ID, MESSAGES, WAIT } from "./hero-data";
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
 const page = read("../landing-v3.tsx");
@@ -55,6 +55,16 @@ test("the boot holds only the hero's first frame, and steps aside for reduced mo
   assert.match(HERO_BOOT, /setTimeout\(/, "it takes itself away if the page never goes live");
   assert.doesNotMatch(HERO_BOOT, /#[0-9a-f]{3,8}\b/i, "no raw colours");
   assert.match(read("../landing-page.tsx"), /__html: HERO_BOOT/);
+});
+
+test("the caption waits by its words alone, and the fold takes that rule away by its selector", () => {
+  // Hiding the caption itself while its entrance played crashed Chromium's renderer later on.
+  assert.equal(CAPTION_RULE, ".ss .hero .win-cap{color:transparent}");
+  assert.ok(HERO_BOOT.includes(CAPTION_RULE));
+  const caption = HERO_BOOT.match(/[^}]*\.win-cap\{[^}]*\}/g) ?? [];
+  assert.equal(caption.length, 1, "one caption rule");
+  assert.doesNotMatch(caption[0], /visibility|opacity|display/);
+  assert.match(read("./hero-messages.tsx"), /dropCaptionRule\(boot\)/);
 });
 
 test("the scene sits in the board's place, ahead of the board, which it never edits", () => {

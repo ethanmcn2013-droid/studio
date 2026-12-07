@@ -53,11 +53,11 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-    await expect(page.locator("main")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("h1")).toHaveText("Project management for weddings.");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Project management for weddings.");
     for (const id of SECTIONS) await expect(page.locator(`#${id}`), id).toBeAttached();
-    await expect(page.locator("footer")).toContainText("Signal Studio Limited");
+    await expect(page.getByRole("contentinfo")).toContainText("Signal Studio Limited");
     // Every in-page link has somewhere to land.
     const orphans = await page.locator('a[href^="#"]').evaluateAll((links) =>
       links.map((link) => link.getAttribute("href")!).filter((href) => href !== "#" && !document.getElementById(href.slice(1))),
