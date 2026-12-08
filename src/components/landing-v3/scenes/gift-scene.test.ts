@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+const scene = read("./gift-scene.tsx");
+const css = read("./gift-scene.css");
+const FILM = new URL("../../../../public/landing/gift/gift-film.html", import.meta.url);
+
+test("the venues section embeds the real gift film, waiting, at the reading pace, venue first", () => {
+  assert.ok(existsSync(FILM), "the film is served from public/landing/gift");
+  assert.match(scene, /FILM_SRC = "\/landing\/gift\/gift-film\.html"/);
+  assert.match(scene, /FILM_PACE = 0\.8/);
+  assert.match(scene, /#side=\$\{side\}&pace=\$\{FILM_PACE\}&wait`/);
+  assert.ok(scene.indexOf('side: "venue"') < scene.indexOf('side: "couple"'), "the venue's side comes first");
+  // The film itself holds for the host and answers only its parent.
+  const film = readFileSync(FILM, "utf8");
+  assert.match(film, /<html lang="en" class="film">/);
+  assert.match(film, /on: !HP\.wait/);
+  assert.match(film, /e\.source !== window\.parent/);
+});
+
+test("the frames load lazily and play only while well in view", () => {
+  // No src in the markup: the src is set as a frame comes within a screen.
+  assert.doesNotMatch(scene, /<iframe[^>]*\ssrc=/);
+  assert.match(scene, /setAttribute\("src", filmSrc\(/);
+  assert.match(scene, /rootMargin: "100% 0px 100% 0px"/);
+  assert.match(scene, /PLAY_AT = 0\.5/);
+  assert.match(scene, /postMessage\(\{ gift: "film", on: value \}, window\.location\.origin\)/);
+  // Reduced motion and ?rest start nothing by themselves.
+  assert.match(scene, /if \(m\.rest \|\| m\.reduced\)/);
+});
+
+test("the films are a demonstration, not a form", () => {
+  const frame = scene.slice(scene.indexOf("<iframe"), scene.indexOf("/>", scene.indexOf("<iframe")));
+  assert.match(frame, /tabIndex=\{-1\}/);
+  assert.match(frame, /aria-hidden="true"/);
+  assert.match(frame, /title=\{f\.title\}/);
+  assert.match(scene, /className="gf-frame" aria-hidden="true"/);
+  assert.match(scene, /<p className="sr" id=\{`gf-says-\$\{f\.side\}`\}>/);
+  assert.match(css, /\.gf-frame iframe \{[^}]*pointer-events: none;/);
+});
+
+test("the section keeps its place, its words and its sample line, and drops the old stations", () => {
+  assert.match(scene, /id="venues"/);
+  assert.match(scene, /For venues/);
+  assert.match(scene, /Give every couple a private place to plan their wedding\./);
+  assert.match(scene, /Ask us a question/);
+  assert.match(scene, /Glenmara House and Orla &amp; Conor are the product’s own sample, not customers\./);
+  for (const gone of ["At your desk", "On their phone", "One sale", "The Orchard", "Mara &amp; Finn"]) assert.ok(!scene.includes(gone), gone);
+  // Plain words: no exclamation marks and no prices in this section.
+  const words = scene.match(/"[^"]*"/g) ?? [];
+  for (const w of words) {
+    assert.doesNotMatch(w, /!|€|\d+\/month/, w);
+    assert.doesNotMatch(w, / [–—-] /, w);
+  }
+});
