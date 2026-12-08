@@ -97,7 +97,9 @@ test.describe("the home page, landing v3", () => {
     await expect(messages).toHaveAttribute("data-scene", "waiting");
     await page.locator("#sample").scrollIntoViewIfNeeded();
     await expect(messages).toHaveAttribute("data-scene", "pile", { timeout: 10_000 });
-    await expect(page.locator(".hm-b.is-in")).toHaveCount(7);
+    // The deck's twelve, in its three looks: a phone's own messages, group chats and email.
+    await expect(page.locator(".hm-b.is-in")).toHaveCount(12);
+    for (const look of ["im", "wa", "mail", "call"]) await expect(page.locator(`.hm-b.hm-${look}`).first()).toBeVisible();
     // No more scrolling: the fold comes by itself.
     await expect(messages).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
     // At rest the board is the one the server sent: the scene leaves nothing on it.
@@ -181,14 +183,23 @@ test.describe("the home page, landing v3", () => {
     await page.locator("#sample").scrollIntoViewIfNeeded();
     await expect(page.locator(".hm")).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
     const counts = page.locator(".win .col-t .n");
-    // A step of the tasting is ticked off; Mara replies and the seating plan goes to To check; the winter menu is signed off.
+    // A step of the tasting is ticked off and the winter menu is signed off; then the work moves along the board a
+    // column at a time: the seating plan to To check, the tonic and olives to Waiting, the welcome sign to In progress.
     await expect(page.locator(".prog-n").first()).toHaveText("3/5", { timeout: 4000 });
+    await expect(page.locator(".tdone")).toContainText("59 done", { timeout: 4000 });
     const landed = page.locator('[data-card="c13"]');
     await expect(landed).toBeVisible({ timeout: 8000 });
     await expect(landed).toContainText("Mara replied");
     await expect(page.locator('[data-card="c7"]')).toBeHidden();
-    await expect(page.locator(".tdone")).toContainText("59 done", { timeout: 8000 });
-    await expect(counts).toHaveText(["23", "7", "4", "4"]);
+    await expect(page.locator('[data-card="c15"]')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('[data-card="c15"]')).toContainText("Waiting on the wine merchant");
+    await expect(page.locator('[data-card="c4"]')).toBeHidden();
+    await expect(page.locator('[data-card="c14"]')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('[data-card="c2"]')).toBeHidden();
+    await expect(counts).toHaveText(["22", "7", "5", "4"]);
+    // No column ever holds more than it has room for.
+    for (const col of await page.locator(".win .col").all())
+      expect(await col.evaluate((c) => c.scrollHeight <= c.clientHeight + 1)).toBe(true);
     // Then the first card invites a tick, and nothing of the moment is left on the board.
     await expect(page.locator(".win .tk.cue")).toHaveCount(1, { timeout: 6000 });
     await expect(page.locator(".bl-ghost")).toHaveCount(0);
@@ -215,9 +226,10 @@ test.describe("the home page, landing v3", () => {
     await page.mouse.down();
     await page.mouse.up();
     await page.waitForTimeout(9000);
-    // The reader's own tick and nothing else: the seating plan is still waiting on Mara.
+    // The reader's own tick and nothing else: the seating plan is still waiting on Mara, and nothing has moved.
     await expect(page.locator(".tdone")).toContainText("59 done");
-    await expect(page.locator('[data-card="c13"]')).toBeHidden();
+    await expect(page.locator('[data-card="c10"]')).toBeVisible();
+    for (const id of ["c13", "c14", "c15"]) await expect(page.locator(`[data-card="${id}"]`)).toBeHidden();
     await expect(page.locator('[data-card="c7"]')).toContainText("Waiting on Mara");
   });
 
@@ -320,7 +332,7 @@ test.describe("the home page, landing v3", () => {
     await expect(page.locator(".win .tk.cue")).toHaveCount(0);
     await expect(page.locator("#hm-boot")).toHaveCount(0);
     await expect(page.locator(".prog-n").first()).toHaveText("2/5");
-    await expect(page.locator('[data-card="c13"]')).toBeHidden();
+    for (const id of ["c13", "c14", "c15"]) await expect(page.locator(`[data-card="${id}"]`)).toBeHidden();
     await expect(page.locator(".hm")).toBeHidden();
     await expect(page.locator(".win")).toBeVisible();
   });

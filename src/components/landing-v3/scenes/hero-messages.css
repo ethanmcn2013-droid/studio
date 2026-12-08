@@ -1,35 +1,53 @@
 /*
- * The hero's messages, over the sample board's place (hero-messages.tsx). Hand-placed, not from the
- * canvas port. The what it is deck's chat pile, at 0.86 of the deck's size so the messages sit with the
- * page's own words; in the page's ink, paper and lines, so they follow its theme.
+ * The hero's messages, over the sample board's place (hero-messages.tsx). Hand-placed, not from the canvas
+ * port. The what it is deck's chat pile as updated on 7 and 8 December 2026 (collateral, 04-chats): twelve
+ * messages in the three looks they really arrive in, each with one toned-down cue and no app's name or marks.
+ * At 0.86 of the deck's size, and as much larger again as the board is (board-life.css), so the messages sit
+ * with the board they become. In the page's ink, paper and lines, so they follow its theme.
  *
  * Out of sight unless the boot has shown them (hero-data.ts): at rest, and without script, the board.
  */
 
 .ss .hm {
-  --hm-k: 0.86;
-  --hm-in: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --hm-k: calc(0.86 * var(--bl-k, 1));
+  --hm-grey: color-mix(in srgb, var(--ink) 8%, var(--surface));
+  --hm-blue: var(--lv3-c-0066da);
+  --hm-on-blue: var(--lv3-c-ffffff);
+  --hm-green: var(--lv3-c-0b7a4b);
+  --hm-tint: color-mix(in srgb, var(--hm-green) 10%, var(--surface));
+  --hm-tick: var(--lv3-c-0066da);
   --hm-rule: color-mix(in srgb, var(--ink) 12%, transparent);
-  --hm-done: color-mix(in srgb, var(--ink) 46%, transparent);
   --hm-lift: 0 1px 2px rgba(17, 17, 20, 0.06), 0 12px 32px rgba(17, 17, 20, 0.1);
+  /* the tail of a phone's message, drawn as part of the bubble: one curved path, in the bubble's own fill */
+  --hm-tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M0 0H8C8 11 12.5 18.5 22 22C12.5 22.6 5 21 0 17.5Z' fill='black'/%3E%3C/svg%3E");
   display: none;
   position: absolute;
   z-index: 2;
   top: 4px;
   left: 50%;
-  width: calc(768px * var(--hm-k));
-  height: calc(300px * var(--hm-k));
-  margin-left: calc(-384px * var(--hm-k));
+  width: calc(808px * var(--hm-k));
+  height: calc(500px * var(--hm-k));
+  margin-left: calc(-404px * var(--hm-k));
   text-align: left;
   pointer-events: none;
 }
-.ss.dark .hm { --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45); }
+.ss.dark .hm {
+  --hm-green: var(--lv3-c-45d495);
+  --hm-tint: color-mix(in srgb, var(--hm-green) 12%, var(--surface));
+  --hm-tick: var(--lv3-c-2684fc);
+  --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
 @media (prefers-color-scheme: dark) {
-  .ss:not(.light) .hm { --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45); }
+  .ss:not(.light) .hm {
+    --hm-green: var(--lv3-c-45d495);
+    --hm-tint: color-mix(in srgb, var(--hm-green) 12%, var(--surface));
+    --hm-tick: var(--lv3-c-2684fc);
+    --hm-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
 }
 .ss .hm-pile { margin: 0; padding: 0; list-style: none; }
 
-/* A message: in its place in the pile, tilted, waiting small and clear at its own tail until it lands. */
+/* A message: in its place in the pile, turned, waiting small and clear at its own tail until it lands. */
 .ss .hm-b {
   position: absolute;
   left: calc(var(--bx) * var(--hm-k));
@@ -44,6 +62,7 @@
   font-size: calc(20px * var(--hm-k));
   line-height: calc(28px * var(--hm-k));
   letter-spacing: -0.01em;
+  color: var(--ink);
   transform-origin: 0% 100%;
   box-shadow: var(--hm-lift);
   opacity: 0;
@@ -52,22 +71,90 @@
 }
 .ss .hm-b.is-in { opacity: 1; transform: rotate(var(--r)); }
 
-.ss .hm-in { background: var(--hm-in); color: var(--ink); border-bottom-left-radius: calc(6px * var(--hm-k)); }
-.ss .hm-out { background: var(--ink); color: var(--surface); border-bottom-right-radius: calc(6px * var(--hm-k)); transform-origin: 100% 100%; }
+/* A phone's own messages: sent in a blue bubble, received in a grey one, each with its tail. */
+.ss .hm-im.hm-in { background: var(--hm-grey); }
+.ss .hm-im.hm-out { background: var(--hm-blue); color: var(--hm-on-blue); transform-origin: 100% 100%; }
+.ss .hm-im::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: calc(22px * var(--hm-k));
+  height: calc(22px * var(--hm-k));
+  background: inherit;
+  pointer-events: none;
+  -webkit-mask: var(--hm-tail) 0 0 / 100% 100% no-repeat;
+  mask: var(--hm-tail) 0 0 / 100% 100% no-repeat;
+}
+.ss .hm-im.hm-out::after { right: calc(-7px * var(--hm-k)); }
+.ss .hm-im.hm-in::after { left: calc(-7px * var(--hm-k)); transform: scaleX(-1); }
+.ss .hm-seen {
+  position: absolute;
+  right: calc(8px * var(--hm-k));
+  top: calc(62px * var(--hm-k));
+  font-size: calc(15px * var(--hm-k));
+  line-height: calc(20px * var(--hm-k));
+  color: var(--ink-3);
+}
+
+/* A group chat: a pale green card with a sharp notch at its top corner, the sender's name on top, a time and two ticks. */
+.ss .hm-wa {
+  height: calc(72px * var(--hm-k));
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 0 calc(96px * var(--hm-k)) 0 calc(18px * var(--hm-k));
+  border-radius: calc(12px * var(--hm-k));
+  border-top-left-radius: 0;
+  background: var(--hm-tint);
+}
+.ss .hm-wa::before {
+  content: "";
+  position: absolute;
+  left: calc(-10px * var(--hm-k));
+  top: 0;
+  width: calc(11px * var(--hm-k));
+  height: calc(14px * var(--hm-k));
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.ss .hm-who { font-size: calc(15px * var(--hm-k)); line-height: calc(20px * var(--hm-k)); font-weight: 600; color: var(--hm-green); }
+.ss .hm-meta {
+  position: absolute;
+  right: calc(14px * var(--hm-k));
+  bottom: calc(9px * var(--hm-k));
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--hm-k));
+  font-size: calc(15px * var(--hm-k));
+  line-height: calc(20px * var(--hm-k));
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.ss .hm-tick { width: calc(18px * var(--hm-k)); height: calc(12px * var(--hm-k)); fill: none; stroke: var(--hm-tick); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Email and calls: a white card. Email carries an envelope, the subject in bold and who sent it, and when. */
 .ss .hm-card {
   background: var(--surface);
-  color: var(--ink);
-  border-radius: calc(16px * var(--hm-k));
-  border-bottom-left-radius: calc(6px * var(--hm-k));
-  padding-left: calc(18px * var(--hm-k));
+  border-radius: calc(12px * var(--hm-k));
+  padding-left: calc(16px * var(--hm-k));
   box-shadow: 0 0 0 1px var(--hm-rule), var(--hm-lift);
 }
-.ss .hm-ico { width: calc(20px * var(--hm-k)); height: calc(20px * var(--hm-k)); flex: none; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ss .hm-call .hm-ico { stroke: var(--ink); }
-
-/* The tail dot each message grows out of. */
-.ss .hm-pt { position: absolute; bottom: calc(-7px * var(--hm-k)); left: calc(-9px * var(--hm-k)); width: calc(10px * var(--hm-k)); height: calc(10px * var(--hm-k)); border-radius: 999px; background: var(--hm-done); }
-.ss .hm-out .hm-pt { left: auto; right: calc(-9px * var(--hm-k)); background: var(--ink); }
+.ss .hm-mail { height: calc(72px * var(--hm-k)); gap: calc(14px * var(--hm-k)); padding-right: calc(24px * var(--hm-k)); }
+.ss .hm-env {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40px * var(--hm-k));
+  height: calc(40px * var(--hm-k));
+  flex: none;
+  border-radius: 999px;
+  background: var(--hm-grey);
+}
+.ss .hm-mb { display: flex; flex-direction: column; }
+.ss .hm-mail .hm-t { font-weight: 600; }
+.ss .hm-from { font-size: calc(15px * var(--hm-k)); line-height: calc(20px * var(--hm-k)); color: var(--ink-3); }
+.ss .hm-ico { width: calc(20px * var(--hm-k)); height: calc(20px * var(--hm-k)); flex: none; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Someone typing: three dots where the message will land. */
 .ss .hm-typing {
@@ -81,7 +168,7 @@
   padding: 0 calc(18px * var(--hm-k));
   border-radius: calc(24px * var(--hm-k));
   border-bottom-left-radius: calc(6px * var(--hm-k));
-  background: var(--hm-in);
+  background: var(--hm-grey);
   opacity: 0;
   transform: rotate(var(--tr, 0deg));
   transform-origin: 0% 100%;
@@ -93,29 +180,50 @@
 
 /* The fold: script moves every message each frame; only the lift flattens to a line, over the move time. */
 .ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease); }
-.ss .hm.is-fold .hm-out .hm-pt { left: calc(-9px * var(--hm-k)); right: auto; }
 
-/* Phones: one column, the deck's stacked slide; the messages come one after another. */
+/*
+ * Phones: one column, the deck's stacked slide; the messages come one after another. The board's place is 400px
+ * tall there, so the messages are set smaller, and of the five that only show how it piles up, just the last
+ * comes: "Can someone just make a list?", which the board answers.
+ */
 @media (max-width: 760px) {
-  .ss .hm { --hm-k: 1; top: 12px; left: 16px; right: 16px; width: auto; height: auto; margin: 0; }
-  .ss .hm-pile { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ss .hm { --hm-k: 1; top: 10px; left: 16px; right: 16px; width: auto; height: auto; margin: 0; }
+  .ss .hm-pile { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+  .ss .hm-x:not(:last-child) { display: none; }
   .ss .hm-b {
     position: relative;
     left: auto;
     top: auto;
     height: auto;
-    min-height: 44px;
-    max-width: calc(100% - 24px);
-    margin-left: 14px;
-    padding: 10px 16px;
-    font-size: 16px;
-    line-height: 24px;
+    min-height: 36px;
+    max-width: calc(100% - 20px);
+    margin-left: 10px;
+    padding: 8px 14px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 20px;
     white-space: normal;
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(17, 17, 20, 0.06), 0 6px 16px rgba(17, 17, 20, 0.08);
     transform: translateY(8px) scale(0.3);
   }
   .ss .hm-b.is-in { transform: none; }
-  .ss .hm-card { padding-left: 14px; box-shadow: 0 0 0 1px var(--hm-rule); }
-  .ss .hm-out { align-self: flex-end; margin-left: 0; margin-right: 14px; }
+  .ss .hm-im::after { width: 16px; height: 16px; }
+  .ss .hm-im.hm-out::after { right: -5px; }
+  .ss .hm-im.hm-in::after { left: -5px; }
+  .ss .hm-card { margin-left: 0; border-radius: 12px; box-shadow: 0 0 0 1px var(--hm-rule), 0 1px 2px rgba(17, 17, 20, 0.06), 0 6px 16px rgba(17, 17, 20, 0.08); }
+  .ss .hm-out { align-self: flex-end; margin-left: 0; margin-right: 10px; }
+  .ss .hm-ico { width: 16px; height: 16px; }
   .ss .hm-typing { display: none; }
+  .ss .hm-wa { padding: 7px 74px 7px 12px; border-radius: 10px; border-top-left-radius: 0; }
+  .ss .hm-wa::before { left: -8px; width: 9px; height: 11px; }
+  .ss .hm-who, .ss .hm-meta, .ss .hm-from { font-size: 13px; line-height: 16px; }
+  .ss .hm-meta { right: 10px; bottom: 7px; gap: 3px; }
+  .ss .hm-tick { width: 15px; height: 10px; }
+  .ss .hm-mail { gap: 10px; padding: 7px 14px 7px 10px; }
+  .ss .hm-env { width: 28px; height: 28px; }
+  .ss .hm-seen { display: none; }
+}
+/* The narrowest phones wrap more of each line, so the missed call steps aside to keep the rest whole. */
+@media (max-width: 389px) {
+  .ss .hm-call { display: none; }
 }

@@ -16,7 +16,7 @@ import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
 import { HeroMessages } from "./scenes/hero-messages";
-import { LIFE, LIFE_CARDS, STEPS, glide } from "./scenes/board-life";
+import { CARRIES, LIFE, LIFE_CARDS, STEPS, glide } from "./scenes/board-life";
 import { readMotion } from "./motion/scene";
 import "./scenes/board-life.css";
 import { HeroSignal } from "./scenes/hero-signal";
@@ -27,7 +27,7 @@ const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
 const RUN_LABEL = { Venue: "A wedding venue", "Something else": "Something else" };
 
-const CARDS = [{"id": "c0", "col": 0, "title": "Agree the winter price list"}, {"id": "c1", "col": 0, "title": "Order the heating manifold"}, {"id": "c2", "col": 0, "title": "Reprint the faded welcome sign"}, {"id": "c3", "col": 0, "title": "Hire extra glassware for the launch evening"}, {"id": "c4", "col": 1, "title": "Order tonic and the good olives"}, {"id": "c5", "col": 1, "title": "Menu tasting at The Orchard"}, {"id": "c6", "col": 1, "title": "Build the Saturday run-sheet"}, {"id": "c7", "col": 2, "title": "Approve the seating plan"}, {"id": "c8", "col": 2, "title": "Chase florist deposit"}, {"id": "c9", "col": 2, "title": "Confirm the band’s arrival time with The Lindens"}, {"id": "c13", "col": 3, "title": "Approve the seating plan"}, {"id": "c10", "col": 3, "title": "Sign off the winter menu"}, {"id": "c11", "col": 3, "title": "Approve the brochure copy"}, {"id": "c12", "col": 3, "title": "Lay out the long table for twenty"}];
+const CARDS = [{"id": "c0", "col": 0, "title": "Agree the winter price list"}, {"id": "c1", "col": 0, "title": "Order the heating manifold"}, {"id": "c2", "col": 0, "title": "Reprint the faded welcome sign"}, {"id": "c3", "col": 0, "title": "Hire extra glassware for the launch evening"}, {"id": "c14", "col": 1, "title": "Reprint the faded welcome sign"}, {"id": "c4", "col": 1, "title": "Order tonic and the good olives"}, {"id": "c5", "col": 1, "title": "Menu tasting at The Orchard"}, {"id": "c6", "col": 1, "title": "Build the Saturday run-sheet"}, {"id": "c15", "col": 2, "title": "Order tonic and the good olives"}, {"id": "c7", "col": 2, "title": "Approve the seating plan"}, {"id": "c8", "col": 2, "title": "Chase florist deposit"}, {"id": "c9", "col": 2, "title": "Confirm the band’s arrival time with The Lindens"}, {"id": "c13", "col": 3, "title": "Approve the seating plan"}, {"id": "c10", "col": 3, "title": "Sign off the winter menu"}, {"id": "c11", "col": 3, "title": "Approve the brochure copy"}, {"id": "c12", "col": 3, "title": "Lay out the long table for twenty"}];
 const COL_BASE = [23, 7, 5, 4];
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -47,8 +47,8 @@ class LandingV3 extends React.Component<any, any> {
     super(props);
     this.state = {
       run: null, done: [], gone: [], toast: [], bump: false, say: '', cue: null, rover: 'c0', flashRun: false,
-      // the board's working moment (board-life.ts): steps ticked on the tasting, Mara's reply, where the seating plan is
-      steps: STEPS.from, replied: false, moved: 0,
+      // the board's working moment (board-life.ts): steps ticked on the tasting, Mara's reply, and where each moving card is
+      steps: STEPS.from, replied: false, moved: 0, waited: 0, picked: 0,
       email: '', wl: 'idle', wlKind: null, wlMsg: '', wlFrom: 'close',
       sticky: false, vp: false, vpWide: false
     };
@@ -369,7 +369,8 @@ class LandingV3 extends React.Component<any, any> {
   }
 
   // ---------- the board's working moment (board-life.ts) ----------
-  // Three ordinary things the team does on the board's own cards, one after another; then the board is the reader's.
+  // Ordinary things the team does on the board's own cards, one after another, the work moving along the board a
+  // column at a time; then the board is the reader's.
   playBoard() {
     if (this.lifePlayed) return;
     this.lifePlayed = true;
@@ -393,29 +394,39 @@ class LandingV3 extends React.Component<any, any> {
       ping(c && c.querySelector('.prog .av'));
       at(260, () => this.setState({ steps: STEPS.from + 1 }, () => this.roll(c && c.querySelector('.prog-n'))));
     });
-    at(LIFE.reply, () => this.setState({ replied: true }));
-    at(LIFE.move, () => this.moveCard());
     at(LIFE.done, () => {
       const c = card(LIFE_CARDS.done);
       ping(c && c.querySelector('.av'));
       at(320, () => this.teamTick(LIFE_CARDS.done));
     });
+    at(LIFE.reply, () => this.setState({ replied: true }));
+    at(LIFE.move, () => this.carry('moved'));
+    // whoever has the card says so with their face, then it goes
+    const handOn = (key) => {
+      const c = card(CARRIES[key].from);
+      ping(c && c.querySelector('.av'));
+      at(LIFE.lift, () => this.carry(key));
+    };
+    at(LIFE.wait, () => handOn('waited'));
+    at(LIFE.pick, () => handOn('picked'));
     at(LIFE.cue, () => this.cueBoard());
   }
   // a number on the board changes: the new one drops into place
   roll(el) { this.anim(el, [{ transform: 'translateY(-55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, fill: 'none' }); }
   colCount(i) { return this.$(`.win .col:nth-child(${i + 1}) .col-t .n`); }
-  // the seating plan is picked up from Waiting and set down at the top of To check
-  moveCard() {
-    const from = this.$(`.win [data-card="${LIFE_CARDS.reply}"] .tk`), to = this.$(`.win [data-card="${LIFE_CARDS.landed}"] .tk`), host = this.$('.win');
-    if (!from || !to || !host || !host.animate) { this.setState({ moved: 2 }); return; }
+  // a card is picked up from its column and set down at the top of the next (CARRIES in board-life.ts)
+  carry(key) {
+    const { from: a, to: b, cols } = CARRIES[key];
+    const from = this.$(`.win [data-card="${a}"] .tk`), to = this.$(`.win [data-card="${b}"] .tk`), host = this.$('.win');
+    if (!from || !to || !host || !host.animate) { this.setState({ [key]: 2 }); return; }
     const g = glide(from, to, host, LIFE.glide * (this.lifeSlow || 1));
     this.glider = g;
-    this.setState({ moved: 1 }, () => {
-      this.roll(this.colCount(2));
+    this.setState({ [key]: 1 }, () => {
+      this.roll(this.colCount(cols[0]));
       requestAnimationFrame(() => g.fly().then(() => {
         if (this.dead) return;
-        this.setState({ moved: 2 }, () => { this.roll(this.colCount(3)); requestAnimationFrame(() => { g.drop(); this.glider = null; }); });
+        // the card itself fades in under its copy, and only then does the copy go: no blink as it lands
+        this.setState({ [key]: 2 }, () => { this.roll(this.colCount(cols[1])); this.later(() => { g.drop(); if (this.glider === g) this.glider = null; }, LIFE.settle); });
       }));
     });
   }
@@ -447,8 +458,15 @@ class LandingV3 extends React.Component<any, any> {
 
   // ---------- board ----------
   visibleCards() { return CARDS.filter((c) => this.state.gone.indexOf(c.id) === -1 && this.onBoard(c.id)); }
-  // the seating plan is in Waiting until it moves, then in To check (c13)
-  onBoard(id) { const m = this.state.moved; return id === LIFE_CARDS.reply ? m === 0 : id === LIFE_CARDS.landed ? m === 2 : true; }
+  // a moving card is in its own column until it moves, then in its place in the next (CARRIES in board-life.ts)
+  onBoard(id) {
+    for (const key of Object.keys(CARRIES)) {
+      const s = this.state[key];
+      if (id === CARRIES[key].from) return s === 0;
+      if (id === CARRIES[key].to) return s === 2;
+    }
+    return true;
+  }
   focusCard(id) {
     this.later(() => { const el = this.$(`[data-card="${id}"] .tk-ck`); if (el) el.focus(); }, 30);
   }
@@ -504,6 +522,7 @@ class LandingV3 extends React.Component<any, any> {
 
   renderBoard() {
     const { done, gone, toast, bump, say, cue, rover, steps, replied, moved } = this.state;
+    const carries = Object.keys(CARRIES).map((key) => ({ ...CARRIES[key], s: this.state[key] }));
     const bd = { bump: bump ? 'bump' : '', say: say, undo: () => this.undo(), key: (e) => this.boardKey(e),
       // Undo never leaves while the pointer or focus is on it, and never sooner than it promised
       hold: () => clearTimeout(this.toastT),
@@ -513,17 +532,16 @@ class LandingV3 extends React.Component<any, any> {
     const roverId = vis.some((c) => c.id === rover) ? rover : (vis[0] || {}).id;
     CARDS.forEach((c) => {
       const isDone = done.indexOf(c.id) !== -1, isGone = gone.indexOf(c.id) !== -1;
-      // the seating plan: lifted out of Waiting (its place closes), and its place in To check opens as it is carried there
-      const lifted = c.id === LIFE_CARDS.reply && moved > 0, landing = c.id === LIFE_CARDS.landed && moved === 1;
-      const shut = lifted || (c.id === LIFE_CARDS.landed && moved === 0);
+      // a moving card: lifted out of its column (its place closes), and its place in the next opens as it is carried there
+      const lifted = carries.some((k) => c.id === k.from && k.s > 0), landing = carries.some((k) => c.id === k.to && k.s === 1);
+      const shut = lifted || carries.some((k) => c.id === k.to && k.s === 0);
       if (isGone) n[c.col] -= 1;
       bd[c.id] = { p: isDone ? 'true' : 'false', c: (isDone ? 'is-done' : '') + (cue === c.id ? ' cue' : '') + (isDone && this.state.kb ? ' kb' : '') + (lifted ? ' is-lifted' : '') + (landing ? ' is-landing' : '') + (c.id === LIFE_CARDS.reply && replied && !moved ? ' bl-heard' : ''), w: isGone || shut ? 'is-gone' : '',
         ti: c.id === roverId ? 0 : -1, t: (e) => (isDone ? null : this.tick(c.id, e)),
         // a press anywhere on the card ticks it; the circle is still the button, so it is not counted twice
         tc: (e) => { if (isDone || (e.target.closest && e.target.closest('.tk-ck'))) return; this.tick(c.id, e); } };
     });
-    if (moved > 0) n[2] -= 1;
-    if (moved === 2) n[3] += 1;
+    carries.forEach((k) => { if (k.s > 0) n[k.cols[0]] -= 1; if (k.s === 2) n[k.cols[1]] += 1; });
     bd.steps = steps + '/' + STEPS.of;
     bd.dots = Array.from({ length: STEPS.of }, (_, i) => <i key={i} className={i < steps ? (steps > STEPS.from && i === steps - 1 ? 'on bl-new' : 'on') : undefined} />);
     bd.replied = replied;
@@ -767,6 +785,11 @@ class LandingV3 extends React.Component<any, any> {
 <div className="col">
 <div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" /></svg><b>In progress</b><span className="n">{v.bd.n1}</span></div>
 </div>
+<div className={`tkw ${v.bd.c14.w}`} data-card="c14"><div className="tkw-in">
+<div className={`tk ${v.bd.c14.c}`} onClick={v.bd.c14.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c14.ti} aria-pressed={v.bd.c14.p} onClick={v.bd.c14.t} aria-label="Mark done: Reprint the faded welcome sign"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Reprint the faded welcome sign</span>
+<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>3 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
+<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
+</div></div>
 <div className={`tkw ${v.bd.c4.w}`} data-card="c4"><div className="tkw-in">
 <div className={`tk ${v.bd.c4.c}`} onClick={v.bd.c4.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c4.ti} aria-pressed={v.bd.c4.p} onClick={v.bd.c4.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Order tonic and the good olives</span>
 <div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
@@ -789,6 +812,12 @@ class LandingV3 extends React.Component<any, any> {
 <div className="col">
 <div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><b>Waiting</b><span className="n">{v.bd.n2}</span></div>
 </div>
+<div className={`tkw ${v.bd.c15.w}`} data-card="c15"><div className="tkw-in">
+<div className={`tk ${v.bd.c15.c}`} onClick={v.bd.c15.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c15.ti} aria-pressed={v.bd.c15.p} onClick={v.bd.c15.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Order tonic and the good olives</span>
+<span className="wait"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>the wine merchant</b></span>
+<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
+<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
+</div></div>
 <div className={`tkw ${v.bd.c7.w}`} data-card="c7"><div className="tkw-in">
 <div className={`tk ${v.bd.c7.c}`} onClick={v.bd.c7.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c7.ti} aria-pressed={v.bd.c7.p} onClick={v.bd.c7.t} aria-label="Mark done: Approve the seating plan"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Approve the seating plan</span>
 <span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Seating plan v4</span><span className="att-k">PDF</span></span>
