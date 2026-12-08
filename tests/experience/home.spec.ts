@@ -245,7 +245,8 @@ test.describe("the home page, landing v3", () => {
     await expect(page.locator("#venues .gf-film")).toHaveCount(2);
     for (const film of await page.locator("#venues .gf-film").all()) {
       await expect(film).toHaveAttribute("data-film", "still");
-      await expect(film.locator(".gf-play")).toHaveText("Play the film");
+      await expect(film.locator(".gf-play")).toHaveText(/^Play the (venue's|couple's) film$/);
+      await expect(film.locator(".gf-play")).not.toHaveAttribute("aria-pressed", /.*/);
     }
     // Nothing on the board is being cued, and the hero shows the board itself, not its messages.
     await expect(page.locator(".win .tk.cue")).toHaveCount(0);

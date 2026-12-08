@@ -399,15 +399,19 @@ const nextConfig: NextConfig = {
         // The venue's gift, played through (public/landing/gift/gift-film.html): the landing page
         // frames it same-origin in its venues section. Same-origin framing for this one tree only;
         // every other path keeps DENY and frame-ancestors 'none'. The film is self-contained (inline
-        // script and style, data: fonts), which the site-wide policy already allows.
+        // script and style, data: fonts), which the site-wide policy already allows. It is a part of
+        // the home page, not a page of its own, so it is kept out of every index.
         source: "/landing/gift/:path*",
-        headers: securityHeaders.map((h) =>
-          h.key === "X-Frame-Options"
-            ? { ...h, value: "SAMEORIGIN" }
-            : h.key === "Content-Security-Policy-Report-Only"
-              ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
-              : h,
-        ),
+        headers: [
+          ...securityHeaders.map((h) =>
+            h.key === "X-Frame-Options"
+              ? { ...h, value: "SAMEORIGIN" }
+              : h.key === "Content-Security-Policy-Report-Only"
+                ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+                : h,
+          ),
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
       },
       {
         // The Email Lab (/hq/email-lab) previews rendered emails in

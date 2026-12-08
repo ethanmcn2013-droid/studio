@@ -11,7 +11,8 @@
  *   - Each frame gets its src only as it comes within a screen of view (#side=...&pace=0.8&wait), and
  *     holds until this page posts {gift: "film", on: true}.
  *   - A film plays only while it is well in view (half or more) and stops as it leaves. At most one plays:
- *     the one most in view. Pause stops it for good, until Play.
+ *     the one most in view. Pause stops it for good, until Play. The button says what it will do
+ *     and which film it is for; it carries no pressed state, so it is never read as the opposite.
  *   - The films are a demonstration, not a form: the frames are inert (no pointer, no tab stop, hidden
  *     from assistive tech), and a visually hidden line says what each one shows.
  *   - Reduced motion and ?rest: the films load but do not start by themselves; each shows the gift's
@@ -30,13 +31,14 @@ export const filmSrc = (side: Side) => `${FILM_SRC}#side=${side}&pace=${FILM_PAC
 
 type Side = "venue" | "couple";
 
-const FILMS: Array<{ side: Side; n: string; label: string; line: string; title: string; says: string }> = [
+const FILMS: Array<{ side: Side; n: string; label: string; line: string; title: string; says: string; film: string }> = [
   {
     side: "venue",
     n: "01",
     label: "At the venue",
     line: "The venue gives a plan. Their names and date go in, and the plan is sealed and handed over.",
     title: "The venue gives a plan, played through",
+    film: "the venue's film",
     says:
       "A film of the venue's side. At Glenmara House the coordinator types Orla & Conor and their date, makes their plan and seals it. They copy a message with the couple's link and code, show a code to scan, and mark the plan as handed over.",
   },
@@ -46,6 +48,7 @@ const FILMS: Array<{ side: Side; n: string; label: string; line: string; title: 
     label: "With the couple",
     line: "The couple open it. It arrives sealed, from the venue, and becomes a plan of their own.",
     title: "The couple open their plan, played through",
+    film: "the couple's film",
     says:
       "A film of the couple's side. Orla & Conor's email arrives, they open their plan from it, lift the seal, turn the card to its cover and back, and start their plan. The card becomes their start page.",
   },
@@ -53,12 +56,18 @@ const FILMS: Array<{ side: Side; n: string; label: string; line: string; title: 
 
 /** How much of a frame must show before it plays. */
 const PLAY_AT = 0.5;
+/**
+ * A film someone has just asked to play with its button plays with less of it showing: pressing the
+ * button can scroll the page so the button shows, and with it less than half of a tall frame.
+ */
+const ASKED_AT = 0.25;
 
 export function GiftScene() {
   const { ref } = useScene<HTMLElement>({});
   const frames = useRef<Array<HTMLIFrameElement | null>>([]);
   const [paused, setPaused] = useState<[boolean, boolean]>([false, false]);
   const pausedRef = useRef(paused);
+  const asked = useRef<[boolean, boolean]>([false, false]);
   const [handed, setHanded] = useState(false);
   const sync = useRef<() => void>(() => {});
 
@@ -84,7 +93,7 @@ export function GiftScene() {
     const decide = () => {
       let pick = -1;
       for (let i = 0; i < els.length; i++) {
-        if (!loaded[i] || pausedRef.current[i] || ratio[i] < PLAY_AT) continue;
+        if (!loaded[i] || pausedRef.current[i] || ratio[i] < (asked.current[i] ? ASKED_AT : PLAY_AT)) continue;
         if (pick < 0 || ratio[i] > ratio[pick]) pick = i;
       }
       els.forEach((_, i) => {
@@ -125,7 +134,7 @@ export function GiftScene() {
         if (ratio[1] >= 0.2) setHanded(true);
         decide();
       },
-      { threshold: [0, 0.25, PLAY_AT, 0.75, 1] },
+      { threshold: [0, ASKED_AT, PLAY_AT, 0.75, 1] },
     );
     for (const el of els) {
       lazy.observe(el!);
@@ -143,6 +152,7 @@ export function GiftScene() {
   const toggle = (i: number) => {
     const next: [boolean, boolean] = [...pausedRef.current] as [boolean, boolean];
     next[i] = !next[i];
+    asked.current[i] = !next[i];
     pausedRef.current = next;
     setPaused(next);
     sync.current();
@@ -186,11 +196,10 @@ export function GiftScene() {
                     <button
                       type="button"
                       className="gf-play"
-                      aria-pressed={paused[i]}
                       aria-describedby={`gf-says-${f.side}`}
                       onClick={() => toggle(i)}
                     >
-                      {paused[i] ? "Play the film" : "Pause the film"}
+                      {paused[i] ? `Play ${f.film}` : `Pause ${f.film}`}
                     </button>
                   </div>
                   {i === 0 ? <i className="gf-hand" aria-hidden="true" /> : null}

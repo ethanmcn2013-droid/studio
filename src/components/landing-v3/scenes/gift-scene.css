@@ -5,8 +5,13 @@
  *
  * Each frame is sized to the film inside it: the film draws the gift at 1440 x 900 scaled to the frame's
  * width less its own 24px sides, and puts its caption row under it. So a frame is the film's width plus
- * 48px, and the film's height (5/8 of its width) plus the caption row (--gf-cap). On a wide screen the
- * frame also keeps the film and its caption inside one screen under the header.
+ * 48px, and the film's height (5/8 of its width) plus the caption row (--gf-cap).
+ *
+ * On a wide screen each act is a row that wraps. The film asks for the width that keeps it and its
+ * caption inside one screen under the header (--gf-fit). Where that leaves room beside it (short,
+ * wide screens such as 1280 x 720 and 1366 x 768), the act's label and line sit to its left and the
+ * film takes the rest. Where it does not, the film drops under the words and fills the column, so its
+ * edges always meet the act's rule; there the caption row may run a little under the fold.
  */
 
 .ss #venues {
@@ -20,17 +25,16 @@
 /* ── The two acts ───────────────────────────────────────────────────────── */
 .ss #venues .gf-acts { margin-top: 48px; }
 .ss #venues .gf-act { position: relative; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
-.ss #venues .gf-say { display: grid; grid-template-columns: 336px minmax(0, 1fr); column-gap: 48px; align-items: baseline; }
-.ss #venues .gf-k { color: var(--dk-fg); white-space: nowrap; }
+.ss #venues .gf-say { display: flex; flex-wrap: wrap; column-gap: 48px; row-gap: 8px; align-items: baseline; }
+.ss #venues .gf-k { flex: 0 0 336px; max-width: 100%; color: var(--dk-fg); white-space: nowrap; }
 .ss #venues .gf-n { margin-right: 8px; color: var(--dk-fg3); }
-.ss #venues .gf-line { max-width: 760px; color: var(--dk-fg2); }
+.ss #venues .gf-line { flex: 1 1 360px; max-width: 760px; color: var(--dk-fg2); }
 
-/* The frame: the film's width plus its sides, and never taller than one screen under the header. */
+/* The frame: the film's width plus its sides. */
 .ss #venues .gf-film { margin-top: 24px; }
 .ss #venues .gf-frame { container-type: inline-size; margin-inline: calc(-1 * var(--gf-side)); }
 .ss #venues .gf-frame iframe {
-  --gf-fit: calc((100svh - var(--hdr-h, 72px) - 32px - var(--gf-cap)) * 1.6 + 2 * var(--gf-side));
-  --gf-w: min(100cqi, var(--gf-fit));
+  --gf-w: 100cqi;
   display: block;
   width: var(--gf-w);
   height: calc((var(--gf-w) - 2 * var(--gf-side)) * 0.625 + var(--gf-cap));
@@ -82,6 +86,17 @@
   .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #venues .d-head { margin-top: 12px; }
   .ss #venues .d-foot { margin-top: 32px; }
+
+  /* Each act: the words, then the film; side by side where the film leaves room, else stacked. */
+  .ss #venues {
+    /* The film's width (without its sides) that keeps it and its caption in one screen under the header. */
+    --gf-fit: calc((100svh - var(--hdr-h, 72px) - 32px - var(--gf-cap)) * 1.6);
+  }
+  .ss #venues .gf-act { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 48px; row-gap: 24px; }
+  .ss #venues .gf-say { flex: 1 0 240px; min-width: 0; }
+  .ss #venues .gf-film { flex: 1 0 var(--gf-fit); min-width: 0; max-width: 100%; margin-top: 0; }
+  .ss #venues .gf-hand { flex: 0 0 auto; margin-top: 0; }
+  .ss #venues .gf-act > .gf-hand { margin-right: 100%; }
 }
 
 /* ── Phones and tablets: one column; each film runs the column's full width, edge to edge on a phone. ── */
@@ -92,13 +107,15 @@
   .ss #venues .gf-k { white-space: normal; }
   .ss #venues .gf-line { margin-top: 8px; }
   .ss #venues .gf-film { margin-top: 16px; }
-  .ss #venues .gf-frame iframe { --gf-w: 100cqi; }
   .ss #venues .gf-hand { height: 48px; margin-top: 16px; }
-  .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; }
+  .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; margin-bottom: 24px; }
   .ss #venues .gv-ask-s { white-space: normal; }
 }
 @media (max-width: 760px) {
-  .ss #venues .gf-frame { margin-inline: -20px; }
+  /* Edge to edge, with the film's caption on the page's 20px gutter: the frame bleeds its own 24px
+     sides past the 20px gutter, and the section clips the 4px of the film's ground that falls outside. */
+  .ss #venues { overflow-x: clip; }
+  .ss #venues .gf-frame { margin-inline: calc(-1 * var(--gf-side)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
