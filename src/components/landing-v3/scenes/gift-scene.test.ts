@@ -28,7 +28,9 @@ test("the frames load lazily and play only while well in view", () => {
   assert.match(scene, /PLAY_AT = 0\.5/);
   // A film someone asked to play with its button still plays if its button scrolled half of it away.
   assert.match(scene, /ASKED_AT = 0\.25/);
-  assert.match(scene, /ratio\[i\] < \(asked\.current\[i\] \? ASKED_AT : PLAY_AT\)/);
+  // So does a film whose own button has focus: tabbing to it can scroll half of a tall frame away.
+  assert.match(scene, /const near = asked\.current\[i\] \|\| focused === i;/);
+  assert.match(scene, /ratio\[i\] < \(near \? ASKED_AT : PLAY_AT\)/);
   assert.match(scene, /postMessage\(\{ gift: "film", on: value \}, window\.location\.origin\)/);
   // Reduced motion and ?rest start nothing by themselves.
   assert.match(scene, /if \(m\.rest \|\| m\.reduced\)/);
@@ -42,6 +44,22 @@ test("the films are a demonstration, not a form", () => {
   assert.match(scene, /className="gf-frame" aria-hidden="true"/);
   assert.match(scene, /<p className="sr" id=\{`gf-says-\$\{f\.side\}`\}>/);
   assert.match(css, /\.gf-frame iframe \{[^}]*pointer-events: none;/);
+});
+
+test("a playing film never keeps the page's focus", () => {
+  // The film's pointer presses real controls that take focus; the page hands it back.
+  assert.match(scene, /document\.addEventListener\("focusin", onFocusIn\)/);
+  assert.match(scene, /window\.addEventListener\("blur", onBlur\)/);
+  assert.match(scene, /window\.setTimeout\(\(\) => holdFocus\(els, last\), 0\)/);
+  assert.match(scene, /document\.removeEventListener\("focusin", onFocusIn\)/);
+  assert.match(scene, /window\.removeEventListener\("blur", onBlur\)/);
+  const hold = scene.slice(scene.indexOf("export function holdFocus"), scene.indexOf("export function GiftScene"));
+  assert.match(hold, /if \(!active \|\| !films\.includes\(active as HTMLIFrameElement\)\) return;/);
+  assert.match(hold, /window\.focus\(\);/);
+  assert.match(hold, /last\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(hold, /\.blur\(\)/);
+  // The page only remembers its own elements, never a film.
+  assert.match(scene, /if \(!\(t instanceof HTMLElement\) \|\| els\.includes\(t as HTMLIFrameElement\)\) return;\s+last = t;/);
 });
 
 test("the section keeps its place, its words and its sample line, and drops the old stations", () => {
