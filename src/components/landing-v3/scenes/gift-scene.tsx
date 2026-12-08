@@ -14,7 +14,9 @@
  *     the one most in view. Pause stops it for good, until Play. The button says what it will do
  *     and which film it is for; it carries no pressed state, so it is never read as the opposite.
  *   - The films are a demonstration, not a form: the frames are inert (no pointer, no tab stop, hidden
- *     from assistive tech), and a visually hidden line says what each one shows.
+ *     from assistive tech), and a visually hidden line says what each one shows. The film presses the
+ *     gift's real controls, which take focus; the page takes focus straight back (holdFocus), so a
+ *     keyboard user stays where they were and Pause always answers.
  *   - Reduced motion and ?rest: the films load but do not start by themselves; each shows the gift's
  *     sealed plan at rest, and its Play button starts it. Everyone else gets Pause (WCAG 2.2.2).
  * Sample names throughout: Glenmara House, Orla & Conor.
@@ -57,10 +59,19 @@ const FILMS: Array<{ side: Side; n: string; label: string; line: string; title: 
 /** How much of a frame must show before it plays. */
 const PLAY_AT = 0.5;
 /**
- * A film someone has just asked to play with its button plays with less of it showing: pressing the
- * button can scroll the page so the button shows, and with it less than half of a tall frame.
+ * A film someone has just asked to play with its button, or whose button has focus, plays with less of
+ * it showing: reaching the button can scroll the page so it shows, and with it less than half of a tall frame.
  */
 const ASKED_AT = 0.25;
+
+/** If a film has taken focus, give it back to the page element that last had it, or to the page. */
+export function holdFocus(films: Array<HTMLIFrameElement | null>, last: HTMLElement | null) {
+  const active = document.activeElement;
+  if (!active || !films.includes(active as HTMLIFrameElement)) return;
+  window.focus();
+  if (last && last.isConnected) last.focus({ preventScroll: true });
+  else (active as HTMLIFrameElement).blur();
+}
 
 export function GiftScene() {
   const { ref } = useScene<HTMLElement>({});
@@ -83,6 +94,8 @@ export function GiftScene() {
     const ratio = [0, 0];
     const loaded = [false, false];
     const on = [false, false];
+    // The film whose own button has focus: tabbing to it can scroll half of a tall frame away.
+    let focused = -1;
     const post = (i: number, value: boolean) => {
       if (on[i] === value) return;
       on[i] = value;
@@ -93,7 +106,8 @@ export function GiftScene() {
     const decide = () => {
       let pick = -1;
       for (let i = 0; i < els.length; i++) {
-        if (!loaded[i] || pausedRef.current[i] || ratio[i] < (asked.current[i] ? ASKED_AT : PLAY_AT)) continue;
+        const near = asked.current[i] || focused === i;
+        if (!loaded[i] || pausedRef.current[i] || ratio[i] < (near ? ASKED_AT : PLAY_AT)) continue;
         if (pick < 0 || ratio[i] > ratio[pick]) pick = i;
       }
       els.forEach((_, i) => {
@@ -140,7 +154,32 @@ export function GiftScene() {
       lazy.observe(el!);
       seen.observe(el!);
     }
+
+    // The film presses the gift's real controls, and they take focus as it does. Keep focus on the
+    // page: when it moves into a film, hand it back to wherever it was, without scrolling.
+    let last: HTMLElement | null = null;
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || els.includes(t as HTMLIFrameElement)) return;
+      last = t;
+      const own = els.findIndex((el) => el!.closest(".gf-film")?.contains(t));
+      if (own !== focused) {
+        focused = own;
+        decide();
+      }
+    };
+    let pending = 0;
+    const onBlur = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => holdFocus(els, last), 0);
+    };
+    document.addEventListener("focusin", onFocusIn);
+    window.addEventListener("blur", onBlur);
+
     return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("blur", onBlur);
+      window.clearTimeout(pending);
       lazy.disconnect();
       seen.disconnect();
       loads.forEach((off) => off());
