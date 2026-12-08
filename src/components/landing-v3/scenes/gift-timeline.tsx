@@ -336,11 +336,20 @@ export function GiftTimeline() {
             </h2>
 
             <div className="tl-frame" data-m="window" style={{ "--d": "80ms" } as CSSProperties}>
-              <div className="tl-bar">
-                <p className="tl-tag">Sample data. Pre-launch.</p>
-                <p className="d-label tl-url" aria-hidden="true">
+              {/* A window's own title bar, as a Mac draws it: its three controls, and the page's address. */}
+              <div className="tl-bar" aria-hidden="true">
+                <span className="tl-lights">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="tl-url">
+                  <svg viewBox="0 0 12 12">
+                    <rect x="2.5" y="5.25" width="7" height="5" rx="1.25" />
+                    <path d="M4 5.25V4a2 2 0 0 1 4 0v1.25" />
+                  </svg>
                   signalstudio.ie/t/k7Qm2v
-                </p>
+                </span>
               </div>
               <div
                 className="tl-view"
