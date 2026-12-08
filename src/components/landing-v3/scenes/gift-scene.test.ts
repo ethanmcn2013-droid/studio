@@ -26,6 +26,9 @@ test("the frames load lazily and play only while well in view", () => {
   assert.match(scene, /setAttribute\("src", filmSrc\(/);
   assert.match(scene, /rootMargin: "100% 0px 100% 0px"/);
   assert.match(scene, /PLAY_AT = 0\.5/);
+  // A film someone asked to play with its button still plays if its button scrolled half of it away.
+  assert.match(scene, /ASKED_AT = 0\.25/);
+  assert.match(scene, /ratio\[i\] < \(asked\.current\[i\] \? ASKED_AT : PLAY_AT\)/);
   assert.match(scene, /postMessage\(\{ gift: "film", on: value \}, window\.location\.origin\)/);
   // Reduced motion and ?rest start nothing by themselves.
   assert.match(scene, /if \(m\.rest \|\| m\.reduced\)/);
@@ -54,4 +57,17 @@ test("the section keeps its place, its words and its sample line, and drops the 
     assert.doesNotMatch(w, /!|€|\d+\/month/, w);
     assert.doesNotMatch(w, / [–—-] /, w);
   }
+});
+
+test("each film's button says what it will do and which film it is for, with no pressed state", () => {
+  const button = scene.slice(scene.indexOf('className="gf-play"'), scene.indexOf("</button>"));
+  assert.doesNotMatch(button, /aria-pressed/);
+  assert.match(button, /\{paused\[i\] \? `Play \$\{f\.film\}` : `Pause \$\{f\.film\}`\}/);
+  assert.match(scene, /film: "the venue's film"/);
+  assert.match(scene, /film: "the couple's film"/);
+});
+
+test("the foot line keeps its distance from the question on narrow screens", () => {
+  const narrow = css.slice(css.indexOf("@media (max-width: 1080px)"));
+  assert.match(narrow, /\.gv-ask \{[^}]*margin-bottom: 24px;/);
 });

@@ -105,6 +105,9 @@ test("only the gift film may be framed, and only by the site itself", async () =
   assert.equal(last(film, "X-Frame-Options"), "SAMEORIGIN");
   assert.match(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'self'/);
   assert.doesNotMatch(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/);
+  // The film is part of the home page, not a page of its own: kept out of every index.
+  assert.equal(last(film, "X-Robots-Tag"), "noindex, nofollow, noarchive");
+  assert.equal(last("/", "X-Robots-Tag"), undefined);
   for (const path of ["/", "/privacy", "/landing/timeline/timeline.js", "/landing/other.html"]) {
     assert.equal(last(path, "X-Frame-Options"), "DENY", path);
     assert.match(last(path, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/, path);
