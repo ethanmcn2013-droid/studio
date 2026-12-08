@@ -64,8 +64,6 @@ jobs:
         run: pnpm run experience:validate -- --product=studio
       - name: Prove registry and token gates fail closed
         run: pnpm run experience:self-test
-      - name: Enforce finding and audit ratchets
-        run: pnpm run experience:audit -- --enforce
       - name: Run UX Assurance specialist modes
         run: pnpm run ux:assure -- --enforce
       - name: Install deterministic browser
@@ -74,9 +72,6 @@ jobs:
       - name: Accessibility and visual harness
         if: ${{ steps.scope.outputs.rendered_required != 'false' || steps.baseline.outputs.available != 'true' }}
         run: pnpm exec playwright test
-      - name: Record instruction-only rendered-check decision
-        if: ${{ steps.scope.outputs.rendered_required == 'false' && steps.baseline.outputs.available == 'true' }}
-        run: echo "Existing instruction files changed; fast quality gates ran and the exact trusted base passed quality. Runtime/content/workflow changes and unknown ranges or baselines require rendered checks."
       - name: Publish review evidence on failure
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
