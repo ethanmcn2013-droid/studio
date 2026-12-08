@@ -1,219 +1,106 @@
 /*
  * Give every couple a private place to plan their wedding: the venue's gift, on flat ink.
- * In the gift study's language and the what-it-is deck's slide 8, on the decks' 1440 x 900 canvas.
+ * Two films of the real gift prototype, the venue's side and then the couple's, handed down the page.
  * Hand-placed, not from the canvas port. Keep this file when re-porting.
+ *
+ * Each frame is sized to the film inside it: the film draws the gift at 1440 x 900 scaled to the frame's
+ * width less its own 24px sides, and puts its caption row under it. So a frame is the film's width plus
+ * 48px, and the film's height (5/8 of its width) plus the caption row (--gf-cap). On a wide screen the
+ * frame also keeps the film and its caption inside one screen under the header.
  */
 
 .ss #venues {
-  --gv-win: var(--lv3-c-16161b);
-  --gv-paper: var(--lv3-c-ffffff);
-  --gv-env: var(--lv3-c-ffffff);
-  --gv-env-2: var(--lv3-c-f2f2f6);
-  --gv-env-3: var(--lv3-c-e9e9ee);
-  --gv-ink: var(--m-ink);
-  --gv-ink-2: rgba(17, 17, 20, 0.56);
-  --gv-ink-rule: rgba(17, 17, 20, 0.12);
-  --gv-indigo: var(--m-indigo);
-  --gv-cover-a: var(--lv3-c-5b4fe8);
-  --gv-cover-b: var(--lv3-c-4338ca);
   position: relative;
+  --gf-side: 24px; /* the film's own padding either side of the gift */
+  --gf-cap: 112px; /* the film's caption row and its top and bottom padding, on one line */
 }
 .ss #venues .gv-head { max-width: 1040px; }
 .ss #venues p { margin: 0; }
 
-/* ── The three stations, in the left column ─────────────────────────────── */
-.ss #venues .gv-steps { position: absolute; left: 72px; top: 252px; width: 336px; }
-.ss #venues .gv-st { padding: 0 0 20px; }
-.ss #venues .gv-st-bar { position: relative; display: block; height: 1px; background: var(--dk-rule); }
-.ss #venues .gv-st-bar::after { content: ""; position: absolute; left: 0; top: -0.5px; width: 100%; height: 2px; background: var(--dk-acc); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--m-move) var(--m-ease); }
-.ss #venues .gv-st-k { margin-top: 14px; font-family: var(--dk-mono); font-size: 14px; line-height: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); transition: color var(--m-select) var(--m-ease); }
-.ss #venues .gv-st-n { margin-right: 8px; }
-.ss #venues .gv-st-say { margin-top: 8px; font-size: 17px; line-height: 24px; color: var(--dk-fg3); text-wrap: pretty; transition: color var(--m-select) var(--m-ease); }
-.ss #venues[data-at="0"] .gv-st:nth-child(1) .gv-st-k,
-.ss #venues[data-at="1"] .gv-st:nth-child(2) .gv-st-k,
-.ss #venues[data-at="2"] .gv-st:nth-child(3) .gv-st-k { color: var(--dk-fg); }
-.ss #venues[data-at="0"] .gv-st:nth-child(1) .gv-st-say,
-.ss #venues[data-at="1"] .gv-st:nth-child(2) .gv-st-say,
-.ss #venues[data-at="2"] .gv-st:nth-child(3) .gv-st-say { color: var(--dk-fg2); }
-.ss #venues[data-at="0"] .gv-st:nth-child(1) .gv-st-bar::after,
-.ss #venues[data-at="1"] .gv-st:nth-child(2) .gv-st-bar::after,
-.ss #venues[data-at="2"] .gv-st:nth-child(3) .gv-st-bar::after { transform: scaleX(1); }
+/* ── The two acts ───────────────────────────────────────────────────────── */
+.ss #venues .gf-acts { margin-top: 48px; }
+.ss #venues .gf-act { position: relative; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
+.ss #venues .gf-say { display: grid; grid-template-columns: 336px minmax(0, 1fr); column-gap: 48px; align-items: baseline; }
+.ss #venues .gf-k { color: var(--dk-fg); white-space: nowrap; }
+.ss #venues .gf-n { margin-right: 8px; color: var(--dk-fg3); }
+.ss #venues .gf-line { max-width: 760px; color: var(--dk-fg2); }
 
-.ss #venues .gv-ask { position: absolute; left: 72px; top: 724px; display: flex; align-items: center; column-gap: 16px; }
+/* The frame: the film's width plus its sides, and never taller than one screen under the header. */
+.ss #venues .gf-film { margin-top: 24px; }
+.ss #venues .gf-frame { container-type: inline-size; margin-inline: calc(-1 * var(--gf-side)); }
+.ss #venues .gf-frame iframe {
+  --gf-fit: calc((100svh - var(--hdr-h, 72px) - 32px - var(--gf-cap)) * 1.6 + 2 * var(--gf-side));
+  --gf-w: min(100cqi, var(--gf-fit));
+  display: block;
+  width: var(--gf-w);
+  height: calc((var(--gf-w) - 2 * var(--gf-side)) * 0.625 + var(--gf-cap));
+  border: 0;
+  background: transparent;
+  color-scheme: dark;
+  pointer-events: none;
+}
+
+/* Pause and Play, under each film: quiet, for anyone who wants it still. */
+.ss #venues .gf-play {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--dk-mono);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dk-fg3);
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease);
+}
+.ss #venues .gf-play:hover { color: var(--dk-fg); }
+.ss #venues .gf-play:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 3px; border-radius: 4px; }
+
+/* The hand-over: a rule drawn down from the venue's film to the couple's, as the couple's comes up. */
+.ss #venues .gf-hand { position: relative; display: block; width: 1px; height: 72px; margin: 24px 0 0; background: var(--dk-rule2); transform-origin: 50% 0; transition: transform var(--m-move) var(--m-ease); }
+.ss #venues .gf-hand::after { content: ""; position: absolute; left: -3px; bottom: -3px; width: 7px; height: 7px; border-radius: 999px; background: var(--dk-acc); transition: opacity var(--m-hover) var(--m-ease) calc(420ms * var(--m-slow)); }
+.ss #venues[data-scene]:not([data-handed]) .gf-hand { transform: scaleY(0); }
+.ss #venues[data-scene]:not([data-handed]) .gf-hand::after { opacity: 0; transition-delay: 0ms; }
+
+/* The question and the sample line. */
+.ss #venues .gv-ask { display: flex; align-items: center; column-gap: 16px; margin-top: 40px; }
 .ss #venues .gv-ask-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--dk-fg); color: var(--dk-bg); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: transform var(--m-press) var(--m-ease), opacity var(--m-hover) var(--m-ease); }
 .ss #venues .gv-ask-btn:hover { opacity: 0.9; }
 .ss #venues .gv-ask-btn:active { transform: scale(0.97); }
 .ss #venues .gv-ask-btn:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 3px; }
 .ss #venues .gv-ask-s { color: var(--dk-fg3); white-space: nowrap; }
 
-/* ── The stage: the three pictures share it, one station at a time ──────── */
-.ss #venues .gv-vis { position: absolute; }
-.ss #venues .gv-desk { left: calc(456px - 72px); top: calc(248px - 252px); width: 780px; height: 452px; z-index: 1; }
-.ss #venues .gv-phone { left: calc(1112px - 72px); top: calc(224px - 252px); width: 256px; height: 540px; z-index: 2; }
-.ss #venues .gv-field { left: calc(616px - 72px); top: calc(312px - 252px); width: 632px; height: 320px; z-index: 1; }
-.ss #venues :is(.gv-desk, .gv-phone, .gv-field) { transition: opacity var(--m-move) var(--m-ease); }
-.ss #venues[data-at="0"] :is(.gv-phone, .gv-field) { opacity: 0; pointer-events: none; }
-.ss #venues[data-at="1"] .gv-desk { opacity: 0.32; }
-.ss #venues[data-at="1"] .gv-field { opacity: 0; pointer-events: none; }
-.ss #venues[data-at="2"] :is(.gv-desk, .gv-phone) { opacity: 0; pointer-events: none; }
-
-/* ── At the desk: the venue's console ───────────────────────────────────── */
-.ss #venues .gv-d-in { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--dk-rule); border-radius: 14px; background: var(--gv-win); }
-.ss #venues .gv-bar { display: flex; flex: none; height: 36px; background: var(--dk-fill); border-bottom: 1px solid var(--dk-rule); }
-.ss #venues .gv-bar-tag { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--dk-rule); font-size: 15px; line-height: 22px; color: var(--dk-fg); white-space: nowrap; }
-.ss #venues .gv-bar-l { display: flex; align-items: center; padding: 0 14px; font-family: var(--dk-mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); white-space: nowrap; }
-.ss #venues .gv-d-body { flex: 1; display: grid; grid-template-columns: 232px 1fr 164px; grid-template-areas: "form hold shelf"; column-gap: 32px; padding: 28px 28px 24px; min-height: 0; }
-.ss #venues .gv-form { grid-area: form; display: flex; flex-direction: column; }
-.ss #venues .gv-hold { grid-area: hold; position: relative; min-height: 0; }
-.ss #venues .gv-shelf { grid-area: shelf; display: flex; flex-direction: column; }
-.ss #venues .gv-l { font-family: var(--dk-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); white-space: nowrap; }
-.ss #venues .gv-h-n { display: block; }
-.ss #venues .gv-h { margin-top: 10px; min-height: 60px; text-wrap: balance; font-size: 26px; line-height: 30px; font-weight: 600; letter-spacing: -0.025em; color: var(--dk-fg); }
-.ss #venues .gv-f-k { margin-top: 18px; font-size: 13px; line-height: 18px; color: var(--dk-fg2); }
-.ss #venues .gv-input { display: flex; align-items: center; height: 40px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--dk-rule2); border-radius: 8px; background: var(--dk-fill); font-size: 15px; color: var(--dk-fg); white-space: nowrap; }
-.ss #venues .gv-caret { display: none; width: 1.5px; height: 18px; margin-left: 1px; background: var(--dk-acc); }
-.ss #venues .gv-desk.is-typing .gv-caret { display: block; }
-.ss #venues .gv-btn { display: flex; align-items: center; justify-content: center; height: 42px; margin-top: 24px; border-radius: 8px; background: var(--gv-indigo); color: var(--m-on-ink); font-size: 15px; font-weight: 600; transition: transform var(--m-press) var(--m-ease); }
-.ss #venues .gv-desk.is-press .gv-btn { transform: scale(0.96); }
-.ss #venues .gv-f-note { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--dk-fg3); }
-.ss #venues .gv-count { display: flex; align-items: flex-end; margin: 8px 0 4px; }
-.ss #venues .gv-count b { display: block; font-size: 80px; line-height: 72px; font-weight: 600; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; color: var(--dk-fg); }
-.ss #venues .gv-count i { display: block; width: 10px; height: 10px; margin: 0 0 8px 8px; background: var(--dk-acc); }
-.ss #venues .gv-grid { display: grid; grid-template-columns: repeat(10, 12px); gap: 4px; margin-top: 16px; }
-.ss #venues .gv-grid i { display: block; width: 12px; height: 12px; border: 1px solid var(--dk-rule2); border-radius: 3px; }
-.ss #venues .gv-grid i.is-given { border-color: var(--dk-fg); background: var(--dk-fg); }
-.ss #venues .gv-grid i[data-slot]:not(.is-given) { border: 1.5px solid var(--dk-acc); }
-.ss #venues .gv-shelf .gv-f-note { margin-top: 14px; }
-.ss #venues .gv-fly { position: absolute; left: 0; top: 0; z-index: 6; width: 12px; height: 12px; border-radius: 3px; background: var(--gv-indigo); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; }
-
-/* ── The envelope and its card (shared by the desk and the phone) ───────── */
-.ss #venues .gv-env { position: absolute; left: 50%; top: 50%; width: 200px; height: 272px; margin: -136px 0 0 -100px; perspective: 1000px; }
-.ss #venues .gv-e-back, .ss #venues .gv-e-front, .ss #venues .gv-e-flap, .ss #venues .gv-flip { position: absolute; inset: 0; border-radius: 6px; }
-.ss #venues .gv-e-back { z-index: 0; background: var(--gv-env-3); box-shadow: 0 28px 56px -28px rgba(0, 0, 0, 0.7); }
-.ss #venues .gv-flip { z-index: 1; transform-style: preserve-3d; }
-.ss #venues .gv-e-front { z-index: 2; padding-top: 168px; background: var(--gv-env); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); text-align: center; }
-.ss #venues .gv-e-flap { bottom: auto; height: 60%; z-index: 3; border-radius: 6px 6px 0 0; background: var(--gv-env-2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
-.ss #venues .gv-e-for { font-family: var(--dk-mono); font-size: 8.5px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-2); }
-.ss #venues .gv-e-names { margin-top: 2px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--gv-ink); }
-.ss #venues .gv-e-seal { position: absolute; left: 50%; top: 60%; z-index: 4; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: var(--gv-indigo); color: var(--m-on-ink); font-size: 15px; font-style: normal; font-weight: 600; transform: translate(-50%, -50%); }
-.ss #venues .gv-card, .ss #venues .gv-cover { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16px 16px 14px; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.ss #venues .gv-card { background: var(--gv-paper); color: var(--gv-ink); box-shadow: 0 0 0 1px var(--gv-ink-rule); }
-.ss #venues .gv-c-from { font-family: var(--dk-mono); font-size: 8.5px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-2); }
-.ss #venues .gv-c-venue { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; }
-.ss #venues .gv-mono { margin-top: auto; font-size: 68px; line-height: 60px; font-weight: 600; letter-spacing: -0.07em; white-space: nowrap; }
-.ss #venues .gv-mono i { display: inline-block; font-style: normal; transition: opacity var(--m-land) var(--m-ease), transform var(--m-land) var(--m-ease); }
-.ss #venues .gv-mono .gv-amp { color: var(--gv-indigo); }
-.ss #venues .gv-c-names { min-height: 18px; margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
-.ss #venues .gv-c-date { font-family: var(--dk-mono); font-size: 9px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-2); }
-.ss #venues .gv-c-foot { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--gv-ink-rule); font-size: 9px; line-height: 12px; color: var(--gv-ink-2); }
-.ss #venues .gv-c-foot b { color: var(--gv-ink); }
-.ss #venues .gv-cover { transform: rotateY(180deg); background: linear-gradient(160deg, var(--gv-cover-a), var(--gv-cover-b)); color: var(--m-on-ink); }
-.ss #venues .gv-cv-mark { font-size: 17px; line-height: 20px; font-weight: 600; letter-spacing: -0.03em; }
-.ss #venues .gv-cv-for { margin-top: 16px; font-family: var(--dk-mono); font-size: 8.5px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
-.ss #venues .gv-cv-names { margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 600; }
-.ss #venues .gv-cv-from { font-size: 10px; line-height: 14px; color: rgba(255, 255, 255, 0.76); }
-.ss #venues .gv-cv-tile { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin: auto auto; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 16px; background: rgba(255, 255, 255, 0.08); font-size: 38px; line-height: 1; color: rgba(255, 255, 255, 0.86); }
-.ss #venues .gv-cv-foot { font-family: var(--dk-mono); font-size: 8.5px; line-height: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
-
-/* The desk before Make their plan: the card stands alone; the envelope comes round it, then shuts. */
-.ss #venues .gv-desk :is(.gv-e-back, .gv-e-front) { transition: opacity var(--m-hover) var(--m-ease), transform var(--m-land) var(--m-ease); }
-.ss #venues .gv-desk .gv-e-flap { transition: opacity var(--m-hover) var(--m-ease), transform var(--m-land) var(--m-ease) calc(140ms * var(--m-slow)), z-index var(--m-land) var(--m-ease) calc(140ms * var(--m-slow)); }
-.ss #venues .gv-desk.is-open :is(.gv-e-back, .gv-e-front, .gv-e-flap, .gv-e-seal) { opacity: 0; }
-.ss #venues .gv-desk.is-open .gv-e-front { transform: translateY(16px); }
-.ss #venues .gv-desk.is-open .gv-e-flap { z-index: 0; transform: scaleY(-1); }
-
-/* The phone at rest: the card out of its envelope, turned to its cover. */
-.ss #venues .gv-phone :is(.gv-e-back, .gv-e-front, .gv-e-flap, .gv-e-seal) { opacity: 0; }
-.ss #venues .gv-phone .gv-flip { transform: rotateY(180deg); }
-
-/* ── On their phone ─────────────────────────────────────────────────────── */
-.ss #venues .gv-p-in { position: absolute; inset: 0; overflow: hidden; border: 1.5px solid var(--dk-rule2); border-radius: 42px; background: var(--lv3-c-0b0b0e); }
-.ss #venues .gv-island { position: absolute; left: 50%; top: 12px; width: 76px; height: 22px; margin-left: -38px; border-radius: 999px; background: var(--lv3-c-000000); }
-.ss #venues .gv-p-time { position: absolute; left: 28px; top: 14px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--dk-fg); }
-.ss #venues .gv-p-from { margin: 58px 22px 0; font-family: var(--dk-mono); font-size: 9.5px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
-.ss #venues .gv-p-h { margin: 6px 22px 0; font-size: 17px; line-height: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--dk-fg); }
-.ss #venues .gv-gift { position: relative; height: 264px; margin-top: 8px; }
-.ss #venues .gv-gift .gv-env { zoom: 0.84; }
-.ss #venues .gv-p-end { position: absolute; left: 18px; right: 18px; bottom: 20px; }
-.ss #venues .gv-p-btn { display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 999px; background: var(--dk-fg); color: var(--dk-bg); font-size: 13px; font-weight: 600; }
-.ss #venues .gv-p-note { margin-top: 8px; font-size: 10px; line-height: 14px; color: var(--dk-fg3); text-align: center; text-wrap: balance; }
-
-/* ── One sale: slide 8's field ──────────────────────────────────────────── */
-.ss #venues .gv-f-in { position: absolute; inset: 0; }
-.ss #venues .gv-fan { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ss #venues .gv-fan line { fill: none; stroke: var(--dk-rule); stroke-width: 1; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.ss #venues .gv-fan-flow { display: none; }
-.ss #venues .gv-dot { position: absolute; left: calc(272px + var(--c) * 40px); top: calc(12px + var(--r) * 40px); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px; background: var(--dk-fg); }
-.ss #venues .gv-venue { position: absolute; left: 24px; top: 152px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 1.5px solid var(--dk-acc); border-radius: 999px; background: var(--dk-bg); }
-.ss #venues .gv-venue b { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: var(--dk-acc); }
-.ss #venues .gv-pulse { position: absolute; left: 24px; top: 152px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 1.5px solid var(--dk-rule2); border-radius: 999px; opacity: 0; pointer-events: none; }
-.ss #venues .gv-f-venue { position: absolute; left: 0; top: 182px; }
-.ss #venues .gv-f-plans { position: absolute; left: 267px; top: -36px; }
-.ss #venues .gv-field.is-pre .gv-dot { opacity: 0; }
-.ss #venues .gv-field.is-pre .gv-fan line { stroke-dashoffset: 1; }
-.ss #venues .gv-open { position: absolute; left: 284px; top: 40px; z-index: 3; display: none; width: 336px; overflow: hidden; border-radius: 12px; background: var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-rule2); opacity: 0; }
-.ss #venues .gv-field.is-open .gv-open { display: block; }
-.ss #venues .gv-open-page { position: relative; width: 336px; height: 189px; overflow: hidden; }
-.ss #venues .gv-open-zoom { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; zoom: 0.23333; }
-.ss #venues .gv-open-lab { height: 36px; padding: 7px 12px 0; border-top: 1px solid var(--dk-rule); font-size: 15px; line-height: 22px; color: var(--dk-fg2); white-space: nowrap; }
-.ss #venues .gv-open-lab b { font-weight: 400; color: var(--dk-fg); }
-
-/* ── Phones and tablets: the stack. Each station's line, then its picture. ─────────── */
-@media (max-width: 1080px) {
-  .ss #venues .gv-steps { position: static; width: auto; margin-top: 28px; }
-  .ss #venues .gv-st { padding-bottom: 40px; }
-  .ss #venues .gv-st-k { color: var(--dk-fg); }
-  .ss #venues .gv-st-say { color: var(--dk-fg2); font-size: 16px; }
-  .ss #venues .gv-st-bar::after { display: none; }
-  .ss #venues .gv-vis { position: relative; left: auto; top: auto; margin: 24px auto 0; opacity: 1; transform: none; }
-  .ss #venues[data-at] :is(.gv-desk, .gv-phone, .gv-field) { opacity: 1; pointer-events: auto; }
-  .ss #venues .gv-desk { width: 100%; height: auto; }
-  .ss #venues .gv-d-in { position: relative; }
-  .ss #venues .gv-bar-tag { font-size: 13px; padding: 0 10px; }
-  .ss #venues .gv-bar-l { font-size: 11px; padding: 0 10px; }
-  .ss #venues .gv-d-body { grid-template-columns: 1fr 1fr; grid-template-areas: "form form" "hold shelf"; column-gap: 16px; row-gap: 24px; padding: 20px 18px 20px; }
-  .ss #venues .gv-h { min-height: 0; font-size: 22px; line-height: 26px; }
-  .ss #venues .gv-desk .gv-hold { height: 190px; }
-  .ss #venues .gv-desk .gv-env { zoom: 0.66; }
-  .ss #venues .gv-count b { font-size: 56px; line-height: 52px; }
-  .ss #venues .gv-grid { grid-template-columns: repeat(10, 9px); gap: 3px; margin-top: 12px; }
-  .ss #venues .gv-grid i { width: 9px; height: 9px; border-radius: 2px; }
-  .ss #venues .gv-l { font-size: 10px; }
-  .ss #venues .gv-phone { width: 256px; height: 540px; }
-  .ss #venues .gv-field { width: 100%; max-width: 520px; height: auto; aspect-ratio: 320 / 310; margin-top: 40px; }
-  .ss #venues .gv-fan-deck { display: none; }
-  .ss #venues .gv-fan-flow { display: block; }
-  .ss #venues .gv-dot { left: calc(5% + var(--c) * 10%); top: calc(24.516% + var(--r) * 10.3226%); }
-  .ss #venues :is(.gv-venue, .gv-pulse) { left: 50%; top: 4.516%; }
-  .ss #venues .gv-f-venue { left: calc(50% + 24px); top: 4.516%; transform: translateY(-50%); }
-  .ss #venues .gv-f-plans { display: none; }
-  .ss #venues .gv-open { left: 0; top: 26%; width: 100%; }
-  .ss #venues .gv-open-page { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .ss #venues .gv-open-zoom { zoom: var(--gv-oz, 0.2486); }
-  .ss #venues .gv-ask { position: static; flex-wrap: wrap; row-gap: 12px; margin-top: 8px; margin-bottom: 24px; }
-  .ss #venues .gv-ask-s { white-space: normal; }
-}
-
-/* ── A wide screen: nothing pins; each station sits beside its picture and plays as it comes into view. ── */
+/* ── A wide screen: nothing pins; the slide flows at its own height. ───── */
 @media (min-width: 1081px) {
   .ss #venues .dk-fit { height: auto; }
   .ss #venues .dk-canvas { position: static; display: flex; flex-direction: column; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
-  .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot, .gv-ask) { position: static; }
+  .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #venues .d-head { margin-top: 12px; }
-  .ss #venues .gv-steps { position: static; width: auto; margin-top: 48px; }
-  .ss #venues .gv-st { display: grid; grid-template-columns: 336px 1fr; grid-template-rows: auto auto 1fr; column-gap: 48px; padding-bottom: 56px; }
-  .ss #venues .gv-st-bar { grid-column: 1 / -1; }
-  .ss #venues .gv-st-k { grid-column: 1; color: var(--dk-fg); }
-  .ss #venues .gv-st-say { grid-column: 1; color: var(--dk-fg2); }
-  .ss #venues .gv-st-bar::after { display: none; }
-  .ss #venues .gv-vis { position: relative; left: auto; top: auto; grid-column: 2; grid-row: 2 / span 2; margin-top: 14px; opacity: 1; }
-  .ss #venues[data-at] :is(.gv-desk, .gv-phone, .gv-field) { opacity: 1; pointer-events: auto; }
-  .ss #venues .gv-field { margin-top: 56px; }
-  .ss #venues .gv-ask { margin-top: 8px; }
   .ss #venues .d-foot { margin-top: 32px; }
 }
 
-/* Forced colours: the fan of eighty couples is a picture, so it keeps its own colours, on its own ground. */
-@media (forced-colors: active) {
-  .ss #venues .gv-field { forced-color-adjust: none; background-color: var(--dk-bg); color: var(--dk-fg); }
+/* ── Phones and tablets: one column; each film runs the column's full width, edge to edge on a phone. ── */
+@media (max-width: 1080px) {
+  .ss #venues { --gf-cap: 140px; /* the caption, up to two lines (measured at 390px), above its progress */ }
+  .ss #venues .gf-acts { margin-top: 32px; }
+  .ss #venues .gf-say { display: block; }
+  .ss #venues .gf-k { white-space: normal; }
+  .ss #venues .gf-line { margin-top: 8px; }
+  .ss #venues .gf-film { margin-top: 16px; }
+  .ss #venues .gf-frame iframe { --gf-w: 100cqi; }
+  .ss #venues .gf-hand { height: 48px; margin-top: 16px; }
+  .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; }
+  .ss #venues .gv-ask-s { white-space: normal; }
+}
+@media (max-width: 760px) {
+  .ss #venues .gf-frame { margin-inline: -20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #venues .gf-hand, .ss #venues .gf-hand::after { transition: none; }
 }

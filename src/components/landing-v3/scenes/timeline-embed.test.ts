@@ -28,6 +28,6 @@ test("the sample loads as its scene comes near and never before the hero's entra
   const stack = slide.slice(slide.indexOf("stack() {"), slide.indexOf("destroy() {"));
   assert.match(stack, /builtLater\.then\(/);
   assert.doesNotMatch(stack, /ensure\(\)/);
-  // The fan's page waits for its own station, not the top of its scene.
-  assert.match(read("./gift-scene.tsx"), /io\.observe\(near\)/);
+  // The venues section no longer mounts the sample; only the timeline slide does.
+  assert.doesNotMatch(read("./gift-scene.tsx"), /timeline-embed|mountTimeline/);
 });

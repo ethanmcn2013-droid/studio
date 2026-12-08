@@ -116,7 +116,7 @@ test.describe("the home page, landing v3", () => {
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
     await ready(page);
-    for (const [id, at] of [["venues", "0"], ["timeline", "1"], ["reach", "2"]] as const) {
+    for (const [id, at] of [["timeline", "1"], ["reach", "2"]] as const) {
       const scene = page.locator(`#${id}`);
       await scene.scrollIntoViewIfNeeded();
       await expect(scene.locator(".m-stage")).toHaveCSS("position", "static");
@@ -239,12 +239,14 @@ test.describe("the home page, landing v3", () => {
     await page.goto(LIGHT);
     await ready(page);
     await page.locator("#venues").scrollIntoViewIfNeeded();
-    // The venue's gift is shown settled at once: nothing pins, all three stations stand at rest, the
-    // envelope sealed on the desk and the card turned to its cover on the phone.
+    // The venue's gift films load but do not start: each waits, still, with Play under it.
     await expect(page.locator("#venues")).toHaveAttribute("data-scene", "rest", { timeout: 1000 });
     await expect(page.locator("#venues .m-stage")).toHaveCSS("position", "static");
-    await expect(page.locator("#venues [data-count]")).toHaveText("56");
-    for (const part of [".gv-desk", ".gv-phone", ".gv-field"]) await expect(page.locator(`#venues ${part}`)).toHaveCSS("opacity", "1");
+    await expect(page.locator("#venues .gf-film")).toHaveCount(2);
+    for (const film of await page.locator("#venues .gf-film").all()) {
+      await expect(film).toHaveAttribute("data-film", "still");
+      await expect(film.locator(".gf-play")).toHaveText("Play the film");
+    }
     // Nothing on the board is being cued, and the hero shows the board itself, not its messages.
     await expect(page.locator(".win .tk.cue")).toHaveCount(0);
     await expect(page.locator("#hm-boot")).toHaveCount(0);

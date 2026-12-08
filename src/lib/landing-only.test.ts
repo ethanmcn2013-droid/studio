@@ -83,11 +83,35 @@ test("slash variants go directly home with tracking queries retained", async () 
 });
 
 test("root, private operations and required assets escape isolation", async () => {
-  for (const path of ["/", "/privacy", "/terms", "/api/csp-report", "/hq", "/hq/access", "/_next/static/test.js", "/landing/captures/test.webp", "/share/signal-studio-card-v4.png", "/brand/business-loan-pack-2026.html", "/favicon.ico", "/icon", "/icon1", "/icon2", "/icon3", "/icon4", "/apple-icon", "/robots.txt", "/sitemap.xml"]) {
+  for (const path of ["/", "/privacy", "/terms", "/api/csp-report", "/hq", "/hq/access", "/_next/static/test.js", "/landing/captures/test.webp", "/share/signal-studio-card-v4.png", "/brand/business-loan-pack-2026.html", "/landing/gift/gift-film.html", "/favicon.ico", "/icon", "/icon1", "/icon2", "/icon3", "/icon4", "/apple-icon", "/robots.txt", "/sitemap.xml"]) {
     assert.notEqual((await route(path)).status, 302, path);
   }
   assert.equal((await route("/about", "www.signalstudio.ie")).status, 302);
   assert.equal(getRedirectUrl(await route("/opengraph-image")), `${origin}/share/signal-studio-card-v4.png`);
+});
+
+test("only the gift film may be framed, and only by the site itself", async () => {
+  const all = await config.headers!();
+  const last = (path: string, key: string) => {
+    let value: string | undefined;
+    for (const rule of all) {
+      const re = new RegExp(`^${rule.source.replace("(.*)", ".*").replace("/:path*", "(?:/.*)?")}$`);
+      if (!re.test(path)) continue;
+      for (const h of rule.headers) if (h.key === key) value = h.value;
+    }
+    return value;
+  };
+  const film = "/landing/gift/gift-film.html";
+  assert.equal(last(film, "X-Frame-Options"), "SAMEORIGIN");
+  assert.match(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'self'/);
+  assert.doesNotMatch(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/);
+  for (const path of ["/", "/privacy", "/landing/timeline/timeline.js", "/landing/other.html"]) {
+    assert.equal(last(path, "X-Frame-Options"), "DENY", path);
+    assert.match(last(path, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/, path);
+  }
+  // A sibling page under /landing is not let through the boundary with it.
+  assert.equal((await route("/landing/other.html")).status, 302);
+  assert.equal((await route("/landing/gift/other.html")).status, 302);
 });
 
 test("retired product domains and public artifact rewrites retain their destinations", async () => {
