@@ -153,6 +153,74 @@ test.describe("the home page, landing v3", () => {
     await expect(page.getByRole("button", { name: "Mark done: Agree the winter price list" })).toBeFocused();
   });
 
+  test("the sample board is as large as the page allows, words and cards together", async ({ page }) => {
+    for (const size of [DESK, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      await page.goto(`${LIGHT}&rest`);
+      await ready(page);
+      const { width, height, title } = await page.locator(".win").evaluate((win) => {
+        const r = win.getBoundingClientRect();
+        const t = win.querySelector(".tk-t")!.getBoundingClientRect();
+        return { width: r.width, height: r.height, title: t.height };
+      });
+      // Scaled as a whole from its own 1152 by 640: wider than before, the same shape, and its words larger.
+      expect(width).toBeGreaterThan(1200);
+      expect(width / height).toBeCloseTo(1152 / 640, 2);
+      expect(title).toBeGreaterThan(17);
+      // Under the header, the board and its caption fit the screen.
+      const cap = await page.locator(".win-cap").boundingBox();
+      expect(height + (cap?.height ?? 0) + 72).toBeLessThan(size.height);
+    }
+  });
+
+  test("once at rest, the board plays its working moment by itself, then it is the reader's", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await page.setViewportSize(DESK);
+    await page.goto(LIGHT);
+    await ready(page);
+    await page.locator("#sample").scrollIntoViewIfNeeded();
+    await expect(page.locator(".hm")).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
+    const counts = page.locator(".win .col-t .n");
+    // A step of the tasting is ticked off; Mara replies and the seating plan goes to To check; the winter menu is signed off.
+    await expect(page.locator(".prog-n").first()).toHaveText("3/5", { timeout: 4000 });
+    const landed = page.locator('[data-card="c13"]');
+    await expect(landed).toBeVisible({ timeout: 8000 });
+    await expect(landed).toContainText("Mara replied");
+    await expect(page.locator('[data-card="c7"]')).toBeHidden();
+    await expect(page.locator(".tdone")).toContainText("59 done", { timeout: 8000 });
+    await expect(counts).toHaveText(["23", "7", "4", "4"]);
+    // Then the first card invites a tick, and nothing of the moment is left on the board.
+    await expect(page.locator(".win .tk.cue")).toHaveCount(1, { timeout: 6000 });
+    await expect(page.locator(".bl-ghost")).toHaveCount(0);
+    const left = await page
+      .locator(".win, .win-wrap, .win-cap")
+      .evaluateAll((parts) => parts.map((part) => part.getAttribute("style") ?? ""));
+    expect(left).toEqual(["", "", ""]);
+    // The moved card is the reader's like any other: it ticks, and Undo puts it back where it landed.
+    await page.getByRole("button", { name: "Mark done: Approve the seating plan" }).click();
+    await expect(page.locator(".tdone")).toContainText("60 done");
+    await page.locator(".win-toast").getByRole("button", { name: /Undo/ }).click();
+    await expect(landed).toBeVisible();
+    await expect(page.locator(".tdone")).toContainText("59 done");
+    expect(errors).toEqual([]);
+  });
+
+  test("a press on the board ends its moment for good", async ({ page }) => {
+    await page.setViewportSize(DESK);
+    await page.goto(LIGHT);
+    await ready(page);
+    await page.locator("#sample").scrollIntoViewIfNeeded();
+    await expect(page.locator(".hm")).toHaveAttribute("data-scene", "rest", { timeout: 10_000 });
+    await page.locator('[data-card="c11"] .tk-t').hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(9000);
+    // The reader's own tick and nothing else: the seating plan is still waiting on Mara.
+    await expect(page.locator(".tdone")).toContainText("59 done");
+    await expect(page.locator('[data-card="c13"]')).toBeHidden();
+    await expect(page.locator('[data-card="c7"]')).toContainText("Waiting on Mara");
+  });
+
   test("the waitlist checks the address before it sends anything", async ({ page }) => {
     await page.setViewportSize(DESK);
     await page.goto(LIGHT);
@@ -251,6 +319,8 @@ test.describe("the home page, landing v3", () => {
     // Nothing on the board is being cued, and the hero shows the board itself, not its messages.
     await expect(page.locator(".win .tk.cue")).toHaveCount(0);
     await expect(page.locator("#hm-boot")).toHaveCount(0);
+    await expect(page.locator(".prog-n").first()).toHaveText("2/5");
+    await expect(page.locator('[data-card="c13"]')).toBeHidden();
     await expect(page.locator(".hm")).toBeHidden();
     await expect(page.locator(".win")).toBeVisible();
   });

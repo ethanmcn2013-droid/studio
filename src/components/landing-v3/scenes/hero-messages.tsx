@@ -71,7 +71,11 @@ export function HeroMessages() {
     if (!hm) return;
     const m = readMotion();
     hm.style.setProperty("--m-slow", String(m.slow));
-    const mark = (s: string) => hm.setAttribute("data-scene", s);
+    const mark = (s: string) => {
+      hm.setAttribute("data-scene", s);
+      // The board is the page's from here: its own working moment may begin (board-life.ts).
+      if (s === "rest") hm.dispatchEvent(new Event("board:rest", { bubbles: true }));
+    };
     const away = () => {
       if (!wrap) return true;
       const r = wrap.getBoundingClientRect();
@@ -178,6 +182,8 @@ export function HeroMessages() {
       const base = hm.getBoundingClientRect();
       win.style.transform = "none";
       const winR = win.getBoundingClientRect();
+      // The board may be scaled as a whole to the page's size (board-life.css): its words are that much larger.
+      const bk = winR.width / win.offsetWidth || 1;
       const boardR = (win.querySelector(".board") ?? win).getBoundingClientRect();
       const shown = (el: Element | null) => {
         if (!el) return null;
@@ -188,8 +194,8 @@ export function HeroMessages() {
       const titles = Array.from(win.querySelectorAll<HTMLElement>(".tk-t"));
       const first = titles.find((el) => shown(el));
       const tcs = first ? getComputedStyle(first) : null;
-      const tf = tcs ? Number.parseFloat(tcs.fontSize) : 13;
-      const tl = tcs ? Number.parseFloat(tcs.lineHeight) || tf * 1.35 : tf * 1.35;
+      const tf = (tcs ? Number.parseFloat(tcs.fontSize) : 13) * bk;
+      const tl = tcs ? (Number.parseFloat(tcs.lineHeight) || Number.parseFloat(tcs.fontSize) * 1.35) * bk : tf * 1.35;
       const inLeft = Math.min(...bubbles.filter((_, i) => MESSAGES[i].kind !== "out").map((b) => b.offsetLeft));
       const foldY = (b: HTMLElement, i: number) => (flow ? b.offsetTop : MESSAGES[i].fy * k);
       const paths = bubbles.map((b, i) => {
