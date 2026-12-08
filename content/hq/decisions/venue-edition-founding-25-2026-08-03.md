@@ -28,7 +28,7 @@ dated history. It is no longer the offer.
 | Founding places | 15 | 25 |
 | Founding rate | €1,500, locked | €1,000, held |
 | Founding number | not defined | 01/25 to 25/25, assigned on payment |
-| Entitlement | no seat count | every booked couple, no number in the terms |
+| Entitlement | no seat count | every booked couple, no number in the terms (amended in part by D-036: see Entitlement) |
 
 ### The founding rate, and what holds it
 
@@ -65,6 +65,17 @@ one venue.** This is written into the Benefits Charter as a stated boundary, not
 held back as a refusal for later.
 
 ### Entitlement
+
+> *Amended in part on 3 December 2026 by `venue-allowance-2026-12-03`
+> (VEF-2026 D-036): the decision is 80 plans a year, and a venue can buy more.
+> It is not yet in force: `contracts/commercial-terms.v2.json` still governs and
+> no real venue is limited. Whether it covers Founding 25, standard and pilot
+> venues alike, and from when it applies, are open. The first two paragraphs
+> below (no number in the terms; fair use never blocks) are superseded and kept
+> as the record of D-020. The survival paragraph stands, on the delegated
+> reading that the decision replaces the allowance only (FQ2, pending his
+> answer). The wedding-count paragraph is not superseded, but whether the count
+> is still collected is open.*
 
 A venue with a current paid licence can open a workspace for any couple with a
 signed booking. **No number appears in the commercial terms.** No seat count, no

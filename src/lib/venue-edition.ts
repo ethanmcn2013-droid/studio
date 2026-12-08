@@ -24,12 +24,23 @@ export const VENUE_EDITION_COUPLE_ACCESS_DAYS = 548;
  */
 export const VENUE_EDITION_WEDDING_GRACE_DAYS = 90;
 
+/**
+ * D-036 (3 December 2026, amending D-020): each venue gets 80 plans a year,
+ * and a venue can buy more. Recorded here and in the draft contract
+ * `contracts/commercial-terms.v3.json`, which is not in force. No Studio
+ * issuance path reads this yet: v2, which says unlimited, is the contract in
+ * force until v3 is ratified.
+ */
+export const VENUE_EDITION_PLANS_PER_YEAR = 80;
+
 export type VenueEditionPlan = "pilot" | "founding" | "paid";
 
 /**
  * Pilot venues do not count as revenue. Founding venues pay the Founding 25
  * rate; every other paid venue pays the standard annual price. Venue size and
- * number of sites never change either number (D-020: no volume screen).
+ * number of sites never change either annual price (D-020: no volume screen).
+ * Plans beyond the allowance are bought separately (D-036), at a rate that is
+ * not set.
  */
 export function venueEditionAnnualAmountCents(
   plan: VenueEditionPlan,
