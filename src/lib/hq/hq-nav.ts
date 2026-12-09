@@ -3,7 +3,7 @@ import type { HqIconName } from "@/components/hq/hq-icons";
 /**
  * The HQ information architecture, as data. The rail, breadcrumbs, and the
  * command palette all read from here — one registry, no hand-encoded link
- * lists scattered across components. See docs/hq-redesign/information-architecture.md.
+ * lists scattered across components.
  */
 
 export type HqNavItem = {
