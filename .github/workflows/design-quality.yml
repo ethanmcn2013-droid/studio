@@ -60,62 +60,19 @@ jobs:
           fi
           # rendered-baseline:end
       - run: pnpm install --frozen-lockfile
-      - name: Reject unregistered Studio surfaces and stale evidence
-        run: pnpm run experience:validate -- --product=studio
-      - name: Run UX Assurance specialist modes
-        run: pnpm run ux:assure -- --enforce
       - name: Install deterministic browser
         if: ${{ steps.scope.outputs.rendered_required != 'false' || steps.baseline.outputs.available != 'true' }}
         run: pnpm exec playwright install --with-deps chromium
-      - name: Accessibility and visual harness
+      - name: Accessibility and rendered checks
         if: ${{ steps.scope.outputs.rendered_required != 'false' || steps.baseline.outputs.available != 'true' }}
         run: pnpm exec playwright test
-      - name: Publish review evidence on failure
+      - name: Publish Playwright report on failure
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: design-quality-evidence
+          name: design-quality-playwright
           path: |
-            experience/output/quality-report.json
-            experience/output/quality-report.md
-            experience/output/playwright-report
-            experience/output/playwright-results
+            playwright-report
+            test-results
           if-no-files-found: ignore
           retention-days: 14
-
-  protected-authenticated-pilot:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      EXPERIENCE_CAPTURE_EMAIL: ${{ vars.EXPERIENCE_CAPTURE_EMAIL }}
-      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-      CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
-      SIGNAL_HQ_PASSWORD: ${{ secrets.SIGNAL_HQ_PASSWORD }}
-      EXPERIENCE_BASE_URL_TASKS: ${{ vars.EXPERIENCE_BASE_URL_TASKS }}
-      EXPERIENCE_BASE_URL_TIMELINE: ${{ vars.EXPERIENCE_BASE_URL_TIMELINE }}
-      EXPERIENCE_BASE_URL_SIGNAL: ${{ vars.EXPERIENCE_BASE_URL_SIGNAL }}
-      EXPERIENCE_BASE_URL_NOTES: ${{ vars.EXPERIENCE_BASE_URL_NOTES }}
-      EXPERIENCE_BASE_URL_STUDIO: ${{ vars.EXPERIENCE_BASE_URL_STUDIO }}
-      EXPERIENCE_HQ_URL: ${{ vars.EXPERIENCE_HQ_URL }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Capture the isolated protected fixtures
-        run: pnpm run experience:capture -- --protected-only
-      - name: Publish protected evidence
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: authenticated-experience-pilot
-          path: |
-            experience/output/capture-manifest.json
-            experience/output/screenshots
-          if-no-files-found: error
-          retention-days: 7

@@ -27,15 +27,7 @@
     "recovery:drill": "node scripts/run-recovery-drill.mjs",
     "performance:measure": "node scripts/measure-performance-baseline.mjs",
     "csp:check": "node scripts/check-csp-contract.mjs",
-    "budgets:check": "node scripts/check-launch-budgets.mjs",
-    "experience:discover": "node scripts/experience/discover.mjs",
-    "experience:validate": "node scripts/experience/validate.mjs",
-    "experience:capture": "node scripts/experience/capture.mjs",
-    "experience:founder-evidence": "node scripts/experience/founder-evidence.mjs",
-    "experience:audit": "node scripts/experience/audit.mjs",
-    "experience:ingest-review": "node scripts/experience/adapters/signal-review.mjs",
-    "experience:verify-hq": "node scripts/experience/verify-hq.mjs",
-    "ux:assure": "node scripts/experience/ux-assurance.mjs"
+    "budgets:check": "node scripts/check-launch-budgets.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.17.3",

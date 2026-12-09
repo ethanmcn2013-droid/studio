@@ -59,7 +59,6 @@ export const HQ_NAV: HqNavGroup[] = [
     items: [
       { href: "/hq/entitlements", icon: "access", label: "Access", hint: "Grants, codes, venues, audit" },
       { href: "/hq/account-review", icon: "quality", label: "Account review", hint: "Signal Studio Account concepts and privacy-bounded fixtures", owns: ["/hq/venue-portal-review"] },
-      { href: "/hq/experience-quality", icon: "quality", label: "Quality", hint: "The experience quality gate" },
       { href: "/hq/platform-readiness", icon: "readiness", label: "Readiness", hint: "Remediation program + P0 gates" },
       { href: "/hq/health", icon: "health", label: "Health", hint: "Scheduled-job health" },
     ],
@@ -120,7 +119,6 @@ const PAGE_TITLES: Record<string, string> = {
   "/hq/entitlements": "Access",
   "/hq/account-review": "Account review",
   "/hq/venue-portal-review": "Account review",
-  "/hq/experience-quality": "Quality",
   "/hq/platform-readiness": "Readiness",
   "/hq/health": "Health",
 };

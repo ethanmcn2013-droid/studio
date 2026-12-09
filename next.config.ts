@@ -144,11 +144,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        // Signal Review is a private founder-operator instrument. Retire the
-        // legacy public review hub into the password-gated HQ quality room.
-        // Keep this temporary so the decision remains easy to reverse.
+        // The legacy public review hub is retired; the quality room it
+        // pointed to was removed with the experience suite (9 Dec 2026).
         source: "/review",
-        destination: "/hq/experience-quality",
+        destination: "/hq",
         permanent: false,
       },
       // ── Retired product domains (2026-07-22) ──────────────────────────
