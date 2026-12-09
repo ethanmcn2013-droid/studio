@@ -89,6 +89,7 @@ export function GiftScene() {
     // Reduced motion and ?rest: nothing starts by itself.
     if (m.rest || m.reduced) {
       pausedRef.current = [true, true];
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync to the reader's motion preference
       setPaused([true, true]);
     }
     const ratio = [0, 0];
