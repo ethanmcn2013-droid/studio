@@ -21,17 +21,12 @@ Run commands from the `studio` repository root.
 | `pnpm run experience:discover -- --write` | Rebuilds the generated registry from config, explicit surfaces, and overrides | Yes: `experience/registry.json` |
 | `pnpm run experience:validate` | Compares the full registry with discovery and validates references/coverage | No |
 | `pnpm run experience:validate -- --product=studio` | Runs the same discovery validation for Studio entries only | No |
-| `pnpm run experience:self-test` | Validates JSON schemas, proves an unregistered route and retired token are rejected, and tests the Signal Review adapter | Temporary fixtures only |
 | `pnpm run experience:capture` | Captures the pilot set at four breakpoints with Axe/runtime evidence and visual comparison | Yes: candidates, diffs, manifest |
 | `pnpm run experience:capture -- --experience=<id> --breakpoint=<id>` | Re-captures a selected pilot experience and/or breakpoint | Yes |
 | `pnpm run experience:audit -- --enforce` | Validates audit/finding/review structure and fails new unbaselined high-risk debt | Yes: report and gallery |
-| `pnpm run experience:report` | Regenerates the report/gallery without `--enforce` | Yes |
 | `pnpm run experience:ingest-review -- <export.json> [--write]` | Previews or imports Signal Review findings/reviews | With `--write` |
 | `pnpm run experience:verify-hq` | Verifies the authenticated local HQ quality room; requires `SIGNAL_HQ_PASSWORD` | No |
 | `pnpm run ux:assure` | Converts deterministic capture failures into specialist-routed observations and a human-review queue | Yes: UX assurance report |
-| `pnpm run test:accessibility` | Runs Playwright tests tagged `accessibility` | Test artifacts |
-| `pnpm run test:visual` | Runs Playwright tests tagged `visual` | Test artifacts |
-| `pnpm run design:quality` | Runs validation, schema/fail-closed self-tests, enforced audit, enforced UX assurance, and the Playwright harness | Report/test artifacts |
 
 Baseline approval is intentionally separate. Capture and review the candidates first; `--approve` promotes existing reviewed bytes and never launches a browser:
 

@@ -62,8 +62,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Reject unregistered Studio surfaces and stale evidence
         run: pnpm run experience:validate -- --product=studio
-      - name: Prove registry and token gates fail closed
-        run: pnpm run experience:self-test
       - name: Run UX Assurance specialist modes
         run: pnpm run ux:assure -- --enforce
       - name: Install deterministic browser

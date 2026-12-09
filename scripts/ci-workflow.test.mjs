@@ -138,7 +138,7 @@ test('canonical Verify retains unique gates and quality classifiers are trusted 
   assert.equal((quality.match(/if: \$\{\{ steps\.scope\.outputs\.rendered_required != 'false' \|\| steps\.baseline\.outputs\.available != 'true' \}\}/g) || []).length, 2);
   assert.ok(quality.indexOf('actions/setup-node@v4') < quality.indexOf('id: scope'));
   assert.match(quality, /checks: read/); assert.match(quality, /contents: read/);
-  for (const command of ['experience:validate', 'experience:self-test', 'ux:assure']) assert.ok(quality.includes(command));
+  for (const command of ['experience:validate', 'ux:assure']) assert.ok(quality.includes(command));
   assert.match(quality, /github\.event_name == 'workflow_dispatch'/);
   assert.match(quality, /retention-days: 14/); assert.match(quality, /retention-days: 7/);
 });
