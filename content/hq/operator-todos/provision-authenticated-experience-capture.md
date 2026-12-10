@@ -6,7 +6,7 @@ priority: P0
 blocking: false
 phase: Experience Quality OS · Authenticated evidence
 why: Critical and core signed-in routes cannot receive complete deterministic evidence without controlled target environments, fixture identities, and secrets that agents must not invent or commit.
-href: /hq/experience-quality
+href: /hq
 date: 2026-07-15
 action: "Provision dedicated capture identities and place their target URLs and least-privilege secrets in the approved CI or credential store."
 product: "Tasks, Timeline, Signal, Notes, Studio and Signal HQ"

@@ -1,95 +1,110 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  HomeButton,
+  PlainFooter,
+  SystemPage,
+} from "@/components/landing/system-page";
+
+const ERROR_TITLE = "This page did not load · Signal Studio";
+let titleBefore: string | null = null;
+let screensUp = 0;
 
 /**
- * Root error boundary, Studio.
+ * Root error screen, Studio.
  *
- * Voice: calm, anxiety-reducing. Never leads with "error" or "fail".
- * Two actions: reset the boundary, or navigate home.
+ * Voice: calm, and it never leads with "error" or "fail". The way home is a
+ * full page load, so it cannot simply re-run whatever just failed in this
+ * tab; "Try again" asks the router to fetch and render the page afresh; and
+ * the email address is there for when neither helps.
  */
 export default function RootError({
   error,
   reset,
+  retry,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
+  /** Next 16: re-fetches and re-renders the failed segment. Preferred over reset. */
+  retry?: () => void;
 }) {
+  /* The layout shows no header on the home page (src/components/legal/site-header.tsx),
+     so there the page names itself. */
+  const pathname = usePathname();
+  const bare = pathname === "/" || !!pathname?.startsWith("/hq");
+
   useEffect(() => {
     console.error("[studio-error]", error);
   }, [error]);
 
+  /* An error screen cannot export metadata, so the tab would keep the failed
+     page's title. It names itself while it is up and hands the title back.
+     The layout's own title can be written again by React after this runs, so
+     the head is watched while the screen is up (a few times at most). React
+     can also mount a second copy before the first unmounts, so the title is
+     handed back only when the last copy goes. */
+  useEffect(() => {
+    if (document.title !== ERROR_TITLE) titleBefore = document.title;
+    document.title = ERROR_TITLE;
+    screensUp += 1;
+    let reclaims = 0;
+    let watch: MutationObserver | null = null;
+    try {
+      watch = new MutationObserver(() => {
+        if (document.title !== ERROR_TITLE && reclaims < 5) {
+          reclaims += 1;
+          document.title = ERROR_TITLE;
+        }
+      });
+      watch.observe(document.head, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+      });
+    } catch {
+      watch = null;
+    }
+    return () => {
+      watch?.disconnect();
+      screensUp -= 1;
+      if (
+        screensUp === 0 &&
+        document.title === ERROR_TITLE &&
+        titleBefore !== null
+      ) {
+        document.title = titleBefore;
+      }
+    };
+  }, []);
+
   return (
-    <div
-      id="main"
-      tabIndex={-1}
-      className="flex min-h-screen flex-col items-center justify-center px-6"
-      style={{ background: "var(--bg)" }}
-    >
-      <div
-        className="w-full max-w-[440px] rounded-2xl border p-8 text-center"
-        style={{
-          background: "var(--bg-elev)",
-          borderColor: "var(--border)",
-          boxShadow: "var(--shadow-3)",
-        }}
+    <>
+      <SystemPage
+        title="This page did not load"
+        lede="Try again, or go back to the home page."
+        mark={bare}
       >
-        <div
-          className="mb-3 text-[10.5px] font-semibold uppercase"
-          style={{ color: "var(--ink-quiet)", letterSpacing: "var(--tracking-eyebrow)" }}
-        >
-          Unexpected pause
-        </div>
-
-        <h1
-          className="text-balance text-[20px] font-semibold leading-snug tracking-[-0.015em]"
-          style={{ color: "var(--ink)" }}
-        >
-          Something didn&rsquo;t load.
-        </h1>
-
-        <p
-          className="mx-auto mt-2.5 max-w-[38ch] text-[13px] leading-[1.55]"
-          style={{ color: "var(--ink-soft)" }}
-        >
-          Try again, or go back to the products.
-        </p>
-
-        {error.digest ? (
-          <p
-            className="mt-3 font-mono text-[10.5px] tabular-nums"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            ref &middot; {error.digest}
-          </p>
-        ) : null}
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        <div className="sx-actions">
+          <HomeButton />
           <button
             type="button"
-            onClick={reset}
-            className="inline-flex items-center rounded-full px-4 py-2 text-[13px] font-medium text-white transition-transform hover:-translate-y-px"
-            style={{
-              background: "var(--ink)",
-              boxShadow: "0 8px 20px -8px rgba(20,21,26,0.4)",
-            }}
+            className="sx-btn sx-btn-line"
+            onClick={() => (retry ?? reset)()}
           >
             Try again
           </button>
-          <Link
-            href="/"
-            className="inline-flex items-center rounded-full border px-4 py-2 text-[13px] font-medium transition-colors"
-            style={{
-              borderColor: "var(--border)",
-              background: "var(--bg-elev)",
-              color: "var(--ink-soft)",
-            }}
-          >
-            Back home
-          </Link>
         </div>
-      </div>
-    </div>
+        <p className="sx-contact">
+          Or write to{" "}
+          <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a>.
+        </p>
+        {error.digest ? (
+          <p className="sx-ref">Reference {error.digest}</p>
+        ) : null}
+      </SystemPage>
+      <PlainFooter />
+    </>
   );
 }

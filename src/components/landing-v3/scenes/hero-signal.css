@@ -1,0 +1,174 @@
+/*
+ * The hero, on ink: the share card as the top of the page (founder, December 2026). Hand-placed, not
+ * from the canvas port. Keep this file, hero-signal.tsx and the .hero-ink wrapper when re-porting.
+ *
+ * The card's look: the page's ink, the headline large and to the left with its full stop in indigo, and
+ * the indigo disc in its rings above and to the right. The ink runs up behind the floating header. The
+ * waitlist form and its notes sit under the headline; the sample board follows on the page's own ground.
+ */
+
+/* The hero starts at the top of the page, under the header, so its ink does too. */
+.ss section.hero { margin-top: calc(-1 * var(--hdr-h, 72px)); padding-top: 0; }
+
+.ss .hero-ink {
+  /* Everything set on the ink takes the page's night colours. */
+  --bg: var(--m-ink);
+  --surface: rgba(255, 255, 255, 0.06);
+  --ink: var(--lv3-c-f1f1f4); /* ds-allow — the page's own night values (.ss.dark), on the hero's ink only */
+  --ink-2: var(--lv3-c-b3b3bd);
+  --ink-3: var(--lv3-c-8f8f9a);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-2: rgba(255, 255, 255, 0.24);
+  --accent: var(--lv3-c-8e86ff); /* ds-allow — the page's own night values (.ss.dark), on the hero's ink only */
+  --accent-ink: var(--lv3-c-aba5ff);
+  --accent-soft: rgba(142, 134, 255, 0.24); /* ds-allow — the page's own night values (.ss.dark), on the hero's ink only */
+  --accent-wash: rgba(142, 134, 255, 0.1);
+  --btn: var(--lv3-c-ffffff);
+  --btn-fg: var(--lv3-c-111114);
+  --btn-hover: var(--lv3-c-d9d9e0);
+  --late: var(--lv3-c-ff8a7a);
+  --late-soft: rgba(255, 138, 122, 0.16);
+  --good: var(--lv3-c-45d495);
+  --good-soft: rgba(69, 212, 149, 0.14);
+  /* The signal: one of the card's units, unitless (the disc is 148 of them across), and its middle. */
+  --hs-k: 1.15;
+  --hs-x: 84%;
+  --hs-y: calc(var(--hdr-h, 72px) + 132px);
+  --hs-land: cubic-bezier(0.3, 1.35, 0.5, 1); /* ds-allow — the disc lands a touch past its size and back, as a thing set down */
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: calc(var(--hdr-h, 72px) + 112px) 0 96px;
+  background: var(--m-ink);
+  color: var(--ink);
+  text-align: left;
+}
+
+/* The words: the card's headline, then the form and its notes, all from the left edge. */
+.ss .hero-ink .h1 {
+  max-width: 9.6em;
+  margin: 0;
+  font-size: clamp(64px, 6.7vw, 108px);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.052em;
+  color: var(--ink);
+}
+.ss .hero-ink .lede { max-width: 40ch; margin: 32px 0 0; font-size: 20px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.ss .hero-ink .hero-form { justify-content: flex-start; max-width: 520px; margin: 36px 0 0; }
+.ss .hero-ink .hero-l { text-align: left; color: var(--ink-2); }
+.ss .hero-ink .hero-form input { border-color: var(--line-2); background: var(--surface); color: var(--ink); }
+.ss .hero-ink .hero-form input::placeholder { color: var(--ink-3); }
+.ss .hero-ink .hero-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ss .hero-ink .hero-done { margin-left: 0; margin-right: 0; }
+.ss .hero-ink .trust { max-width: 64ch; margin-left: 0; margin-right: 0; text-align: left; }
+.ss .hero-ink .hero-facts { max-width: 760px; margin: 24px 0 0; text-align: left; justify-content: flex-start; }
+
+/* The sample board, on the page's own ground below the ink. */
+.ss .hero-board { padding-top: 72px; }
+.ss .hero-board .win-wrap { margin-top: 0; }
+
+/* ── The signal ── */
+.ss .hs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ss .hs-at { position: absolute; left: var(--hs-x); top: var(--hs-y); width: 0; height: 0; }
+.ss .hs-rings {
+  position: absolute;
+  left: calc(-460px * var(--hs-k));
+  top: calc(-460px * var(--hs-k));
+  width: calc(920px * var(--hs-k));
+  height: calc(920px * var(--hs-k));
+  overflow: visible;
+}
+/* Each ring is a hairline at any size, drawn from twelve o'clock, clockwise. */
+.ss .hs-ring {
+  fill: none;
+  stroke: var(--lv3-c-ffffff);
+  stroke-width: calc(1 / var(--hs-k));
+  stroke-dasharray: var(--c) var(--c);
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hs-draw 1500ms var(--m-ease) both;
+}
+.ss .hs-ring-1 { stroke-opacity: 0.18; animation-delay: 260ms; }
+.ss .hs-ring-2 { stroke-opacity: 0.11; animation-delay: 400ms; }
+.ss .hs-ring-3 { stroke-opacity: 0.065; animation-delay: 540ms; }
+.ss .hs-disc,
+.ss .hs-wave {
+  position: absolute;
+  left: calc(-74px * var(--hs-k));
+  top: calc(-74px * var(--hs-k));
+  width: calc(148px * var(--hs-k));
+  height: calc(148px * var(--hs-k));
+  border-radius: 50%;
+}
+/* The disc lands, a touch past its size and back, then beats once each time the wave leaves it. */
+.ss .hs-disc { background: var(--lv3-c-6860ff); animation: hs-land 900ms var(--hs-land) 80ms both; }
+.ss .hs-wave {
+  background: radial-gradient(closest-side, transparent 78%, rgba(142, 134, 255, 0.3) 95%, transparent 100%);
+  opacity: 0;
+}
+.ss .hs[data-run] .hs-disc {
+  animation:
+    hs-land 900ms var(--hs-land) 80ms both,
+    hs-beat 5600ms var(--m-ease) 2400ms infinite;
+}
+.ss .hs[data-run] .hs-wave { animation: hs-wave 5600ms var(--m-ease) 2400ms infinite; }
+
+@keyframes hs-draw {
+  from { stroke-dashoffset: var(--c); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hs-land {
+  from { opacity: 0; transform: scale(0.2); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes hs-beat {
+  0% { transform: scale(1); }
+  4% { transform: scale(0.95); }
+  18%, 100% { transform: scale(1); }
+}
+@keyframes hs-wave {
+  0% { opacity: 0; transform: scale(1); }
+  3% { opacity: 1; }
+  62%, 100% { opacity: 0; transform: scale(6.4); }
+}
+
+/* Smaller computers: the same, one unit to a pixel. */
+@media (max-width: 1280px) {
+  .ss .hero-ink { --hs-k: 1; }
+}
+
+/* Tablets: the signal stands above the headline, at the right. */
+@media (max-width: 1080px) {
+  .ss .hero-ink { --hs-k: 0.8; --hs-x: calc(100% - 132px); --hs-y: calc(var(--hdr-h, 72px) + 104px); padding: calc(var(--hdr-h, 72px) + 208px) 0 88px; }
+  .ss .hero-ink .h1 { font-size: clamp(52px, 8vw, 84px); }
+  .ss .hero-ink .lede { font-size: 18px; }
+  .ss .hero-board { padding-top: 56px; }
+}
+
+/* Phones: a smaller signal; the headline in three lines; the form full width. */
+@media (max-width: 760px) {
+  .ss .hero-ink { --hs-k: 0.56; --hs-x: calc(100% - 68px); --hs-y: calc(var(--hdr-h, 64px) + 64px); padding: calc(var(--hdr-h, 64px) + 136px) 0 64px; }
+  .ss .hero-ink .h1 { max-width: 7em; font-size: clamp(40px, 12.4vw, 56px); line-height: 1; letter-spacing: -0.048em; }
+  .ss .hero-ink .lede { margin-top: 20px; font-size: 17px; }
+  .ss .hero-ink .hero-form { max-width: none; margin-top: 28px; }
+  .ss .hero-ink .hero-facts { margin-top: 20px; justify-content: flex-start; }
+  .ss .hero-board { padding-top: 40px; }
+}
+
+/* Reduced motion: the card as it is, still. */
+@media (prefers-reduced-motion: reduce) {
+  .ss .hs-ring,
+  .ss .hs-disc,
+  .ss .hs[data-run] .hs-disc { animation: none; }
+  .ss .hs-wave { display: none; }
+}
+
+/* Forced colours: the signal is a picture, so it keeps its own colours on its own ground. */
+@media (forced-colors: active) {
+  .ss .hs { forced-color-adjust: none; }
+}

@@ -1,0 +1,63 @@
+/*
+ * Hand-placed, not from the canvas port: the weddings landing page (December 2026).
+ * Loaded after landing-v3.css, so these rules win where they overlap. Keep this file when re-porting.
+ */
+
+/* The venues band sits on flat ink in both themes, as the decks do: no indigo tint at night. */
+.ss.dark .band {
+  background: var(--lv3-c-141419);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .band {
+    background: var(--lv3-c-141419);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }
+}
+
+/*
+ * White, ink and indigo (founder, December 2026): the page's grounds are white by day and ink at night,
+ * with no paper and no warm greys. Lines and fills are neutral. Grey stays only where something needs it,
+ * such as the incoming messages in the hero. The sample board keeps its own colours (below).
+ */
+.ss {
+  --bg: var(--lv3-c-ffffff);
+  --line: var(--lv3-c-e9e9ee);
+  --line-2: var(--lv3-c-d9d9e0);
+  --chip: var(--lv3-c-f2f2f6);
+}
+.ss .foot4 { background: var(--bg); }
+
+/* The board, exactly as it was: its own paper and lines, by day. (At night its tokens are unchanged.) */
+.ss.light .win {
+  --bg: var(--lv3-c-fafaf7);
+  --line: var(--lv3-c-e7e6e1);
+  --line-2: var(--lv3-c-d7d6d0);
+  --chip: var(--lv3-c-f1f0ec);
+}
+@media (prefers-color-scheme: light) {
+  .ss:not(.dark) .win {
+    --bg: var(--lv3-c-fafaf7);
+    --line: var(--lv3-c-e7e6e1);
+    --line-2: var(--lv3-c-d7d6d0);
+    --chip: var(--lv3-c-f1f0ec);
+  }
+}
+
+/* The facts under the hero form. On a phone they wrap as separate facts, with no stop left at a line's end. */
+@media (max-width: 760px) {
+  .ss .hero-facts { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; row-gap: 0; }
+  .ss .hero-facts li:not(:last-child)::after { content: none; }
+}
+
+/* At night the Venues card is still the one that stands out: an indigo edge on a faint indigo ground. */
+.ss.dark .plan-feature {
+  border-color: color-mix(in srgb, var(--lv3-c-8e86ff) 55%, transparent);
+  background: color-mix(in srgb, var(--lv3-c-4f46e5) 12%, var(--lv3-c-16161b));
+}
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .plan-feature {
+    border-color: color-mix(in srgb, var(--lv3-c-8e86ff) 55%, transparent);
+    background: color-mix(in srgb, var(--lv3-c-4f46e5) 12%, var(--lv3-c-16161b));
+  }
+}

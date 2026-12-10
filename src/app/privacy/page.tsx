@@ -15,12 +15,25 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   {
+    /* What src/lib/waitlist.ts writes and nothing more. If the form or the
+       action starts keeping anything else, this section changes in the same
+       commit. */
+    heading: "The waitlist",
+    body: [
+      "Joining the waitlist on signalstudio.ie does not create an account. It stores your email address and, if you chose one, your answer to “What do you run?”. With them we keep the date you joined, a short label for the form you used and the page it is on, and a campaign label when the form or the link that brought you to it carries one.",
+      "We use your email address to tell you when your access is ready, and your answer to invite you at the right time. The basis is your own request to join.",
+      "Only Signal Studio can read the list. It is held in our application database, with the provider named under Subprocessors below.",
+      "We keep your entry until you ask us to remove it. To be removed, write to hello@signalstudio.ie and we delete your entry.",
+      "Entries made before 30 November 2026 may also hold the details a browser sends about itself (its user agent) and the address of the page the form was on. The form stopped recording both on that date.",
+    ],
+  },
+  {
     heading: "What we collect",
     body: [
       "Signing in to a Signal Studio product creates an account through Clerk, our authentication provider. Clerk stores your email, name (if you provide one), and an opaque user identifier. We never see your password.",
-      "Inside each product, we store the work you create: tasks, notes, timeline items, briefing preferences. We store who made what, who shared what with whom, and when. We do not store anything you didn't enter yourself.",
+      "Inside each product, we store the work you create: tasks, notes, timeline items, and any briefing preferences you set before the daily briefing was retired. We store who made what, who shared what with whom, and when. We do not store anything you didn't enter yourself.",
       "Planning Period and Workspace context stores the label, context type, calendar dates, timezone and archive/order state you choose. Context changes the language and grouping; it is not a permanent account role.",
-      "Where a school or venue sponsors access, we keep entitlement, invitation and activation records. Sponsorship does not give the sponsor access to private Notes, Tasks or unpublished Timeline material. Optional Workspace metadata is shared with a sponsor only through a separate, field-level consent you can revoke.",
+      "Where a school or venue sponsors access, we keep entitlement, invitation and activation records. Sponsorship does not give the sponsor access to your private work or to any plan you have not published. Optional Workspace metadata is shared with a sponsor only through a separate, field-level consent you can revoke.",
       "The school design-partner experience does not require or store pupil accounts, pupil names, pupil emails, grades, attendance or pupil identifiers.",
       "If you reach out to hello@signalstudio.ie, we keep the message in a standard email inbox.",
     ],
@@ -37,9 +50,9 @@ const SECTIONS = [
     heading: "What we don't collect",
     body: [
       "No third-party advertising trackers. No fingerprinting. No session replay. No marketing pixels. No behavioural profiling.",
-      "Nothing you write is used to train a model, ours or anyone else's. Notes, tasks, timeline items and dictated text are not training data. The AI actions above run against Anthropic's commercial API, which does not use API inputs or outputs to train models.",
+      "Nothing you write is used to train a model, ours or anyone else's. Your notes, tasks, plans and dictated text are not training data. The AI actions above run against Anthropic's commercial API, which does not use API inputs or outputs to train models.",
       "We use Vercel Analytics for anonymous traffic counts (which pages got visited, from which country, on which device class). It does not set cookies and it does not see your account.",
-      "Product-learning events use counts, enums and booleans. We do not send Note or Task text, class/module/couple names, pasted values, pupil data or public-link tokens. Audience Timelines do not carry third-party behavioural tracking.",
+      "Product-learning events use counts, enums and booleans. We do not send anything you write, class/module/couple names, pasted values, pupil data or public-link tokens. Public plan pages do not carry third-party behavioural tracking.",
     ],
   },
   {
@@ -47,7 +60,7 @@ const SECTIONS = [
     body: [
       "Account records: Clerk (United States). Workspace and product data: Turso (managed libSQL, primarily Frankfurt). Error reports: Sentry (United States, with personal data scrubbed before send). Static hosting and serverless functions: Vercel (United States and edge regions).",
       "Product-event counts: PostHog EU cloud (European Union). AI actions: Anthropic (United States), per request, for that request only.",
-      "Outbound mail (briefing emails and operator notifications) is sent through Resend.",
+      "Outbound mail (account and access emails, task digests and notifications, and operator notifications) is sent through Resend.",
       "Our subprocessors are listed below. We will update this list before adding a new one.",
     ],
   },
@@ -91,7 +104,7 @@ const SECTIONS = [
   {
     heading: "Changes to this policy",
     body: [
-      "If we change this policy, we will say so on the changelog at signalstudio.ie/dispatch and date the change here. Material changes will be announced by email to active accounts.",
+      "If we change this policy, we will date the change here. Material changes will be announced by email to active accounts.",
     ],
   },
   {
@@ -110,18 +123,25 @@ export default function PrivacyPage() {
       title={<>What we collect, what we don&apos;t, where it lives.</>}
       intro={
         <>
-          Signal Studio is built by a small team. The data discipline matches
-          the brand discipline: less, named, accountable. This page tells you
-          what we hold, who else touches it, and how to take it back.
+          Our data discipline matches our brand discipline: less, named,
+          accountable. This page tells you what we hold, who else touches it,
+          and how to take it back.
         </>
       }
-      updated="2026-09-08"
+      updated="2026-11-30"
+      path="/privacy"
       sections={SECTIONS}
       footnote={
         <>
           No dark patterns, no buried clauses. If something here is unclear,
-          that&rsquo;s a bug, write to hello@signalstudio.ie and we&rsquo;ll
-          fix the wording or the system.
+          that&rsquo;s a bug, write to{" "}
+          <a
+            href="mailto:hello@signalstudio.ie"
+            className="text-ink-soft underline decoration-1 underline-offset-[3px]"
+          >
+            hello@signalstudio.ie
+          </a>{" "}
+          and we&rsquo;ll fix the wording or the system.
         </>
       }
     />

@@ -59,9 +59,11 @@ const ACTION = "marketing-footer-action site-footer-target transition-colors";
 export function SiteFooter({
   compact = false,
   showDot = false,
+  landingOnly = false,
 }: {
   compact?: boolean;
   showDot?: boolean;
+  landingOnly?: boolean;
 }) {
   const year = new Date().getFullYear();
 
@@ -86,12 +88,13 @@ export function SiteFooter({
         >
           <Wordmark size="sm" animate={false} />
           <p className="site-footer-promise">
-            Tasks, dates, files and people live together. Built for the work.
+            Tasks, dates, files and people.
           </p>
           <SocialLinks />
           {showDot && <FooterDot />}
         </div>
 
+        {landingOnly ? <FooterCol heading="Product" links={[{ href: "#join", label: "Join the waitlist" }]} /> : <>
         <FooterCol
           heading="Product"
           links={[
@@ -108,16 +111,16 @@ export function SiteFooter({
             { href: "/about#contact", label: "Contact" },
           ]}
         />
+        </>}
       </div>
 
       <div className={WRAP}>
         <div className="site-footer-bar">
-          <span>&copy; {year} Signal Studio. Made by Signal Studio.</span>
-          <span>Clarity, not configuration.</span>
+          <span>&copy; {year} Signal Studio.</span>
         </div>
         <div className="site-footer-particulars">
           <p className="site-footer-registration">{REGISTRATION_LINE}</p>
-          <LegalLinks />
+          {!landingOnly && <LegalLinks />}
         </div>
       </div>
     </footer>
@@ -136,7 +139,7 @@ function CompactFooter({ year }: { year: number }) {
         <div>
           <Wordmark size="sm" animate={false} />
           <p className="site-footer-promise">
-            Tasks, dates, files and people live together. Built for the work.
+            Tasks, dates, files and people.
           </p>
         </div>
         <nav aria-label="Signal Studio">
@@ -159,7 +162,7 @@ function CompactFooter({ year }: { year: number }) {
 
       <div className={WRAP_COMPACT}>
         <div className="site-footer-bar">
-          <span>&copy; {year} Signal Studio. Made by Signal Studio.</span>
+          <span>&copy; {year} Signal Studio.</span>
         </div>
         <div className="site-footer-particulars">
           <p className="site-footer-registration">{REGISTRATION_LINE}</p>

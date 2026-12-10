@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LANDING_ONLY, LANDING_ONLY_SECTIONS, LANDING_ONLY_SOURCE } from "./src/lib/landing-only";
 
 /**
  * ── Security headers (Plan 4.1) ────────────────────────────────────
@@ -79,11 +80,39 @@ const yearImmutable = [
   { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
 ];
 
+/** The retired product hosts keep their own rules; the launch boundary skips them. */
+const RETIRED_PRODUCT_HOSTS = [
+  { type: "host" as const, value: "(?:notes|timeline|signal|roadmap|analytics)\\.signalstudio\\.ie" },
+];
+
 const nextConfig: NextConfig = {
   // Do not advertise the framework in every response (round 2, Q27).
   poweredByHeader: false,
+  // Let the temporary 302 boundary receive slash variants before Next normalizes them.
+  skipTrailingSlashRedirect: LANDING_ONLY,
   async redirects() {
     return [
+      // Temporary launch boundary. 302 is deliberate; permanent:false is 307.
+      // Retired product hosts retain their existing deep-link/share rules below.
+      ...(LANDING_ONLY ? [
+        // The privacy notice and the terms are served. Their slash variants
+        // are the same page, as they are whenever the boundary is down.
+        { source: "/:page(privacy|terms)/", destination: "/:page", permanent: true, missing: RETIRED_PRODUCT_HOSTS },
+        // An old address with a section on the landing page lands on it.
+        ...LANDING_ONLY_SECTIONS.flatMap((section) => [`/${section}`, `/${section}/`].map((source) => ({
+          source,
+          destination: `/#${section}`,
+          statusCode: 302 as const,
+          missing: RETIRED_PRODUCT_HOSTS,
+        }))),
+        // Everything else goes to the top of the page.
+        {
+          source: LANDING_ONLY_SOURCE,
+          destination: "/",
+          statusCode: 302 as const,
+          missing: RETIRED_PRODUCT_HOSTS,
+        },
+      ] : []),
       {
         // One host. www served the whole site as a duplicate with no
         // redirect; the apex is the canonical origin (round 2, Q19).
@@ -94,9 +123,9 @@ const nextConfig: NextConfig = {
       },
       // The share card was a route before it was a file. Old links to the
       // route, and the Twitter variant crawlers guess at, land on the file.
-      { source: "/opengraph-image", destination: "/share/signal-studio-card-v2.png", permanent: true },
-      { source: "/about/opengraph-image", destination: "/share/signal-studio-card-v2.png", permanent: true },
-      { source: "/twitter-image", destination: "/share/signal-studio-card-v2.png", permanent: true },
+      { source: "/opengraph-image", destination: "/share/signal-studio-card-v4.png", permanent: true },
+      { source: "/about/opengraph-image", destination: "/share/signal-studio-card-v4.png", permanent: true },
+      { source: "/twitter-image", destination: "/share/signal-studio-card-v4.png", permanent: true },
       {
         // The brand page retired 2026-07-06 and the design page left the
         // public estate 2026-09-08 (archived behind the design-lab gate).
@@ -115,11 +144,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        // Signal Review is a private founder-operator instrument. Retire the
-        // legacy public review hub into the password-gated HQ quality room.
-        // Keep this temporary so the decision remains easy to reverse.
+        // The legacy public review hub is retired; the quality room it
+        // pointed to was removed with the experience suite (9 Dec 2026).
         source: "/review",
-        destination: "/hq/experience-quality",
+        destination: "/hq",
         permanent: false,
       },
       // ── Retired product domains (2026-07-22) ──────────────────────────
@@ -158,7 +186,7 @@ const nextConfig: NextConfig = {
       {
         source: "/app/:path*",
         has: [{ type: "host", value: "signal.signalstudio.ie" }],
-        destination: "https://app.signalstudio.ie/app/signal",
+        destination: "https://app.signalstudio.ie/app/home",
         permanent: true,
       },
       {
@@ -185,7 +213,7 @@ const nextConfig: NextConfig = {
       {
         source: "/app/:path*",
         has: [{ type: "host", value: "analytics.signalstudio.ie" }],
-        destination: "https://app.signalstudio.ie/app/signal",
+        destination: "https://app.signalstudio.ie/app/home",
         permanent: true,
       },
       {
@@ -365,6 +393,24 @@ const nextConfig: NextConfig = {
         headers: securityHeaders.map((h) =>
           h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h,
         ),
+      },
+      {
+        // The venue's gift, played through (public/landing/gift/gift-film.html): the landing page
+        // frames it same-origin in its venues section. Same-origin framing for this one tree only;
+        // every other path keeps DENY and frame-ancestors 'none'. The film is self-contained (inline
+        // script and style, data: fonts), which the site-wide policy already allows. It is a part of
+        // the home page, not a page of its own, so it is kept out of every index.
+        source: "/landing/gift/:path*",
+        headers: [
+          ...securityHeaders.map((h) =>
+            h.key === "X-Frame-Options"
+              ? { ...h, value: "SAMEORIGIN" }
+              : h.key === "Content-Security-Policy-Report-Only"
+                ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+                : h,
+          ),
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
       },
       {
         // The Email Lab (/hq/email-lab) previews rendered emails in

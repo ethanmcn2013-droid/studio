@@ -41,6 +41,12 @@
   visibility: hidden;
 }
 
+/* Until the film has drawn, and again if it ever stops with an error, the
+   first frame is the whole picture: nothing left on the canvas shows over it. */
+.footer-dot:not([data-painted="true"]) canvas {
+  visibility: hidden;
+}
+
 .footer-dot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -60,4 +66,15 @@
   .site-footer-brand-with-dot .site-footer-promise {
     max-width: calc(100% - 104px);
   }
+}
+
+/* Landing v3 footer: the brand line keeps clear of Dot at every width. */
+/* The brand block reserves Dot's height, so the film's orbits never reach the columns
+   below it when the footer stacks. */
+.ss .f4-brand.site-footer-brand-with-dot {
+  min-height: 136px;
+}
+
+.ss .site-footer-brand-with-dot .f4-line {
+  max-width: min(36ch, calc(100% - 134px));
 }

@@ -48,13 +48,6 @@ next-env.d.ts
 
 # Experience Quality OS runtime evidence. Approved baselines and generated
 # machine/human reports remain tracked; raw candidate/diff/test runs do not.
-/experience/output/screenshots/
-/experience/output/diffs/
-/experience/output/playwright-report/
-/experience/output/playwright-results/
-/experience/output/hq-gallery/
-/experience/output/handoff-playwright-report/
-/experience/output/handoff-playwright-results/
 
 # local dev scratch DB (schools UI verification)
 dev-local.db*
@@ -77,3 +70,5 @@ dev-local.db*
 # commit alongside real work.
 .playwright-cli/
 /output/
+/playwright-report/
+/test-results/

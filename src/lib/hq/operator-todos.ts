@@ -23,7 +23,7 @@ import { readHqSection } from "./markdown";
  * optimistically green, a task is only "done" when its source says so.
  */
 
-export type OperatorTodoStatus = "open" | "done";
+export type OperatorTodoStatus = "open" | "done" | "retired";
 export type OperatorTodoPriority = "P0" | "P1" | "P2";
 export type OperatorTodoEffort = "quick" | "involved";
 
@@ -70,7 +70,8 @@ const EFFORT_RANK: Record<OperatorTodoEffort, number> = {
 };
 
 function normalizeStatus(raw: unknown): OperatorTodoStatus {
-  return String(raw ?? "open").toLowerCase() === "done" ? "done" : "open";
+  const v = String(raw ?? "open").toLowerCase();
+  return v === "done" || v === "retired" ? v : "open";
 }
 
 function normalizePriority(raw: unknown): OperatorTodoPriority {
@@ -116,7 +117,7 @@ export async function getOperatorTodos(): Promise<OperatorTodoBoard> {
 
   todos.sort((a, b) => {
     // Done sinks.
-    if (a.status !== b.status) return a.status === "done" ? 1 : -1;
+    if (a.status !== b.status) return a.status === "open" ? -1 : b.status === "open" ? 1 : a.status === "done" ? -1 : 1;
     // Put the low-hanging fruit first inside the open ledger.
     if (a.status === "open" && EFFORT_RANK[a.effort] !== EFFORT_RANK[b.effort]) {
       return EFFORT_RANK[a.effort] - EFFORT_RANK[b.effort];

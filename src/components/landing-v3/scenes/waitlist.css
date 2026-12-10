@@ -1,0 +1,81 @@
+/*
+ * Join the waitlist, on ink, as the market entry deck's close: the form on the left, the map on the right.
+ * Hand-placed, not from the canvas port. The form keeps its markup and behaviour; this gives it the deck's
+ * ink ground. Colours come from the page's ink, its paper and its indigo, mixed: nothing new.
+ */
+
+.ss #waitlist.wl-ink {
+  --wl-fg: var(--m-on-ink);
+  --wl-fg2: color-mix(in srgb, var(--m-on-ink) 72%, transparent);
+  --wl-fg3: color-mix(in srgb, var(--m-on-ink) 60%, transparent);
+  --wl-rule: color-mix(in srgb, var(--m-on-ink) 24%, transparent);
+  --wl-rule2: color-mix(in srgb, var(--m-on-ink) 40%, transparent);
+  --wl-fill: color-mix(in srgb, var(--m-on-ink) 7%, transparent);
+  --wl-acc: color-mix(in srgb, var(--m-indigo) 82%, var(--m-on-ink));
+  --wl-late: color-mix(in srgb, var(--late) 64%, var(--m-on-ink));
+  background: var(--m-ink);
+  color: var(--wl-fg);
+}
+
+/* Words. */
+.ss #waitlist.wl-ink .h2 { color: var(--wl-fg); }
+.ss #waitlist.wl-ink .sub { color: var(--wl-fg2); }
+.ss #waitlist.wl-ink .field-l,
+.ss #waitlist.wl-ink .runs legend { color: var(--wl-fg); }
+.ss #waitlist.wl-ink .runs legend span,
+.ss #waitlist.wl-ink .field-msg,
+.ss #waitlist.wl-ink .wl-privacy,
+.ss #waitlist.wl-ink .wl-nojs { color: var(--wl-fg3); }
+.ss #waitlist.wl-ink .field-msg.is-error { color: var(--wl-late); }
+.ss #waitlist.wl-ink :is(.wl-privacy, .wl-nojs, .wl-done-s) a { color: var(--wl-fg); text-decoration: underline; text-decoration-color: var(--wl-rule2); text-underline-offset: 3px; }
+
+/* The field. */
+.ss #waitlist.wl-ink .wl-input { background: var(--wl-fill); border-color: var(--wl-rule); color: var(--wl-fg); }
+.ss #waitlist.wl-ink .wl-input::placeholder { color: var(--wl-fg3); }
+.ss #waitlist.wl-ink .wl-input:hover { border-color: var(--wl-rule2); }
+.ss #waitlist.wl-ink .wl-input:focus { border-color: var(--wl-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wl-acc) 32%, transparent); }
+.ss #waitlist.wl-ink .wl-input:focus-visible { outline-color: var(--wl-acc); }
+.ss #waitlist.wl-ink .wl-input[aria-invalid="true"] { border-color: var(--wl-late); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wl-late) 28%, transparent); }
+
+/* The two answers: outlines on ink, filling with paper from where they are pressed. */
+.ss #waitlist.wl-ink .chip { background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
+.ss #waitlist.wl-ink .chip::before { background: var(--m-on-ink); }
+.ss #waitlist.wl-ink .chip[aria-checked="true"] { color: var(--m-ink); border-color: var(--m-on-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink .chip:hover { background: var(--wl-fill); border-color: var(--wl-rule2); }
+}
+
+/* The button, in the page's indigo. */
+.ss #waitlist.wl-ink .wl-submit { background: var(--m-indigo); border-color: var(--m-indigo); color: var(--m-on-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink .wl-submit:hover { background: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); border-color: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); }
+}
+.ss #waitlist.wl-ink :is(.wl-submit, .chip, .btn):focus-visible { outline-color: var(--wl-acc); }
+
+/* Joined: the deck's draw, a line from the left over the land time, then the confirmation. */
+.ss #waitlist.wl-ink .wl-done::before { content: ""; align-self: stretch; height: 2px; margin-bottom: 4px; border-radius: 1px; background: var(--wl-acc); transform-origin: 0 50%; animation: wl-draw var(--m-land) var(--m-ease) both; }
+.ss #waitlist.wl-ink .wl-check { background: var(--m-on-ink); color: var(--m-ink); }
+.ss #waitlist.wl-ink .wl-done-t { color: var(--wl-fg); }
+.ss #waitlist.wl-ink .wl-done-s { color: var(--wl-fg2); }
+.ss #waitlist.wl-ink .wl-done-s b { color: var(--wl-fg); }
+.ss #waitlist.wl-ink .wl-done .btn-line { background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink .wl-done .btn-line:hover { background: var(--wl-fill); }
+}
+@keyframes wl-draw { from { transform: scaleX(0); } }
+
+/* The map, as the close slide has it: its caption, the squares, the key. */
+.ss #waitlist .wl-side { justify-self: end; display: flex; flex-direction: column; align-items: flex-start; background: transparent; }
+.ss #waitlist .wl-map { --p: 22px; margin-top: 16px; }
+.ss #waitlist .wl-key { margin-top: 24px; }
+
+@media (max-width: 1080px) {
+  .ss #waitlist .wl-side { justify-self: start; }
+}
+@media (max-width: 760px) {
+  .ss #waitlist .wl-side { justify-self: center; align-items: center; }
+  .ss #waitlist .wl-map { --p: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss #waitlist.wl-ink .wl-done::before { animation: none; }
+}

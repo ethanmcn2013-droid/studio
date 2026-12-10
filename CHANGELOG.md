@@ -8,6 +8,148 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-11-30 · S·212 · tightens · The home page speaks as the company, and the defects a visitor meets are gone
+
+**The landing page now says "we" throughout, links a privacy notice beside every email field, and no longer shows the navigation over the headline, the wrong files in a search, or a broken confirmation on a phone.**
+
+Founder request on 30 November, after a review of the page for defects and for anything that read as one person's project. The waitlist confirmations, the venue question and the page's search data now speak as Signal Studio. The privacy notice and the terms are reachable again, and the notice says what joining the waitlist stores, which is now less: no browser details. Draft press pages, collateral and deck files are no longer served to the public. The header is solid whenever the page has moved and gives smaller screens a menu. The files search shows exactly what it says it found. Joining works on a slow connection, and a slow or failed request says so. The timeline's countdown and the nine-day zoom draw cleanly. A failure in the satin background or in Dot can no longer take the page down. Each audience in "In practice" has its own sample, and the sample waits for the visitor to press it. The 404 and error pages match the site. Keyboard and screen-reader visitors reach every working sample, and decorative mock controls no longer look pressable.
+
+## 2026-10-30 · S·211 · tightens · Pricing gets its own section and cards that say what is included
+
+**The plans now sit in their own section above the waitlist: Pro and Organisations side by side, each with a large price, what it includes, and its own button, with Organisations on a solid ink card.**
+
+Pro lists the two weeks free, the board, timeline, analytics, files and chat, nothing to set up, and the yearly price; its button goes to the waitlist. Organisations lists the 80 gifted accounts, adding more yourself, couples and teachers never paying, and that a venue sees only that a plan was opened; its button writes to hello@signalstudio.ie. Both cards are flat, with no gradients, glow or shadow: Pro is white with a hairline border, and Organisations is solid ink with a solid indigo button (a dark grey card with a hairline border on dark pages). The buyer questions sit in a row beneath the cards, and the waitlist form now stands alone and centred. The nav's Pricing link and its section dot follow the new section.
+
+## 2026-10-30 · S·210 · tightens · "not" is indigo in the headline
+
+**The home page headline now sets "not" in indigo, as the share card already does: Project management for the 80% not in tech.**
+
+Founder request on 30 October. The word keeps its arrival motion; only its colour changes, from the page's accent token, so it follows light and dark with the closing dot.
+
+## 2026-10-30 · S·209 · ships · Dot is back in the footer
+
+**Dot, the mascot, plays its full film beside the brand line in the home page footer again.**
+
+Founder request on 30 October. The October landing footer had left Dot out. It now uses the same component as before: the complete Dot Studio film at 1.4×, one clock that runs only while Dot is on screen and the tab is visible, a tap to pause, and a still pose for reduced motion. The brand block reserves Dot's height, so the film never reaches the columns when the footer stacks on a phone.
+
+## 2026-10-30 · S·208 · tightens · Who it's for and In practice read as one piece
+
+**The two new sections now sit together straight after the hero, the way the film shows them, instead of either side of the venue offer.**
+
+Founder request on 30 October: keep the asset whole. The grid flips, then the working sample follows directly below it, with the film's own gap between them. The venue offer now follows both.
+
+## 2026-10-30 · S·207 · ships · The home page says who it is for, and shows the work in practice
+
+**Two new sections on the home page: "Built for the work, not the job title." after the hero, and "One place, every kind of work." after the venue offer, with a working sample that nudges a supplier, ticks off a late part, shares a timeline or chases a rota.**
+
+Founder request on 30 October: a rebrand of a reference landing clip in Signal Studio's own colours, type and voice, with the same composition and motion. The grid names twelve kinds of work and flips once, diagonally, when it first comes into view. The sample sits on a slow indigo satin, plays its story once when it scrolls into view and otherwise waits for the reader; it says plainly that nothing is sent. Every fact in it comes from the landing's existing sample world. The design went through a seven-seat review and its fixes before shipping; the lab, gates and film live in the operations workspace under `docs/design/labs/landing-sections-2026-10`.
+
+## 2026-10-30 · S·206 · ships · Pro starts with two weeks free
+
+**The Pro plan now offers a two-week free trial, shown as a badge on the card and spelled out underneath: try it free for two weeks, then €12 a month, or €120 a year.**
+
+Founder decision on 30 October. Only Pro carries the trial; Organisations is unchanged. The prices are still listed as planned pricing at launch.
+
+## 2026-10-30 · S·205 · reads · The rest of the site and the emails call it one app
+
+**Terms, privacy, press, the gift-code page and the emails stop naming Notes, Tasks and Timeline, and describe one app by what it does.**
+
+The founder retired the three product names on 30 October; the decision is recorded in HQ and the marketing guide now follows it. Terms and privacy keep every commitment and change only how the product is named, with both dates moved to 30 October: a sponsor still cannot see private work or an unpublished plan, and nothing anyone writes is used as training data. The press boilerplates describe the board, timeline, pace, files and chat and the venue and school model. The access email no longer promises a Free plan. The pricing page, still held behind the launch boundary, keeps the earlier plan model and needs a rebuild rather than a wording pass.
+
+## 2026-10-30 · S·204 · reads · Extra accounts are self-serve, and About drops the retired product names
+
+**Venues and schools add accounts past 80 themselves, straight away, with no quote; the About page describes one app by what it does.**
+
+The Organisations card and the buyer answer under pricing now say accounts beyond 80 are added by the customer, at a lower price each, ready at once. About no longer names Notes, Tasks or Timeline: the system section lists the board, timeline, pace, files and chat in plain words, the founder letter's three questions match the home page, and the facts row says there is one app to learn. About is still held behind the launch boundary.
+
+## 2026-10-30 · S·203 · tightens · Pricing answers the questions a venue asks before it signs
+
+**Under the plans, the home page now answers where the data is kept, what happens past 80 accounts, and whether a venue can take its records with it.**
+
+The answers come from the privacy notice: workspace data stored in the EU, mainly Frankfurt, with sign-in held by the account provider in the United States, and a copy of everything on request. The About page, still held behind the launch boundary, now describes one app with Notes, Tasks and Timeline inside it rather than three products, names the files, pace read and chat that sit around them, says one subscription covers it all, and adds the same data reassurance to the founder letter. The landing port also stops double-prefixing a keyframe name, so the Files shelf entrance plays as designed.
+
+## 2026-10-26 · S·202 · reads · The headline names who the product is for
+
+**The home page now opens on "Project management for the 80% not in tech." and the picture people see when the site is shared says the same.**
+
+The page title, the social title, the app manifest description and the share card all carry the new line. The share card is redrawn at `public/share/signal-studio-card-v3.png` by `scripts/brand/render-share-card.mjs`, set over three lines so "not" still lands in indigo; the old routes and every page that lists the card point at the new file, and the v2 file stays for links already shared. The nav and footer mark now use the same ring and dot as the favicon, which also removes a white glow the old mark picked up from a utility class with the same name.
+
+## 2026-10-26 · S·201 · ships · Venues and schools gift accounts, and the free plan goes
+
+**There are now two plans: Pro at €12 a month or €120 a year, and Organisations at €125 a month, which lets a venue or school gift an account to each couple or teacher.**
+
+Organisations includes 80 accounts, with more at a lower price each; the people receiving a gifted account never pay. The free plan and the founding offer are gone from the page. The venue section explains what a venue sees (that a couple opened their plan, not what is in it), what happens after the wedding, and how the venue's name appears. The separate pricing page and the HQ finance notes still describe the earlier plans and wait on a founder decision.
+
+## 2026-10-26 · S·200 · ships · The landing page is rebuilt around the work itself
+
+**The home page shows a sample board, timeline, files and chat you can use, with motion that shows what changed, and a footer that says who runs the company and how to reach them.**
+
+Landing v3 was designed on the canvas and ported as one scoped component in `src/components/landing-v3/`. Ticking a card sends a dot to the done count and Undo brings it back; the countdown rolls; the season view draws at true speed; the analytics list re-sorts in place; the folder opens; the chat hands off from the composer and applies its plan. The nav hides on the way down and returns on the way up, with a dot for the section in view. Every scene settles to its finished state under reduced motion, text never half-fades, and dark mode follows the device with no flash and no hydration mismatch. The waitlist posts to the real signup action. The founder quote is cut, and the footer carries the company name, registration number, contact and the privacy and terms links (hidden while the site is in landing-only mode). The experience and landing-only test suites are rewritten for the new page.
+
+## 2026-10-23 · S·199 · reads · HQ separates prepared product changes from live acceptance
+
+**The October product-note record keeps built changes, review, cloud checks and live use separate.**
+
+This draft records the bounded cleanup while preserving the approved Home, Files and Chat designs. New changes still await final receiving; design directions remain choices, Notes data archival needs explicit confirmation, and sign-in provider research has not enabled new production methods.
+
+## 2026-10-23 · S·198 · reads · HQ records the Ping controls release and remaining live checks
+
+**HQ records the expanded Ping controls now deployed and the checks still in progress.**
+
+The speed-only App PR314 correction is received at source `a60deb0c7abbd693c1dbd136ff890c4077fa37b3` on canonical deployment `dpl_DNsWYWA8F42wJE5vRaDzK1rGQDwz`. It removes one duplicate plan-ready database write. The local fixed-planner comparison remains a local measurement, with no production or model latency claim.
+
+Project archive, restore and named Drive subfolders are deployed from App PR317 at exact main `891eee1c`, canonical READY deployment `dpl_47C3NtapY8FpvLRSkdtEhSqhQCfv`. Required main CI, both deployment preflights and all 5,063 uploaded source files are received. The pinned manifest PR316 merged at `24b63fcd`; encrypted migration run `39990659877` applied `0046` once after acknowledged backup and rehearsal. Migration package PR315 merged at main `16ec855e`, and post-main status run `39992101871` confirmed current state with no pending migration. A private one-folder plan and Apply returned a successful receipt. Read-only Drive receiving and independent review confirmed the exact private child under its expected parent; the remaining archive/restore checks await browser control. The original create will not be replayed. The feature and decision records retain explicit Apply, existing account permissions, safe recovery and the absence of folder Undo. Historical programme and model scores stay unchanged.
+
+
+## 2026-10-21 · S·197 · reads · Timeline records its bounded live receiving
+
+**HQ records the received Timeline migration, canonical deployment and one controlled guest confirmation.**
+
+The four Master 3 tables were applied after encrypted backup upload and
+acknowledgment, restored-copy checks and rehearsal. Production postchecks
+confirmed the current ledger and a second no-op. The temporary private-cohort
+reminder schedule is daily at 09:00 UTC, with at most 20 globally due outbox
+row attempts per invocation, including suppressed, failed and unknown
+outcomes. It does not promise prompt updates or coverage of every subscriber.
+Confirmation email is synchronous. A private owner preview and synthetic
+guest publication rendered the new design; exactly one approved self-test
+email arrived, confirmed the follow and completed Unfollow. All test share
+links were revoked and reopening the guest link showed it had ended. Scoped
+read-only production SQL confirmed these effects. Original project
+data was not edited. Scheduled reminder delivery remains unproven. The
+strict source-provenance failure and its separately approved equivalence
+exception remain recorded; this does not complete the wider programme.
+
+## 2026-10-18 · S·196 · ships · Private chat keeps files beside your work
+
+**You can keep a file with a private note, return to the conversation and download it again.**
+
+Files are enabled on desktop for the current internal accounts. This is not a public launch.
+
+## 2026-10-16 · S·195 · reads · The landing page gets to the point
+
+**The landing page says what the product does and keeps the waitlist within reach.**
+
+Cuts repeated audience pitches, the anti-jargon word display, filler captions and motivational sample responses. Headlines, descriptions and metadata use concrete actions. Sample disclosures, source-linked answer context, forecast basis, access terms, derived pricing, company particulars, keyboard instructions and waitlist behavior remain. Original secondary pages and unused section components stay in source. Shorter labels keep a reserved mobile status row; validation focus stays in place. Deferred captures wait horizontally outside their frames so native reloads retain their vertical position.
+
+## 2026-10-16 · S·194 · holds · The public site waits on one page
+
+**The prepared site keeps the landing page and its waitlist open, with the rest of the public pages held until launch.**
+
+Secondary addresses temporarily return to the landing page, and its header, footer and closing links stay on that page. The other pages remain in source for a reversible return. Icons, private operations and retired-domain compatibility retain their existing roles. Local production-build checks cover desktop and phone navigation, actual icon images and a waitlist save in an isolated test database; no live deployment or production waitlist result is claimed.
+
+## 2026-10-15 · S·193 · reads · HQ records bounded everyday Ping commands
+
+**HQ now distinguishes a more useful Ping candidate from the proof still needed to use it live.** The internal candidate adds finite everyday wording, the singular `create 1 task` form and help, plus an exact current-Project member add that preserves existing assignees. Its received synthetic two-case proof includes a known zero-write Cancel and one scripted compound execution; native speech recognition remains unqualified. The product 6e57b206 construction snapshot is 31/58 sections (53.4%), 2/13 gates and G2 STOP; [Delivery 49](https://github.com/ethanmcn2013-droid/signal-studio-workspace/issues/49) holds current acceptance. [The delegated PP-103 decision](https://github.com/ethanmcn2013-droid/signal-studio-workspace/issues/111#issuecomment-6195788659) permits early scoped typed construction and technical acceptance before PP-043, GY-funding and G6, without passing those gates; its GO is one working day, at most eight active hours and $0 provider inference. Benefit against BulkBar remains unmeasured. The full revision-bound proof, integration, matching HQ record and deployment-boundary receiving are still required; capture, receipts, validators and CI are recorded separately in canonical Delivery 111. Default OFF and January 21, production and human-use holds remain unchanged; this is an internal record, not acceptance by decision alone or activation.
+
+## 2026-10-15 · S·192 · reads · HQ records the floating Ping candidate
+
+**HQ separates the new Ping interface from the voice and release proof still needed.** The internal candidate leads with a floating voice overlay and keeps typing available. Activation fixes the target before listening; voice Finish and run waits for observed finals and native end, then uses one validated automatic execution. Typing retains Review changes and Apply. The local English speech candidate remains default OFF, with native recognition receiving unfinished and the maintained PCM/provider route unconnected. This records candidate scope, not a shipped feature, a provider winner or a changed G2 STOP decision. Programme receiving stays 31/58 sections and 2/13 gates; earlier failed observations remain intact.
+
+## 2026-10-15 · S·191 · reads · HQ clarifies Drive custody and recovery
+
+**HQ now explains how Project files use Google Drive and which recovery evidence remains open.** The custody risk replaces the obsolete no-cryptography claim with current source controls, preserves the earlier revocation finding and describes its source repair without claiming fresh live proof. The new Atlas entry separates accepted Preview and bounded production observations from wider release, Notes token storage and operational recovery limits. This is an internal context correction; it changes no App behavior, provider setting or release hold.
+
 ## 2026-10-10 · S·190 · reads · HQ separates prepared source from accepted results
 
 **11 October update.** App PR 266 passed all five required hosted gates on head `652c97` and merged to App main at `b9178f0f9923ce4136757e6c17a1c8c6041c1d8a`, tree `fb91114f61e755dad908b16a33792b31d302380c`. The received change includes the focused five-file dependency-name privacy repair from PR 207; exact comparison against this main exited 0. Reopened PR 207 head `9b87924ab5c8af7817aa907b72a69dcc9d802e0a` was closed as superseded at 06:56:50 UTC, with its branch preserved. This is source and hosted-check evidence, not current browser privacy acceptance. A fresh 196-case fixture run (`tasks-playwright-f09f492a0af3c19f63853e43`, fixture-source field `9f2ee2dbfd7241f3eb203d8c51c9aa7f6213d13a`) ran 06:00:26–06:12:43 UTC; the fixture receipt is bound to that source; the later metadata-only commit and exact received tree establish continuity to main. It does not establish browser-specific privacy DOM/scenario coverage or authenticated live acceptance. Private evidence PR 117 was received at `04543509f5f20727085e3146684c8abafa394d5c` (tree `a3c59981a98fd46213c04739ea49afe3a66b8198`) at 07:13:54 UTC. Independent fresh receiving review passed all 315 bodies: 86 LFS pointers and 229 ordinary Git blobs matched the received tree. This records bounded evidence custody, not overall programme acceptance.
