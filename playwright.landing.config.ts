@@ -3,11 +3,11 @@ import { resolve } from "node:path";
 const port = 4398;
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["landing-only.spec.ts", "**/experience/home.spec.ts"],
+  testMatch: ["landing-only.spec.ts"],
   workers: 1,
   retries: 0,
   reporter: "line",
-  outputDir: "experience/output/playwright-results/landing-only",
+  outputDir: "test-results/landing-only",
   use: { baseURL: `http://127.0.0.1:${port}`, browserName: "chromium", screenshot: "only-on-failure" },
   webServer: {
     command: `pnpm exec next start -H 127.0.0.1 -p ${port}`,

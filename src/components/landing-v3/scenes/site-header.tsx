@@ -12,8 +12,8 @@
 import { useEffect } from "react";
 import "./site-header.css";
 
-/** Grounds that can be ink: the deck scenes' stages, the waitlist, and (for the phone button) the Venues card. */
-const STAGES = ".m-stage.dk, #waitlist.wl-ink";
+/** Grounds that can be ink: the hero, the deck scenes' stages, the waitlist, and (for the phone button) the Venues card. */
+const STAGES = ".hero-ink, .m-stage.dk, #waitlist.wl-ink";
 const CARDS = ".plan-feature";
 
 /** A stage is ink while it says so; the waitlist and the Venues card always are. */

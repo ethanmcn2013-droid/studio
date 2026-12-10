@@ -2,7 +2,6 @@
    Signal HQ — operating-system shell + component layer (redesign)
    Built entirely on the Signal Design System semantic tokens
    (src/ds/tokens.css). Extension prefix: .hqx-  ·  --hqx-
-   Reference gate: docs/hq-redesign/design-system.md
    ═══════════════════════════════════════════════════════════════════ */
 
 .hqx-shell {

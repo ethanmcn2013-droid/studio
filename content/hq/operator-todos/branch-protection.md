@@ -7,7 +7,7 @@ effort: quick
 blocking: false
 phase: Repository governance
 why: The two production repositories are public and can be protected after their existing CI failures are repaired; private support repositories still need a paid-plan or visibility decision.
-href: /hq/experience-quality
+href: /hq
 date: 2026-08-08
 cleared: 2026-08-08 — Founder kept support repositories private with procedural enforcement; app and studio main now require PRs, verified checks, linear history, resolved conversations, and block force-push/deletion.
 ---

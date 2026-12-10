@@ -1,0 +1,102 @@
+/*
+ * The sample board, at the size of the rest of the page (board-life.tsx). Hand-placed, not from the
+ * canvas port. The board keeps its own layout (1152 by 640) and is scaled as a whole, so its cards and
+ * words grow together rather than stretching: as wide as the page allows less a gutter, as tall as the
+ * screen allows under the header, never smaller than it was and never more than --bl-max.
+ */
+@media (min-width: 1248px) {
+  .ss .hero-board {
+    max-width: none;
+    padding: 0 48px;
+    container-type: inline-size;
+  }
+  .ss .hero-board .win-wrap {
+    --bl-max: 1.36;
+    --bl-k: clamp(1, min(tan(atan2(100cqw, 1152px)), tan(atan2(100svh - 168px, 640px))), var(--bl-max));
+    max-width: none;
+    width: calc(1152px * var(--bl-k));
+  }
+  .ss .hero-board .win {
+    width: 1152px;
+    height: 640px;
+    scale: var(--bl-k);
+    transform-origin: 0 0;
+    margin-bottom: calc(640px * (var(--bl-k) - 1));
+  }
+}
+
+/* The window the moving card is carried in. */
+.ss .win { position: relative; }
+
+/* ---------- The working moment (board-life.ts) ---------- */
+
+/* Carried: a copy of the card, above the board, in its window's pixels. */
+.ss .win .bl-ghost {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+/* The card it was, out of sight as it is lifted; its place in To check, empty until it lands. */
+.ss .win .tk.is-lifted,
+.ss .win .tk.is-landing { opacity: 0; transition: none; }
+
+/* A step ticked off: the new square fills from small. */
+.ss .win .prog .dots5 i.bl-new { animation: bl-fill 520ms var(--ease-out) both; }
+@keyframes bl-fill {
+  from { transform: scale(0.2); background: var(--good); }
+  55% { transform: scale(1.5); background: var(--good); }
+  to { transform: scale(1); }
+}
+.ss .win .prog-n { display: inline-block; font-variant-numeric: tabular-nums; }
+.ss .win .col-t .n { display: inline-block; font-variant-numeric: tabular-nums; }
+
+/* Mara's reply: the line changes and the card is outlined once, in the colour of good news. */
+.ss .win .wait.bl-replied svg { color: var(--good); }
+.ss .win .tk.bl-heard .wait.bl-replied { animation: bl-swap 420ms var(--ease-out) both; }
+.ss .win .tk.bl-heard { animation: bl-heard 1200ms var(--ease-out) both; }
+@keyframes bl-swap {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bl-heard {
+  0% { box-shadow: var(--card-shadow), 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); border-color: var(--line); }
+  25% { box-shadow: var(--card-shadow), 0 0 0 3px color-mix(in srgb, var(--good) 28%, transparent); border-color: color-mix(in srgb, var(--good) 60%, var(--line)); }
+  100% { box-shadow: var(--card-shadow), 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); border-color: var(--line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss .win .prog .dots5 i.bl-new,
+  .ss .win .tk.bl-heard,
+  .ss .win .tk.bl-heard .wait.bl-replied { animation: none; }
+}
+
+/* Under a pointer, a card lifts a little off its column, as something you could pick up. */
+@media (hover: hover) and (pointer: fine) {
+  .ss .win .tk {
+    transition:
+      opacity var(--t-change) var(--ease-out) 140ms,
+      transform var(--t-change) var(--ease-out) 140ms,
+      translate 240ms var(--ease-out),
+      box-shadow 240ms var(--ease-out),
+      border-color 240ms var(--ease-out);
+  }
+  .ss .win .tk:not(.is-done):hover {
+    translate: 0 -2px;
+    border-color: var(--line-2);
+    box-shadow: var(--card-shadow), 0 10px 22px -12px rgba(17, 17, 20, 0.28);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .ss .win .tk:not(.is-done):hover { translate: none; }
+}
+
+/* A card's place closes all the way, its gap with it, so a column with a card gone (or the seating plan's
+   place in To check, before it lands) starts level with the others. */
+.ss .win .tkw-in { transition: padding-bottom var(--t-change) var(--ease-io); }
+.ss .win .tkw.is-gone .tkw-in { padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ss .win .tkw-in { transition: none; }
+}
