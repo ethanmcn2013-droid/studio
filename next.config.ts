@@ -144,11 +144,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        // Signal Review is a private founder-operator instrument. Retire the
-        // legacy public review hub into the password-gated HQ quality room.
-        // Keep this temporary so the decision remains easy to reverse.
+        // The legacy public review hub is retired; the quality room it
+        // pointed to was removed with the experience suite (9 Dec 2026).
         source: "/review",
-        destination: "/hq/experience-quality",
+        destination: "/hq",
         permanent: false,
       },
       // ── Retired product domains (2026-07-22) ──────────────────────────
@@ -394,6 +393,24 @@ const nextConfig: NextConfig = {
         headers: securityHeaders.map((h) =>
           h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h,
         ),
+      },
+      {
+        // The venue's gift, played through (public/landing/gift/gift-film.html): the landing page
+        // frames it same-origin in its venues section. Same-origin framing for this one tree only;
+        // every other path keeps DENY and frame-ancestors 'none'. The film is self-contained (inline
+        // script and style, data: fonts), which the site-wide policy already allows. It is a part of
+        // the home page, not a page of its own, so it is kept out of every index.
+        source: "/landing/gift/:path*",
+        headers: [
+          ...securityHeaders.map((h) =>
+            h.key === "X-Frame-Options"
+              ? { ...h, value: "SAMEORIGIN" }
+              : h.key === "Content-Security-Policy-Report-Only"
+                ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+                : h,
+          ),
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
       },
       {
         // The Email Lab (/hq/email-lab) previews rendered emails in

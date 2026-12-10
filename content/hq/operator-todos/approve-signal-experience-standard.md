@@ -6,7 +6,7 @@ priority: P0
 blocking: false
 phase: Experience Quality OS · Governance
 why: The suite needs one founder-ratified definition of quality before automated evidence or reviewers can make a Studio-grade release claim.
-href: /hq/experience-quality
+href: /hq
 date: 2026-07-15
 action: "Review and approve, revise, or reject the Signal Experience Standard."
 product: "Signal Studio suite"

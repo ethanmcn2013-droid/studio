@@ -5,7 +5,7 @@ Read `../brand/DESIGN.md` before visual work. Voice and the banned-words list ar
 
 ## Commands
 
-`pnpm typecheck`, `pnpm test` and `pnpm build` all run before a PR. Start dev from the workspace `launch.json`. Keep the `packages` line in `pnpm-workspace.yaml`.
+`pnpm typecheck`, `pnpm test`, `pnpm lint` and `pnpm build` all run before a PR; CI fails on lint. Start dev from the workspace `launch.json`. Keep the `packages` line in `pnpm-workspace.yaml`.
 
 ## HQ reads from source files
 

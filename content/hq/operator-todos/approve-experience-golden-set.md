@@ -1,12 +1,12 @@
 ---
 id: approve-experience-golden-set
 title: Approve the first Signal experience golden set
-status: done
+status: retired
 priority: P0
 blocking: false
 phase: Experience Quality OS · Golden approval
 why: Baselines need founder-approved reference experiences or the system can preserve mediocrity with perfect pixel consistency.
-href: /hq/experience-quality
+href: /hq
 date: 2026-07-15
 action: "Review, revise, and approve the provisional five-experience golden set."
 product: "Signal Studio suite"
@@ -17,6 +17,9 @@ consequence: "Without approval, visual comparisons can detect change but there i
 trigger: "After the standard is approved and before golden references are used to approve baselines or certify critical/core experiences."
 links: ["../../../experience/golden-set.json", "../../../experience/capture-plan.json", "../../../docs/experience/VISUAL_BASELINE_PROCESS.md", "../../../docs/experience/AUDIT_RUBRIC.md", "approve-signal-experience-standard.md"]
 ---
+
+Retired 9 Dec 2026: the suite they scored was removed.
+
 
 ## Steps
 

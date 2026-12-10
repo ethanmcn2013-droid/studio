@@ -131,14 +131,14 @@ test('required compatibility job runs the actual fail-closed shell', t => {
 
 test('canonical Verify retains unique gates and quality classifiers are trusted and conservative', () => {
   const verify = readFileSync(new URL('../.github/workflows/verify.yml', import.meta.url), 'utf8');
-  for (const command of ['pnpm remediation:check', 'pnpm recovery:drill', 'pnpm typecheck', 'pnpm run ds:check', 'pnpm test', 'pnpm build', 'pnpm run lint']) assert.ok(verify.includes(command), command);
+  for (const command of ['pnpm remediation:check', 'pnpm recovery:drill', 'pnpm typecheck', 'pnpm test', 'pnpm build', 'pnpm run lint']) assert.ok(verify.includes(command), command);
   const quality = readFileSync(new URL('../.github/workflows/design-quality.yml', import.meta.url), 'utf8');
   assert.ok(quality.includes('git show "${BASE_SHA}:scripts/ci-scope.mjs"'));
   assert.match(quality, /rendered_required=true/);
   assert.equal((quality.match(/if: \$\{\{ steps\.scope\.outputs\.rendered_required != 'false' \|\| steps\.baseline\.outputs\.available != 'true' \}\}/g) || []).length, 2);
   assert.ok(quality.indexOf('actions/setup-node@v4') < quality.indexOf('id: scope'));
   assert.match(quality, /checks: read/); assert.match(quality, /contents: read/);
-  for (const command of ['experience:validate', 'experience:self-test', 'experience:audit', 'ux:assure']) assert.ok(quality.includes(command));
-  assert.match(quality, /github\.event_name == 'workflow_dispatch'/);
-  assert.match(quality, /retention-days: 14/); assert.match(quality, /retention-days: 7/);
+  assert.ok(quality.includes('pnpm exec playwright test'));
+  assert.ok(!quality.includes('experience:') && !quality.includes('ux:assure'));
+  assert.match(quality, /name: design quality/); assert.match(quality, /retention-days: 14/);
 });

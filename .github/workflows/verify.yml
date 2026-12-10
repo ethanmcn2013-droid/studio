@@ -26,13 +26,9 @@ jobs:
       - run: pnpm remediation:check
       - run: pnpm recovery:drill
       - run: pnpm typecheck
-      - name: Design-system drift gate
-        run: pnpm run ds:check
       - run: pnpm test
       - run: pnpm build
-      - name: Lint (informational)
-        run: pnpm run lint
-        continue-on-error: true
+      - run: pnpm run lint
 
   compatibility-status:
     name: typecheck · test

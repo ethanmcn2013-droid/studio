@@ -41,9 +41,9 @@ export function HqOperatorTodos({ board }: { board: OperatorTodoBoard }) {
       />
       {doneCount > 0 ? (
         <details className="hq-optodo-archive">
-          <summary>Recorded done · {doneCount}</summary>
+          <summary>Recorded done or retired · {doneCount}</summary>
           <ul className="hq-optodo-list" role="list">
-            {todos.filter((todo) => todo.status === "done").map((todo) => (
+            {todos.filter((todo) => todo.status !== "open").map((todo) => (
               <OperatorTodoRow key={todo.id} todo={todo} />
             ))}
           </ul>
@@ -80,7 +80,7 @@ function OperatorTodoGroup({
 }
 
 function OperatorTodoRow({ todo }: { todo: OperatorTodo }) {
-  const done = todo.status === "done";
+  const done = todo.status !== "open";
   return (
     <li className="hq-optodo-row" data-status={todo.status} data-priority={todo.priority}>
       <details className="hq-optodo-details">

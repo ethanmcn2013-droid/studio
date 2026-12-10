@@ -1,12 +1,12 @@
 ---
 id: approve-experience-visual-baselines
 title: Approve the first Signal visual baselines
-status: done
+status: retired
 priority: P0
 blocking: false
 phase: Experience Quality OS · Baseline approval
 why: The current pilot has candidate screenshots but no founder-approved comparison artifacts, so visual no-regression and Studio-grade claims remain blocked.
-href: /hq/experience-quality
+href: /hq
 date: 2026-07-15
 action: "Review each current candidate at every required breakpoint and approve, reject, or return it for remediation."
 product: "Signal Studio quality system"
@@ -17,6 +17,9 @@ consequence: "Until approval, visual changes can be observed but cannot be certi
 trigger: "After the standard is approved and before strict visual capture enforcement or any Studio-grade claim."
 links: ["../../../experience/output/capture-manifest.json", "../../../docs/experience/VISUAL_BASELINE_PROCESS.md", "../../../docs/experience/STUDIO_GRADE_DEFINITION_OF_DONE.md", "approve-signal-experience-standard.md", "approve-experience-golden-set.md"]
 ---
+
+Retired 9 Dec 2026: the suite they scored was removed.
+
 
 ## Steps
 
