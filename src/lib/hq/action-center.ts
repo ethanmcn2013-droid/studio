@@ -5,8 +5,7 @@ import { resolveHqLocation } from "@/lib/hq/hq-nav";
 /**
  * The source-ledger model: a normalized view of risks, reviews, follow-ups,
  * and operational checks derived from HQ sources. It preserves context but is
- * not the current delivery queue. See
- * docs/hq-redesign/information-architecture.md § Action Center.
+ * not the current delivery queue.
  */
 
 export type ActionPriority = "critical" | "due" | "stale" | "queued";

@@ -85,7 +85,7 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
         await Promise.allSettled(elements.flatMap(element => element.getAnimations()).map(animation => animation.finished));
       });
       await expect.poll(() => page.locator(".hero .rise").evaluateAll(elements => elements.every(element => getComputedStyle(element).opacity === "1"))).toBe(true);
-      await page.screenshot({ path: `experience/output/playwright-results/landing-only/home-${viewport.width}.png`, fullPage: false });
+      await page.screenshot({ path: `test-results/landing-only/home-${viewport.width}.png`, fullPage: false });
       if (viewport.width < 600) {
         // On a phone the header is the mark and one button; it goes to the waitlist.
         await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Join the waitlist" }).click();
@@ -115,7 +115,7 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       await Promise.allSettled(element.getAnimations({ subtree: true }).filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished));
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     });
-    await page.screenshot({ path: "experience/output/playwright-results/landing-only/footer-phone.png" });
+    await page.screenshot({ path: "test-results/landing-only/footer-phone.png" });
     await page.locator("#hero-email").fill("landing-review@example.invalid");
     const submission = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/");
     await page.locator(".hero-form button[type=submit]").click();

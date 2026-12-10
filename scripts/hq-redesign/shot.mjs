@@ -26,7 +26,6 @@ const SHOTS = [
   { slug: "reporting", path: "/hq/reporting", widths: [1440] },
   { slug: "vault", path: "/hq/vault", widths: [1440] },
   { slug: "action-center", path: "/hq/action-center", widths: [1440] },
-  { slug: "experience-quality", path: "/hq/experience-quality", widths: [1440] },
   { slug: "today-tablet", path: "/hq", widths: [768] },
   { slug: "today-wide", path: "/hq", widths: [1728] },
 ];
